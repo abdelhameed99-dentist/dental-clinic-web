@@ -247,7 +247,12 @@ const Auth = (() => {
     const b = e.target.closest('#auth [data-act]'); if (!b) return;
     const a = b.dataset.act;
     if (a === 'authLang') { LANG = LANGS.includes(b.dataset.lang) ? b.dataset.lang : 'en'; try { localStorage.setItem('lang', LANG); } catch { /* storage unavailable */ } applyStatic(); return start(); }
-    if (a === 'authWho') return screenPassword(users.find((u) => u.id === Number(b.dataset.id)));
+    if (a === 'authWho') {
+      const who = users.find((u) => u.id === Number(b.dataset.id));
+      // WEB-11: an assistant the doctor lets in without a password opens at once; if that changed meanwhile, the password is asked
+      if (who && who.open) return api.authSignIn({ id: who.id }).then((r) => (r.ok ? finish(r) : screenPassword(who))).catch(() => screenPassword(who));
+      return screenPassword(who);
+    }
     if (a === 'authTouch') return touch(Number(b.dataset.id));
     if (a === 'authOther') return screenOther();
     if (a === 'authBack') return start();

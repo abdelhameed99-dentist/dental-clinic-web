@@ -50,7 +50,8 @@ function askUser(u) {
       <label class="field">${t(isNew ? 'userPwNew' : 'userPwKeep')}<input id="u-pw" type="password" dir="ltr" autocomplete="new-password"></label>
       <div class="field"><span>${t('userRole')}</span>${choiceHtml('u-role', [['assistant', t('roleAssistant')], ['doctor', t('roleDoctor')]], role)}</div>
       <div class="field"><span>${t('authPicture')}</span>${pickerHtml(u ? u.avatar : null, u ? u.name : '')}</div>
-      <div id="u-perms"><div class="perm-group" style="display:flex;justify-content:space-between;align-items:center"><span>${t('userPerms')}</span><button type="button" class="link" data-reset="1">${t('userPermsReset')}</button></div>${perms(u && u.role === 'assistant' ? u.can : null)}
+      <div id="u-perms"><label class="perm-row"><input type="checkbox" id="u-open" ${u && u.noPassword ? 'checked' : ''}><span><b>${t('userNoPassword')}</b><br><small class="muted">${t('userNoPasswordHint')}</small></span></label>
+        <div class="perm-group" style="display:flex;justify-content:space-between;align-items:center"><span>${t('userPerms')}</span><button type="button" class="link" data-reset="1">${t('userPermsReset')}</button></div>${perms(u && u.role === 'assistant' ? u.can : null)}
         <p class="perm-fixed">${t('userPermsFixed')}</p></div>
       <p class="muted" id="u-doctor" hidden>${t('userPermsDoctor')}</p>
       ${isNew ? '' : `<label class="perm-row"><input type="checkbox" id="u-active" ${u.active ? 'checked' : ''}><span>${t('userActive')}</span></label>`}
@@ -64,7 +65,7 @@ function askUser(u) {
       const permissions = {};
       o.querySelectorAll('[data-perm]').forEach((c) => { permissions[c.dataset.perm] = c.checked; });
       try {
-        await api.usersSave({ id: u ? u.id : undefined, name: val('u-name'), username: val('u-user'), password: val('u-pw'), role: val('u-role'), avatar: pickerValue(o), permissions, active: isNew ? true : $('#u-active', o).checked });
+        await api.usersSave({ id: u ? u.id : undefined, name: val('u-name'), username: val('u-user'), password: val('u-pw'), role: val('u-role'), avatar: pickerValue(o), permissions, noPassword: $('#u-open', o).checked, active: isNew ? true : $('#u-active', o).checked });
         close(true);
       } catch (x) { const el = $('#u-err', o); el.textContent = errorText(x); el.hidden = false; }
     },

@@ -1237,6 +1237,8 @@ const STR = {
   webJoinBtn: ['Connect', 'ربط'],
   webJoinBusy: ['Bringing the clinic\'s records…', 'جاري تنزيل بيانات العيادة…'],
   webJoinNew: ['Start a new clinic in this browser instead', 'أو ابدأ عيادة جديدة في هذا المتصفح'],
+  userNoPassword: ['Signs in without a password', 'تدخل بدون كلمة مرور'],
+  userNoPasswordHint: ['Choosing this name on the sign-in page opens the program at once, on any computer or browser that is connected to the clinic. Only for an assistant.', 'اختيار هذا الاسم في صفحة الدخول يفتح البرنامج فورًا، على أي كمبيوتر أو متصفح مربوط بالعيادة. للمساعد فقط.'],
   authCreateTitle: ['Create the doctor account', 'إنشاء حساب الطبيب'],
   authCreateSub: ['This account has full control. Your assistants get their own accounts, which you create later in Settings › Accounts.', 'هذا الحساب له تحكم كامل. للمساعدين حساباتهم الخاصة التي تنشئها لاحقًا من الإعدادات › الحسابات.'],
   authName: ['Full name', 'الاسم بالكامل'],
