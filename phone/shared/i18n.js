@@ -549,7 +549,7 @@ const STR = {
   bot_theClinic: ['the clinic', 'العيادة'],
   bot_welcome: ['Welcome to {0}. I can tell you our working hours, where we are and our services, show free times to ask for a visit, and pass your message to our team. I cannot give medical advice.', 'أهلًا بك في {0}. أستطيع أن أخبرك بمواعيد العمل والعنوان والخدمات، وأعرض الأوقات المتاحة لطلب موعد، وأوصل رسالتك لفريقنا. لا أستطيع تقديم نصيحة طبية.'],
   bot_menu_book: ['Ask for a visit', 'طلب موعد'], bot_menu_mine: ['My visits', 'مواعيدي'], bot_menu_hours: ['Working hours', 'مواعيد العمل'], bot_menu_where: ['Address and map', 'العنوان والخريطة'],
-  bot_menu_services: ['Services', 'الخدمات'], bot_menu_talk: ['Talk to the clinic', 'التحدث مع العيادة'], bot_menu_lang: ['English / العربية / Русский', 'English / العربية / Русский'],
+  bot_menu_services: ['Services', 'الخدمات'], bot_menu_talk: ['Talk to the clinic', 'التحدث مع العيادة'], bot_menu_lang: ['English / العربية', 'English / العربية'],
   bot_hours: ['Our working hours: {0}', 'مواعيد العمل: {0}'], bot_break: ['break', 'استراحة'], bot_closed: ['closed', 'مغلق'], bot_phone: ['Phone', 'الهاتف'],
   bot_noAddress: ['Please call us for the address: {0}', 'من فضلك اتصل بنا لمعرفة العنوان: {0}'],
   bot_services: ['Our services:', 'خدماتنا:'], bot_pricesNote: ['Prices are a guide; the dentist confirms the cost after the examination.', 'الأسعار استرشادية؛ يؤكد الطبيب التكلفة بعد الكشف.'],
@@ -2309,16 +2309,14 @@ const STR = {
   sheetsErr_not_set_up: ["The script in your Sheet is not ready yet. Copy the script again, paste it over the old one, save, and deploy a new version.", "السكربت في جدولك ليس جاهزاً بعد. انسخ السكربت من جديد والصقه فوق القديم واحفظ ثم انشر إصداراً جديداً."],
 };
 
-let LANG = 'en';   // 'en', 'ar' (right to left) or 'ru' (I18N-02)
-const LANGS = ['en', 'ar', 'ru'];
+let LANG = 'en';   // 'en' or 'ar' (right to left); Russian was removed (I18N-03), a saved 'ru' opens in English
+const LANGS = ['en', 'ar'];
 
 // The same as t(), but in a chosen language (a message for a patient who reads the other language)
 function tIn(lang, key, ...args) {
   const entry = STR[key];
   if (!entry) return key;
-  // I18N-02: Russian lives in i18n-ru.js (STR_RU); a key it does not have is shown in English
-  const ru = lang === 'ru' && typeof STR_RU === 'object' ? STR_RU[key] : undefined;
-  let s = ru !== undefined ? ru : entry[lang === 'ar' ? 1 : 0];
+  let s = entry[lang === 'ar' ? 1 : 0];
   args.forEach((v, i) => { s = s.replace(`{${i}}`, v); });
   return s;
 }

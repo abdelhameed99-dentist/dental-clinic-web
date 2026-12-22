@@ -53,7 +53,7 @@ const Auth = (() => {
 
   const roleName = roleLabel;
   const waitText = (s) => (s >= 90 ? t('authWaitMin', Math.ceil(s / 60)) : t('authWaitSec', Math.max(1, s)));
-  const langSwitch = () => `<div class="seg auth-lang" role="group" aria-label="Language"><button data-act="authLang" data-lang="en" class="${LANG === 'en' ? 'on' : ''}">EN</button><button data-act="authLang" data-lang="ar" class="${LANG === 'ar' ? 'on' : ''}">عربي</button><button data-act="authLang" data-lang="ru" class="${LANG === 'ru' ? 'on' : ''}">RU</button></div>`;
+  const langSwitch = () => `<div class="seg auth-lang" role="group" aria-label="Language"><button data-act="authLang" data-lang="en" class="${LANG === 'en' ? 'on' : ''}">EN</button><button data-act="authLang" data-lang="ar" class="${LANG === 'ar' ? 'on' : ''}">عربي</button></div>`;
   const card = (inner) => { const r = root(); r.hidden = false; document.body.classList.add('signing-in'); r.innerHTML = `${langSwitch()}<div class="auth-card"><img class="auth-logo app-logo" src="${esc(APP_LOGO)}" alt="">${inner}</div>`; const f = $('input', r); if (f) f.focus(); };
   const err = (msg) => { const e = $('#auth-err'); if (!e) return; e.textContent = msg || ''; e.hidden = !msg; };
   // SEC-12: "Keep me signed in on this computer" (for whichever way the person signs in)

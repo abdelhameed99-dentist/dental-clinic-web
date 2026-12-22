@@ -1,6 +1,6 @@
 'use strict';
 
-const loc = () => (LANG === 'ar' ? 'ar-EG-u-nu-latn' : LANG === 'ru' ? 'ru-RU' : 'en-GB');
+const loc = () => (LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB');
 
 const fmtNum = (n) => Number(n).toLocaleString('en', { maximumFractionDigits: 2 });
 

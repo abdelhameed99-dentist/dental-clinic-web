@@ -38,15 +38,14 @@ register({
 const MONTH_NAMES = {
   en: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
-  ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
 };
-const monthLabel = (m) => (LANG === 'ar' ? MONTH_NAMES.ar : MONTH_NAMES[LANG === 'ru' ? 'ru' : 'en'].map((n) => n[0].toUpperCase() + n.slice(1)))[m - 1];
+const monthLabel = (m) => (LANG === 'ar' ? MONTH_NAMES.ar : MONTH_NAMES.en.map((n) => n[0].toUpperCase() + n.slice(1)))[m - 1];
 // "5", "05", "may", "ماي..." -> 5 ; anything else -> 0
 function parseMonth(s) {
   s = toEnglishDigits(s).trim().toLowerCase();
   if (/^\d{1,2}$/.test(s)) { const n = Number(s); return n >= 1 && n <= 12 ? n : 0; }
   if (s.length < 3) return 0;
-  const i = [...MONTH_NAMES.en, ...MONTH_NAMES.ar, ...MONTH_NAMES.ru].findIndex((n) => n.startsWith(s));
+  const i = [...MONTH_NAMES.en, ...MONTH_NAMES.ar].findIndex((n) => n.startsWith(s));
   return i < 0 ? 0 : (i % 12) + 1;
 }
 // "85" -> 1985, "05" -> 2005, "1985" -> 1985 (two digits: this century if that is not in the future)

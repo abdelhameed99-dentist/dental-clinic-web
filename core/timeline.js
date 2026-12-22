@@ -83,7 +83,7 @@ function timelineHtml(items, filter = 'all') {
     return '';
   };
   const when = (e) => `${fmtDate(e.day)}${e.at.length > 10 && e.type !== 'payment' && e.type !== 'photo' ? ' · ' + e.at.slice(11, 16) : ''}`;
-  const monthOf = (day) => { const [y, m] = day.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(LANG === 'ar' ? 'ar-EG-u-nu-latn' : LANG === 'ru' ? 'ru-RU' : 'en-GB', { month: 'long', year: 'numeric' }); };
+  const monthOf = (day) => { const [y, m] = day.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' }); };
   let group = null, html = '';
   for (const e of shown) {
     const g = e.future ? 'future' : e.day.slice(0, 7);

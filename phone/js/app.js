@@ -209,7 +209,7 @@ window.addEventListener('resize', () => {
 
 async function boot() {
   let lang = 'en';
-  try { lang = localStorage.getItem('lang') || ((navigator.language || '').match(/^(ar|ru)/i) || ['en'])[0].toLowerCase(); } catch { /* none */ }
+  try { lang = localStorage.getItem('lang') || ((navigator.language || '').match(/^ar/i) || ['en'])[0].toLowerCase(); } catch { /* none */ }
   setLang(lang); Prefs.apply({}); render();
   if (!(await Platform.storageWorks())) { A.screen = 'login'; A.notice = t('m_err_storage'); render(); Splash.hide(); return; }
   await Prefs.load();

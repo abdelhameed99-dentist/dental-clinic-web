@@ -14,7 +14,7 @@ const bioPlugin = () => {
 const Biometric = DCRMBiometric.make(bioPlugin, { get title() { return t('m_bioPrompt'); }, get cancel() { return t('m_cancel'); } });
 const b64 = DCRMCrypto.b64url, unb64 = DCRMCrypto.fromB64url;
 
-const langSwitch = () => `<div class="lang-switch" role="group"><button class="${LANG === 'en' ? 'on' : ''}" data-act="setLang" data-lang="en">English</button><button class="${LANG === 'ar' ? 'on' : ''}" data-act="setLang" data-lang="ar">العربية</button><button class="${LANG === 'ru' ? 'on' : ''}" data-act="setLang" data-lang="ru" lang="ru">Русский</button></div>`;
+const langSwitch = () => `<div class="lang-switch" role="group"><button class="${LANG === 'en' ? 'on' : ''}" data-act="setLang" data-lang="en">English</button><button class="${LANG === 'ar' ? 'on' : ''}" data-act="setLang" data-lang="ar">العربية</button></div>`;
 const signature = () => `<p class="signature">${t('signatureText', `<span class="sig-name">${esc(t('signatureName'))}</span>`)}</p>`;
 const banner = (text, cls = '') => (text ? `<div class="banner ${cls}" role="alert">${esc(text)}</div>` : '');
 
