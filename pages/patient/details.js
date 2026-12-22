@@ -11,7 +11,6 @@ function detailsForm() {
     gender: () => `<div class="field"><span>${t('fGender')}</span>${choiceHtml('f-gender', [['male', t('male')], ['female', t('female')]], p.gender, { clearable: true })}</div>`,
     birthday: () => dateParts('f-birthday', p.birthday, t('fBirthday')) + `<label class="field age-field">${t('fAge')}<input id="f-age" type="number" inputmode="numeric" min="0" max="130" step="1" value="${p.birthday ? '' : esc(ageShown(p) ?? '')}" ${p.birthday ? 'disabled' : ''}></label>`,
     address: () => `<div class="wide">${f('f-address', t('fAddress'), p.address)}</div>`,
-    language: () => `<div class="field"><span>${t('fLanguage')}</span>${choiceHtml('f-language', [['ar', 'العربية'], ['en', 'English']], p.language, { clearable: true })}</div>`,
     // PAT-10
     nationalId: () => f('f-national', t('fNationalId'), p.national_id),
     status: () => `<div class="field"><span>${t('fStatus')}</span>${choiceHtml('f-status', [['active', t('pst_active')], ['inactive', t('pst_inactive')], ['archived', t('pst_archived')]], p.status || 'active')}</div>`,

@@ -27,18 +27,67 @@ async function renderPatients(animate) {
 // an empty patient for the New patient form
 const newPatientState = () => ({ p: { discount_type: 'percent', discount_value: 0 }, treatments: [], diagnoses: [], labOrders: [], payments: [], photos: [], appts: [], calls: [], alerts: [], medical: { options: [], other_medication: '', rows: [] } });
 
+// PAT-12: name, phone, birth date or age, and the address (optional). A new patient is always active.
+function askNewPatient() {
+  if (document.getElementById('np-name')) return document.getElementById('np-name').focus(); // already open: keep what was typed
+  const f = (id, label, type = 'text', extra = '') => `<label class="field"><span>${label}</span><input id="${id}" type="${type}" ${extra}></label>`;
+  let busy = false;
+  const create = (o, close) => run(async () => {
+    if (busy) return;
+    const name = $('#np-name', o).value.trim();
+    if (!name) { $('#np-err', o).hidden = false; $('#np-name', o).focus(); return; }
+    const bd = syncDateParts('np-birthday', { quiet: true });
+    if (bd.state === 'incomplete' || bd.state === 'invalid') return toast(t('badBirthday'), true);
+    const rec = { name, phone: $('#np-phone', o).value.trim(), birthday: bd.value, age: bd.value ? '' : $('#np-age', o).value, address: $('#np-address', o).value.trim(), status: 'active', discount_type: 'percent', discount_value: 0 };
+    busy = true;
+    try {
+      // PAT-04: another patient with this phone number? show who, and let the doctor stop or save anyway
+      const dup = await api.findDuplicates({ phone: rec.phone, name: rec.name, excludeId: null });
+      if (dup.phone.length) {
+        const ans = await askDuplicate(toEnglishDigits(rec.phone), dup.phone);
+        if (!ans) return;
+        if (ans.open) { close(null); return openPatient(ans.open); }
+        rec.confirmDuplicate = true;
+      }
+      const id = await api.savePatient(rec);
+      close(null);
+      toast(t('saved'));
+      if (dup.name.length) toast(t('sameNameNote', dup.name.map((m) => t('idLabel', m.id)).join(', ')));
+      openPatient(Number(id));
+    } finally { busy = false; }
+  });
+  return modal(
+    `<h3 class="np-title">${icon('plus')}${t('newPatient')}</h3>
+     <div class="form-grid np-form">
+       <div class="wide">${f('np-name', t('fName'), 'text', 'autocomplete="off"')}<p class="error-line" id="np-err" hidden>${t('autoNeedName')}</p></div>
+       <div class="wide">${f('np-phone', t('fPhone'), 'tel', 'data-digits autocomplete="off"')}</div>
+       ${dateParts('np-birthday', '', t('fBirthday'))}
+       <label class="field age-field"><span>${t('fAge')}</span><input id="np-age" type="number" inputmode="numeric" min="0" max="130" step="1"></label>
+       <div class="wide">${f('np-address', t('fAddressOptional'))}</div>
+     </div>${modalButtons(t('createPatient'), 'green')}`,
+    (e, o, close) => {
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      if (b.dataset.v !== '1') return close(null);
+      create(o, close);
+    },
+    (o) => {
+      o.classList.add('np-modal');
+      $('#np-name', o).addEventListener('input', () => { $('#np-err', o).hidden = true; });
+      o.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.querySelector('.modal-back:not(.np-modal)')) { e.preventDefault(); o.click(); }
+        else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('.modal-actions [data-v="1"]', o).click(); }
+      });
+    },
+  );
+}
+
 let searchTimer;
 register({
   openPatient: (el) => openPatient(num(el)),
   pStatusFilter: (el) => { S.pstatus = el.dataset.v; renderPatients(false); },
-  newPatient: () => {
-    if (S.page === 'patient' && !S.pid && document.getElementById('f-name')) return document.getElementById('f-name').focus(); // the form is already open: keep what was typed
-    histLeave();
-    S.pid = null; S.tab = 'details'; S.page = 'patient';
-    P = newPatientState();
-    histArrive();
-    render(true);
-  },
+  // PAT-12: a new patient is added in a small window with only what is needed; the full details are on the patient's page after
+  newPatient: () => askNewPatient(),
 }, {}, {
   search: (input) => {
     S.search = input.value;

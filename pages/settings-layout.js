@@ -38,7 +38,7 @@ async function layMove(g, id, { targetId, after, d } = {}) {
 
 register({
   layMove: (el) => run(() => layMove(el.dataset.group, el.dataset.id, { d: Number(el.dataset.d) })),
-  layReset: (el) => run(async () => { await layoutSet(el.dataset.group, LAYOUT[el.dataset.group].ids.map((id) => ({ id, on: true }))); toast(t('layResetDone')); paintSettingsBody(false); }),
+  layReset: (el) => run(async () => { await layoutSet(el.dataset.group, LAYOUT[el.dataset.group].ids.map((id) => ({ id, on: !(LAYOUT[el.dataset.group].off || []).includes(id) }))); toast(t('layResetDone')); paintSettingsBody(false); }),
   layResetAll: () => run(async () => {
     if (!await confirmDialog(t('layResetAllAsk'), t('layResetAll'))) return;
     SET.layout = ''; await api.setSetting('layout', ''); toast(t('layResetDone')); paintSettingsBody(false);

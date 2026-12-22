@@ -102,15 +102,15 @@ function syncDateParts(id, { quiet = false } = {}) {
   hidden.value = r.value;
   const age = document.getElementById(`${id}-age`);
   if (age) age.textContent = '';
-  const ageIn = document.getElementById('f-age');   // PAT-08: a birth date fills the age box (and locks it); without a birth date the age can be typed
-  if (id === 'f-birthday' && ageIn) { ageIn.disabled = !!r.value; if (r.value) ageIn.value = ageOf(r.value); else if (changed) ageIn.value = ''; }
+  const ageIn = document.getElementById({ 'f-birthday': 'f-age', 'np-birthday': 'np-age' }[id] || '');   // PAT-08: a birth date fills the age box (and locks it); without a birth date the age can be typed
+  if (ageIn) { ageIn.disabled = !!r.value; if (r.value) ageIn.value = ageOf(r.value); else if (changed) ageIn.value = ''; }
   document.querySelectorAll(`[data-dparts="${id}"] input[list]`).forEach((i) => i.classList.toggle('bad', r.state === 'invalid' || (r.state === 'incomplete' && !i.value.trim())));
   if (changed && !quiet) { hidden.dispatchEvent(new Event('input', { bubbles: true })); hidden.dispatchEvent(new Event('change', { bubbles: true })); }
   return r;
 }
 
-// typing: the month name is completed to the full name when the box is left, and focus moves on as soon as a part is complete
-view.addEventListener('input', (e) => {
+// typing (on the page or in a window such as New patient): the month name is completed to the full name when the box is left, and focus moves on as soon as a part is complete
+document.addEventListener('input', (e) => {
   const el = e.target, box = el.closest && el.closest('[data-dparts]');
   if (!box || el.type === 'hidden') return;
   const id = box.dataset.dparts, part = el.id.slice(id.length + 1), v = toEnglishDigits(el.value).trim();
@@ -118,8 +118,8 @@ view.addEventListener('input', (e) => {
   if (part === 'm' && (/^\d+$/.test(v) && (v.length === 2 || Number(v) > 1))) document.getElementById(`${id}-y`).focus();
   syncDateParts(id);
 });
-view.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('[data-dparts]')) ensureDateLists(); });
-view.addEventListener('focusout', (e) => {
+document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('[data-dparts]')) ensureDateLists(); });
+document.addEventListener('focusout', (e) => {
   const el = e.target, box = el.closest && el.closest('[data-dparts]');
   if (!box || el.type === 'hidden') return;
   const id = box.dataset.dparts, part = el.id.slice(id.length + 1);

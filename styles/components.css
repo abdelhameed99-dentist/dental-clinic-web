@@ -218,3 +218,8 @@
 .edge-card > .card { box-shadow: none; background: transparent; padding: 4px 2px 0; margin: 0; }
 .edge-close { position: sticky; top: 0; float: inline-end; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .edge-card { transition: none; } }
+/* PAT-12: the short New patient window */
+.np-title { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
+.np-title .i { width: 22px; height: 22px; color: var(--green); }
+.np-form { margin-bottom: 6px; }
+.np-form .error-line { margin: 6px 0 0; }

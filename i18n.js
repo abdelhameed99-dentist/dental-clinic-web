@@ -119,6 +119,7 @@ const STR = {
   fAge: ['Age', 'العمر'],
   fBirthday: ['Birthday', 'تاريخ الميلاد'],
   fAddress: ['Address', 'العنوان'],
+  fAddressOptional: ['Address (optional)', 'العنوان (اختياري)'],
   fAllergies: ['Allergies', 'الحساسية'],
   fAllergiesHint: ['e.g. Penicillin, latex', 'مثال: البنسلين، اللاتكس'],
   fMedical: ['Medical history', 'التاريخ المرضي'],
