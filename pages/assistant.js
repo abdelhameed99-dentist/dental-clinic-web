@@ -7,9 +7,9 @@ async function refreshAskNav() {
   const who = typeof ME !== 'undefined' && ME ? ME.id : null;
   if (who !== ASK_WHO) { ASK_HISTORY = []; ASK_BRIEF = null; ASK_WHO = who; b.classList.remove('nav-new'); }   // somebody else signed in: they never see the last person's questions
   const st = await api.aiAskStatus().catch(() => null);
-  b.hidden = !(st && st.on && st.ready);
+  b.hidden = !(st && st.on);   // AI-12: on but not ready on this device (no key in this browser): the button says what to do
   // AI-09c: once a day per person, today's suggestions are prepared in the background; a dot on the menu item says they are ready
-  if (!b.hidden && st.daily && who && !ASK_BRIEF) {
+  if (!b.hidden && st.ready && st.daily && who && !ASK_BRIEF) {
     const key = `ai_brief_${who}`, today = isoToday();
     let last = null; try { last = localStorage.getItem(key); } catch { /* storage unavailable */ }
     if (last === today) return;
@@ -111,6 +111,13 @@ async function askAboutMe() {
 }
 async function openAssistant() {
   const st = await api.aiAskStatus().catch(() => null);
+  // AI-12: no OpenRouter key on this device (each browser keeps its own): say where it is entered, instead of an error
+  if (st && st.on && !st.ready) {
+    const doctor = can('admin.settings');
+    return modal(`<div class="ss-head"><b>${icon('activity')} ${t('askTitle')}</b></div><p>${t(doctor ? 'askKeyHereDoctor' : 'askKeyHereOther')}</p>
+      <div class="modal-actions"><button class="btn ghost" data-v="close">${t('closePanel')}</button>${doctor ? `<button class="btn" data-v="settings">${t('askKeyOpenSettings')}</button>` : ''}</div>`,
+    (e, o, close) => { const b = e.target.closest('[data-v]'); if (!b) return; close(); if (b.dataset.v === 'settings') { S.settingsTab = 'ai'; go('settings'); } });
+  }
   if (st && !st.known && ME_LATER !== ASK_WHO) await askAboutMe().catch(() => {});
   const send = async (o) => {
     const input = $('#ask-q', o), go = $('[data-v="ask"]', o);
