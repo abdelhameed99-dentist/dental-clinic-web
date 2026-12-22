@@ -20,7 +20,8 @@ const SETTINGS_DEFS = { clinic: ['home', 'settingsTabClinic', 'var(--blue)'], ap
 
 // SEC-01: what a person needs to open each page of the settings (the doctor can open them all)
 const SETTINGS_NEED = { clinic: 'admin.settings', appearance: '*', schedule: 'admin.settings', messages: 'template.edit', layout: 'admin.settings', prices: 'price.edit', materials: ['stock.edit', 'materials.manage'], medical: 'admin.settings', users: 'admin.users', phone: 'admin.phone', telegram: 'admin.settings', whatsapp: 'admin.settings', ai: 'admin.settings', sheets: 'admin.phone', backup: 'admin.backup', trash: 'admin.trash' };
-const settingsAllowed = (tab) => [].concat(SETTINGS_NEED[tab]).some((k) => (k === '*' ? !!ME : can(k)));   // '*': everybody signed in (UI-06: their own appearance)
+// WEB-20: on the website the computer's own phone link is not shown (phones open the website and sign in with the doctor's login)
+const settingsAllowed = (tab) => !(tab === 'phone' && window.api.web) && [].concat(SETTINGS_NEED[tab]).some((k) => (k === '*' ? !!ME : can(k)));   // '*': everybody signed in (UI-06: their own appearance)
 
 async function renderSettings(animate) {
   if (!SETTINGS_TABS.some(settingsAllowed)) { S.page = 'dashboard'; return render(false); }

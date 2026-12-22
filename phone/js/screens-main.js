@@ -151,7 +151,10 @@ function screenSettings() {
   const m = A.meta || {}, c = m.counts || {};
   const exp = Sync.expiry(m);
   const P = Prefs.get();
-  return `<section class="card"><h3>${t('m_langTitle')}</h3>${langSwitch()}</section>
+  // the phone copy of the website (Google Sheet): signing out only changes who is using the phone, nothing is erased, so it is offered first, plainly
+  const sheet = !!(A.pairing && A.pairing.sheet), me = (A.clinic && A.clinic.me) || {};
+  const switchCard = sheet ? `<section class="card"><h3>${t('m_switchTitle')}</h3><p class="muted">${me.name ? t('m_switchNow', esc(me.name)) + ' ' : ''}${t('m_switchText')}</p><button class="btn big" data-act="disconnect">${icon('refresh')}${t('m_switchBtn')}</button></section>` : '';
+  return `${switchCard}<section class="card"><h3>${t('m_langTitle')}</h3>${langSwitch()}</section>
     ${tabletCard()}
     <section class="card"><h3>${t('m_appearance')}</h3><h4>${t('m_textSize')}</h4><p class="muted small">${t('m_sizeHint')}</p>
       <div class="size-ctl" dir="ltr"><button class="icon-btn" data-act="sizeStep" data-d="-1" aria-label="${esc(t('m_sizeSmaller'))}" ${P.scale <= Prefs.MIN ? 'disabled' : ''}><b>A−</b></button><output class="size-val" aria-live="polite">${fmtNum(P.scale)}%</output><button class="icon-btn" data-act="sizeStep" data-d="1" aria-label="${esc(t('m_sizeBigger'))}" ${P.scale >= Prefs.MAX ? 'disabled' : ''}><b>A+</b></button></div>
@@ -173,7 +176,7 @@ function screenSettings() {
       <button class="g-row" data-act="changePin"><span class="g-ic">${icon('refresh')}</span><span class="g-txt">${t('m_changePin')}</span>${icon('right', 'flip g-chev')}</button>`}
       ${A.bioAvail && !A.lockOff ? `<div class="g-row"><span class="g-ic">${icon('fingerprint')}</span><span class="g-txt"><b>${t('m_bioOn')}</b><small>${t('m_bioHint')}</small></span><button class="switch ${A.bioOn ? 'on' : ''}" role="switch" aria-checked="${!!A.bioOn}" data-act="bioToggle" aria-label="${esc(t('m_bioOn'))}"></button></div>` : ''}
       <div class="g-row"><span class="g-ic">${icon('lock')}</span><span class="g-txt"><b>${t('m_pinAsk')}</b><small>${t(A.lockOff ? 'm_pinAskOff' : 'm_pinAskOn')}</small></span><button class="switch ${A.lockOff ? '' : 'on'}" role="switch" aria-checked="${!A.lockOff}" data-act="${A.lockOff ? 'pinOn' : 'pinOff'}" aria-label="${esc(t('m_pinAsk'))}"></button></div></div></section>
-    <section class="card"><h3>${t('m_disconnectSection')}</h3><p class="muted">${t('m_disconnectText')}</p><button class="btn danger" data-act="disconnect">${icon('trash')}${t('m_disconnectBtn')}</button></section>
+    ${sheet ? '' : `<section class="card"><h3>${t('m_disconnectSection')}</h3><p class="muted">${t('m_disconnectText')}</p><button class="btn danger" data-act="disconnect">${icon('trash')}${t('m_disconnectBtn')}</button></section>`}
     <p class="muted center small">${t('m_version', esc(APP_VERSION))}</p>${signature()}`;
 }
 

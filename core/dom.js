@@ -5,6 +5,11 @@
 const view = document.getElementById('view');
 const $ = (sel, root = document) => root.querySelector(sel);
 
+// WEB-20: photos, X-rays and documents are files kept on the clinic computer; the website has no place for them yet, so it shows them
+// as "not on the website" instead of buttons that end in an error
+const filesHere = () => !(window.api && window.api.web);
+const notOnWebCard = (key = 'webNoFiles') => `<section class="card web-not-here"><p class="muted">${icon('alert')} ${t(key)}</p></section>`;
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ICONS = {

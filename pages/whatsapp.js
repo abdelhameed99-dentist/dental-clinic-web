@@ -7,6 +7,7 @@ function whatsappPanel() {
   return `<section class="card" id="wa-card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--green),var(--teal))">${icon('send')}</span>${t('waTitle')}</h3><div id="wa-body"><p class="muted">…</p></div></section>`;
 }
 async function loadWhatsApp() {
+  if (window.api.web) { const b = $('#wa-body'); if (b) b.innerHTML = `<p class="muted">${icon('alert')} ${t('webNotHere')}</p>`; return; }   // WEB-20
   const [st, log, hook] = await Promise.all([api.waStatus().catch(() => null), api.waLog().catch(() => []), api.waHookStatus().catch(() => null)]);
   WA = st;
   const b = $('#wa-body'); if (!b) return;

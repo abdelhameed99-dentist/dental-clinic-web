@@ -10,6 +10,7 @@
 (function () {
   'use strict';
   window.removeEventListener('DOMContentLoaded', boot);   // the phone app's own start (pairing, PIN, the clinic server) is not used here
+  if (STR.m_chatHintSheet) STR.m_chatHintTelegram = STR.m_chatHintSheet;   // TG-01: answers go out from the clinic's Google script, no computer needed
 
   // ---- the worker
   var worker = null, next = 1, waiting = {}, ready = null;

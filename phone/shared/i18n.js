@@ -582,6 +582,13 @@ const STR = {
   tgStep1: ['In Telegram, open @BotFather and send /newbot.', 'في تيليجرام افتح @BotFather وأرسل /newbot.'],
   tgStep2: ['Give the bot a name (for example the clinic\'s name) and a username ending in "bot".', 'أعطِ البوت اسمًا (مثل اسم العيادة) واسم مستخدم ينتهي بـ "bot".'],
   tgStep3: ['Copy the token BotFather gives you and paste it here. It is kept in this computer\'s protected storage.', 'انسخ الرمز الذي يعطيك إياه BotFather والصقه هنا. يُحفظ في التخزين المحمي لهذا الكمبيوتر.'],
+  // TG-01: the bot of the website runs in the clinic's Google script
+  tgIntroWeb: ['A free Telegram bot answers patients for the clinic at any time, even when no computer, iPad or phone has the website open. It runs in the clinic\'s Google script, next to the clinic\'s Google Sheet (nothing to pay).', 'بوت تيليجرام مجاني يرد على المرضى باسم العيادة في أي وقت، حتى لو لم يكن الموقع مفتوحًا على أي كمبيوتر أو آيباد أو موبايل. يعمل داخل سكريبت جوجل الخاص بالعيادة بجوار جدول جوجل الخاص بها (بدون أي تكلفة).'],
+  tgStep3Web: ['Copy the token BotFather gives you and paste it here. It is kept only in the clinic\'s Google script: not on this device and not in the Sheet.', 'انسخ الرمز الذي يعطيك إياه BotFather والصقه هنا. يُحفظ فقط داخل سكريبت جوجل الخاص بالعيادة، وليس على هذا الجهاز ولا في الجدول.'],
+  tgNoSheet: ['Connect the clinic\'s Google Sheet first (Settings › Google Sheet): the bot runs there.', 'اربط جدول جوجل الخاص بالعيادة أولًا (الإعدادات › جدول جوجل)، فالبوت يعمل من هناك.'],
+  tgDelayWeb: ['A patient\'s message reaches the Chats page within about two minutes. Your answers go out within a minute (at once while the website is open).', 'تصل رسالة المريض إلى صفحة المحادثات خلال دقيقتين تقريبًا، وتُرسل ردودك خلال دقيقة (وفورًا ما دام الموقع مفتوحًا).'],
+  tgLastCheck: ['Last look for new messages: {0}', 'آخر بحث عن رسائل جديدة: {0}'],
+  tgNoTimer: ['Google did not allow the bot\'s one-minute timer: the script\'s permissions must be approved once in the Google account.', 'لم يسمح جوجل بمؤقت البوت (كل دقيقة): يجب الموافقة على صلاحيات السكريبت مرة واحدة في حساب جوجل.'],
   tgToken: ['Bot token', 'رمز البوت'], tgConnect: ['Connect', 'ربط'], tgConnected: ['Connected {0}', 'متصل {0}'], tgRunning: ['answering', 'يعمل'], tgStopped: ['off', 'متوقف'], tgError: ['last try failed', 'فشلت آخر محاولة'],
   tgSwOn: ['The bot answers', 'البوت يرد'], tgSwOnHint: ['Off: the bot says nothing (messages wait at Telegram).', 'إيقاف: لا يرد البوت (تنتظر الرسائل عند تيليجرام).'],
   tgSwRem: ['Reminders the day before', 'تذكير قبل الموعد بيوم'], tgSwRemHint: ['Only to patients who shared their own number; they can confirm or ask for another time.', 'فقط للمرضى الذين شاركوا رقمهم؛ يمكنهم التأكيد أو طلب وقت آخر.'],
@@ -1268,6 +1275,7 @@ const STR = {
 
   // SEC-01: accounts and sign-in
   // WEB-10: the browser version of the program
+  webNoFiles: ['Photos, X-rays and documents are kept on the clinic computer. They are not on the website yet.', 'الصور والأشعة والمستندات محفوظة على كمبيوتر العيادة. ليست على الموقع بعد.'],
   webNotHere: ['This works in the program on the clinic computer, not on the website.', 'هذا يعمل في البرنامج على كمبيوتر العيادة، وليس على الموقع.'],
   webOtherTab: ['The clinic is already open in another tab or window of this browser. Close it, then reload this page.', 'العيادة مفتوحة في صفحة أو نافذة تانية في المتصفح ده. اقفلها وبعدين حدّث الصفحة دي.'],
   webNoStorage: ['This browser does not let the site keep data. Open it in Chrome or Safari (not a private window).', 'المتصفح ده مش بيسمح للموقع يحفظ البيانات. افتحه في Chrome أو Safari عادي (مش نافذة خاصة).'],
@@ -2028,6 +2036,7 @@ const STR = {
   aiOrBadKey: ["OpenRouter refused the key. Copy it again from openrouter.ai (Keys).", "رفض OpenRouter المفتاح. انسخه مرة أخرى من openrouter.ai (صفحة Keys)."],
   aiOrBadModel: ["This model name is not valid. Use for example openrouter/free.", "اسم النموذج غير صالح. استخدم مثلًا openrouter/free."],
   aiOrConsent: ["Tick \"I accept\" first: patient data leaves the clinic with OpenRouter.", "ضع علامة على \"أوافق\" أولًا: بيانات المرضى تخرج من العيادة مع OpenRouter."],
+  aiOrDailyLimit: ["Today's free questions on OpenRouter are used up (about 50 a day; 1,000 a day once 10 USD of credit is added there). The assistant works again tomorrow, by itself.", "انتهت أسئلة اليوم المجانية في OpenRouter (حوالي 50 في اليوم، و1000 في اليوم بعد إضافة رصيد 10 دولار هناك). المساعد يرجع يشتغل بكرة لوحده."],
   aiOrLimit: ["OpenRouter's free limit is used up for now, or it is busy. Try again later.", "انتهى الحد المجاني في OpenRouter حاليًا أو أنه مشغول. حاول لاحقًا."],
   aiOrOffline: ["Could not reach OpenRouter. Check the internet connection.", "تعذر الوصول إلى OpenRouter. تحقق من اتصال الإنترنت."],
   aiOrTimeout: ["OpenRouter took too long to answer. Try again.", "استغرق OpenRouter وقتًا طويلًا للرد. حاول مرة أخرى."],
@@ -2278,6 +2287,7 @@ const STR = {
   chatsSendByOne: ["Sent by {0}", "تُرسل عبر {0}"],
   chatsSaved: ["Saved messages", "الرسائل المحفوظة"],
   chatsWrite: ["Write a message… (type / for a saved message)", "اكتب رسالة… (اكتب / لرسالة محفوظة)"],
+  chatsHintTelegramWeb: ["Enter sends it through the clinic's Telegram bot (within a minute). Shift+Enter makes a new line.", "زر Enter يرسلها عبر بوت تيليجرام الخاص بالعيادة (خلال دقيقة). Shift+Enter لسطر جديد."],   // TG-01
   chatsHintTelegram: ["Enter sends it through the clinic's Telegram bot at once. Shift+Enter makes a new line.", "زر Enter يرسلها فورًا عبر بوت العيادة على تيليجرام. Shift+Enter لسطر جديد."],
   chatsHintWhatsApp: ["Enter opens WhatsApp with this text ready; press send there. Shift+Enter makes a new line.", "زر Enter يفتح واتساب والنص جاهز، ثم اضغط إرسال هناك. Shift+Enter لسطر جديد."],
   chatsQueued: ["Waiting for the clinic computer to send it", "بانتظار كمبيوتر العيادة لإرسالها"],

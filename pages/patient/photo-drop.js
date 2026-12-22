@@ -56,6 +56,7 @@ document.addEventListener('drop', async (e) => {
   if (!hasFiles(e)) return;
   e.preventDefault(); DROP.n = 0; dropOverlay(false);
   if (!(S.page === 'patient' && S.pid && P && P.p) || !can('photo.add')) return;
+  if (!filesHere()) { toast(t('webNoFiles'), true); return; }   // WEB-20
   const files = droppedPictures(e);
   // CLN-06b: anything that is not a picture (a PDF, a Word file, a scan...) is a document of the patient
   const docs = [...((e.dataTransfer && e.dataTransfer.files) || [])].filter((f) => !files.includes(f));

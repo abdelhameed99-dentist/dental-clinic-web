@@ -315,7 +315,7 @@ function paintMe() {
   $('#audit-edge').hidden = !can('admin.audit');     // SET-06: the activity log (the doctor's)
   refreshAskNav();                                    // AI-09b: "Ask the assistant" once the doctor turned it on
   $('#lb-delete').hidden = !can('photo.delete');
-  $('#quick-photo-btn').hidden = !can('photo.add');
+  $('#quick-photo-btn').hidden = !can('photo.add') || !filesHere();   // WEB-20: no files on the website
 }
 
 // (the sidebar is outside the page area that dispatches data-act clicks, so the chip handles its own two buttons)

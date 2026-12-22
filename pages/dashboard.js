@@ -23,6 +23,16 @@ function askCashClose(c) {
   });
 }
 
+// BAK-01b: on the website the backup is the copy in the clinic's Google account; its state is asked from Google at most every few minutes
+let CLOUD_BACKUP = { at: 0, info: null };
+async function cloudBackupState() {
+  if (!window.api.web || !can('admin.backup')) return null;
+  if (Date.now() - CLOUD_BACKUP.at < 3 * 60 * 1000) return CLOUD_BACKUP.info;
+  const st = await api.replicaStatus().catch(() => null);
+  const info = st && st.on ? await api.cloudBackupInfo().catch(() => null) : null;
+  CLOUD_BACKUP = { at: Date.now(), info };
+  return info;
+}
 async function renderDashboard(animate) {
   const [d, openTasks, cashDay, tgChats, , instDue] = await Promise.all([api.dashboard(), api.listTasks({ status: 'open', to: isoToday() }), can('cash.close') ? api.cashDay(isoToday()).catch(() => null) : null, api.tgChats().catch(() => []), loadWaDue(), api.instalmentsDue().catch(() => [])]);
   const waAnswers = await api.waReplies({ open: true }).catch(() => []);   // COM-11b
@@ -137,10 +147,15 @@ async function renderDashboard(animate) {
     ? panel('c-purple dash-today', 'calendar', t('todayAppts') + huddleChips, d.todayAppointments.map((a) => apptRow(a, true)), t('noTodayAppts'), 'today', 'today-rows').html : '';
   const panelList = shownPanels.filter((k) => k !== 'today' && (k !== 'cash' || cashDay) && (k !== 'telegram' || tgChats.length) && (k !== 'instalments' || instDue.length) && (k !== 'waReplies' || waAnswers.length)).map((k) => panelDefs[k]());
   const stale = !window.api.web && (d.backup.days === null || d.backup.days > 7);   // WEB-10: the website keeps no backups (the computer does)
+  // BAK-01b: the website's Google backup: stopped by a safeguard, never made, or not made for more than 2 days
+  const cb = await cloudBackupState(), cbDays = cb && cb.at ? Math.floor((Date.now() - Date.parse(cb.at)) / 86400000) : null;
+  const cbText = !cb ? '' : cb.warning ? t('cbShrank', cb.warning.total, cb.warning.before) : !cb.at ? t('backupNever') : cbDays > 2 ? t('backupOld', cbDays) : '';
   const html = `
     <header class="page-head"><div><h1>${greet}, ${t('drShort')} 👋</h1><p class="sub">${esc(todayLong)}</p></div></header>
     ${stale ? `<div class="banner"><span>${icon('alert')}${d.backup.days === null ? t('backupNever') : t('backupOld', d.backup.days)}</span>
       <button class="btn small orange" data-act="openSettings" data-tab="backup">${icon('download')}${t('backupBtn')}</button></div>` : ''}
+    ${cbText ? `<div class="banner"><span>${icon('alert')}${esc(cbText)}</span>
+      <button class="btn small orange" data-act="openSettings" data-tab="backup">${icon('download')}${t('openBackupSettings')}</button></div>` : ''}
     ${d.backup.test && !d.backup.test.ok ? `<div class="banner"><span>${icon('alert')}${t('restoreTestFailed', esc(d.backup.test.error || ''))}</span>
       <button class="btn small orange" data-act="openSettings" data-tab="backup">${icon('download')}${t('openBackupSettings')}</button></div>` : ''}
     ${todayPanel}

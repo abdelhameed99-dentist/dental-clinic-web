@@ -167,7 +167,7 @@ function composerHtml(th) {
       ${th.patient_id ? `<button type="button" class="icon-btn chat-copy" data-act="chatCopy" title="${esc(t('msgCopy'))}" aria-label="${esc(t('msgCopy'))}">${icon('copy')}</button>` : ''}
       <button type="button" class="chat-send" data-act="chatSend" title="${esc(t('tgSend'))}" aria-label="${esc(t('tgSend'))}">${icon('send', 'flip')}</button>
     </div>
-    <small class="muted chat-hint">${t(CH.via === 'telegram' ? 'chatsHintTelegram' : 'chatsHintWhatsApp')}</small>
+    <small class="muted chat-hint">${t(CH.via === 'telegram' ? (api.web ? 'chatsHintTelegramWeb' : 'chatsHintTelegram') : 'chatsHintWhatsApp')}</small>
   </footer>`;
 }
 const chipsHtml = () => MSGS.map((m) => `<button type="button" class="msg-chip ${CH.tpl === m.id ? 'on' : ''}" data-act="chatTpl" data-m="${m.id}">${esc(chatTitleOf(m))}${m.shortcut ? `<small dir="ltr">/${esc(m.shortcut)}</small>` : ''}</button>`).join('');
@@ -279,7 +279,7 @@ register({
   chatVia: (el) => {
     CH.via = el.dataset.v;
     document.querySelectorAll('[data-act="chatVia"]').forEach((b) => { b.classList.toggle('on', b.dataset.v === CH.via); b.setAttribute('aria-pressed', String(b.dataset.v === CH.via)); });
-    const h = document.querySelector('.chat-hint'); if (h) h.textContent = t(CH.via === 'telegram' ? 'chatsHintTelegram' : 'chatsHintWhatsApp');
+    const h = document.querySelector('.chat-hint'); if (h) h.textContent = t(CH.via === 'telegram' ? (api.web ? 'chatsHintTelegramWeb' : 'chatsHintTelegram') : 'chatsHintWhatsApp');
   },
   chatSend: () => run(sendChat),
   chatCopy: () => run(async () => {

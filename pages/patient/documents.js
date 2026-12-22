@@ -16,7 +16,7 @@ const docSize = (n) => (n >= 1048576 ? `${fmtNum(Math.round(n / 104857.6) / 10)}
 function documentsCard() {
   const docs = P.documents || [];
   return `<section class="card" id="docs-card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--indigo),var(--blue))">${icon('folder')}</span>${t('docTitle')} ${docs.length ? `<span class="count">${docs.length}</span>` : ''}</h3>
-    ${can('photo.add') ? `<div class="form-row">
+    ${!filesHere() ? `<p class="muted">${t('webNoFiles')}</p>` : ''}${can('photo.add') && filesHere() ? `<div class="form-row">
       <div class="field"><span>${t('docKind')}</span>${choiceHtml('doc-kind', DOC_KINDS.map((k) => [k, t('dk_' + k)]), 'consent')}</div>
       <label class="field">${t('docFor')}<select id="doc-for">${docLinkOptions()}</select></label>
       <label class="field grow2">${t('docNote')}<input id="doc-note" maxlength="300"></label>

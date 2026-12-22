@@ -33,7 +33,7 @@ function photosTab() {
   const groups = photoGroups();
   const sub = (k, label, cls) => `<button class="subtab ${cls} ${S.pf.cat === k ? 'on' : ''}" data-act="photoCat" data-c="${k}">${label} (${cnt(k)})</button>`;
   return `
-    ${can('photo.add') ? `<section class="card">
+    ${!filesHere() ? notOnWebCard() : ''}${can('photo.add') && filesHere() ? `<section class="card">
       <h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('image')}</span>${t('phAddTitle')}</h3>
       <div class="form-row">
         <div class="field"><span>${t('phCategory')}</span>${choiceHtml('ph-cat', [['xray', t('phXray')], ['clinical', t('phClinical')]], addCat)}</div>

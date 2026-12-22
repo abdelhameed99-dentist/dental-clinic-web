@@ -109,9 +109,9 @@ function orHtml() {
     <div class="form-row"><label class="field grow2"><span>${t('orKey')}</span><input id="or-key" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${esc(ASKST.orKey ? t('orKeySaved') : 'sk-or-v1-…')}"></label>
       </div>
     <div class="form-row"><label class="field grow2"><span>${t('orModel')}</span>${OR_MODELS ? `<select id="or-model" dir="ltr">${(OR_MODELS.some((m) => m.id === ASKST.orModel) ? OR_MODELS : [{ id: ASKST.orModel, name: ASKST.orModel, free: false, per_million: null }, ...OR_MODELS]).map((m) => `<option value="${esc(m.id)}" ${m.id === ASKST.orModel ? 'selected' : ''}>${esc(m.name)}${m.id !== m.name ? ` (${esc(m.id)})` : ''} · ${m.free ? t('orFree') : m.per_million !== null ? t('orPrice', fmtNum(m.per_million)) : ''}</option>`).join('')}</select>`
-      : `<input id="or-model" dir="ltr" spellcheck="false" value="${esc(ASKST.orModel || 'openrouter/free')}">`}</label>
+      : `<input id="or-model" dir="ltr" spellcheck="false" value="${esc(ASKST.orModel || '')}">`}</label>
       ${OR_MODELS ? '' : `<button class="btn ghost" data-act="orModels">${icon('refresh')}${t('orModelsLoad')}</button>`}</div>
-    <p class="muted small-note">${t('orModelNote', esc(ASKST.orModel || 'openrouter/free'))}</p>
+    <p class="muted small-note">${t('orModelNote', esc(ASKST.orModel || ''))}</p>
     <label class="check"><input type="checkbox" id="or-accept" ${ASKST.orConsent ? 'checked disabled' : ''}> <span>${t('orAccept')}</span></label>
     <div class="form-actions"><button class="btn" data-act="orSave">${t('orSave')}</button>${ASKST.orKey ? `<button class="btn ghost" data-act="orTest">${t('aiOllamaTest')}</button><button class="btn danger-ghost" data-act="orClear">${t('orClear')}</button>` : ''}</div>`;
 }

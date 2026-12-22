@@ -82,7 +82,7 @@ function toothPanelImages(n) {
     <div class="tp-imgs">${imgs.slice(0, 8).map((ph) => `<button type="button" class="tpop-img small" data-act="toothImg" data-id="${ph.id}" title="${esc([t(ph.category === 'xray' ? 'phXraySingle' : 'phClinicalSingle'), ph.caption, fmtDate(ph.date)].filter(Boolean).join(' · '))}">
         <img loading="lazy" alt="" src="${esc(fileUrl(ph.file_path))}"><i class="tpop-kind ${ph.category === 'xray' ? 'xr' : 'cl'}">${esc(t(ph.category === 'xray' ? 'phXraySingle' : 'phClinicalSingle'))}</i></button>`).join('')}
       ${imgs.length ? '' : `<span class="muted">${t('noToothImages')}</span>`}</div>
-    <div class="tp-img-actions">${can('photo.add') ? `<button class="btn ghost small" data-act="addToothXray">${icon('plus')}${t('addToothXray')}</button><button class="btn ghost small" data-act="addToothPhoto">${icon('plus')}${t('addToothPhoto')}</button>` : ''}
+    <div class="tp-img-actions">${can('photo.add') && filesHere() ? `<button class="btn ghost small" data-act="addToothXray">${icon('plus')}${t('addToothXray')}</button><button class="btn ghost small" data-act="addToothPhoto">${icon('plus')}${t('addToothPhoto')}</button>` : ''}
       ${imgs.length ? `<button class="btn ghost small" data-act="toothAll" data-t="${esc(n)}">${t('popOpen')}</button>` : ''}</div>`;
 }
 

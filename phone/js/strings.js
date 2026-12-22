@@ -6,6 +6,7 @@ Object.assign(STR, {
   m_navChats: ["Chats", "المحادثات"],
   m_chatsOld: ["The chats come with the next copy from the clinic computer (update the app on the computer first).", "تصل المحادثات مع النسخة التالية من كمبيوتر العيادة (حدّث التطبيق على الكمبيوتر أولاً)."],
   m_chatWrite: ["Write a message…", "اكتب رسالة…"],
+  m_chatHintSheet: ["Sent through the clinic's Telegram bot within a minute, even if this phone is closed.", "يُرسل عبر بوت تيليجرام الخاص بالعيادة خلال دقيقة، حتى لو أُغلق هذا الهاتف."],   // TG-01: the website's phone app (the bot is the Google script's)
   m_chatHintTelegram: ["Sent by the clinic computer through the Telegram bot (the computer must be on).", "يرسلها كمبيوتر العيادة عبر بوت تيليجرام (يجب أن يكون الكمبيوتر يعمل)."],
   m_chatHintWhatsApp: ["Opens WhatsApp on this phone with the text ready.", "يفتح واتساب على هذا الهاتف والنص جاهز."],
 
@@ -244,6 +245,10 @@ Object.assign(STR, {
   m_downloadPhotos: ['Download all photos for offline use', 'تنزيل كل الصور للاستخدام دون اتصال'],
   m_downloadingPhotos: ['Downloading photos… {0} of {1}', 'جاري تنزيل الصور… {0} من {1}'],
   m_photosDone: ['All photos are on this phone.', 'كل الصور موجودة على هذا الهاتف.'],
+  m_switchTitle: ['Switch account', 'تبديل الحساب'],
+  m_switchNow: ['Signed in as {0}.', 'أنت داخل باسم {0}.'],
+  m_switchText: ['Sign out so someone else can choose their name. Nothing is erased from this phone.', 'سجّل الخروج علشان حد تاني يختار اسمه. مفيش حاجة بتتمسح من الموبايل.'],
+  m_switchBtn: ['Switch account', 'تبديل الحساب'],
   m_disconnectSection: ['Sign out of this phone', 'تسجيل الخروج من هذا الهاتف'],
   m_disconnectText: ['Erases everything from this phone. To use it again, sign in with your name and password, or connect it from the computer.', 'يمسح كل شيء من هذا الهاتف. لاستخدامه من جديد سجّل الدخول باسمك وكلمة مرورك أو اربطه من الحاسوب.'],
   m_disconnectBtn: ['Sign out and erase', 'تسجيل الخروج ومسح'],
