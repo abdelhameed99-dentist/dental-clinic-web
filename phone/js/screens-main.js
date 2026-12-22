@@ -132,11 +132,27 @@ function hoursCard() {
   return `<section class="card"><h3>${t('workHoursTitle')}</h3>${start.map(row).join('')}</section>`;
 }
 
+// WEB-16: an iPad that chose the Light version on the clinic's website can go back to the Advanced one (the full computer program) here.
+// Only in a browser on a tablet (Safari on an iPad says it is a Mac, so touch tells them apart); never in the Android app or on a phone.
+// the site's own phone/ copy goes one folder up; the clinic server's copy (Cloudflare /app/) goes to the site's address
+const ADVANCED_SITE = /\/phone\/(index\.html)?$/.test(location.pathname) ? '../?version=advanced' : 'https://abdelhameed99-dentist.github.io/dental-clinic-web/?version=advanced';
+function isWebTablet() {
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return false;
+  const ua = navigator.userAgent || '';
+  return /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+}
+function tabletCard() {
+  if (!isWebTablet()) return '';
+  return `<div class="card tablet-version"><h3>${t('m_tabletTitle')}</h3><p class="muted">${t('m_tabletHint')}</p>
+    <a class="btn" href="${ADVANCED_SITE}" data-tablet-advanced>${icon('right', 'flip')}${t('m_tabletAdvanced')}</a></div>`;
+}
+
 function screenSettings() {
   const m = A.meta || {}, c = m.counts || {};
   const exp = Sync.expiry(m);
   const P = Prefs.get();
   return `<section class="card"><h3>${t('m_langTitle')}</h3>${langSwitch()}</section>
+    ${tabletCard()}
     <section class="card"><h3>${t('m_appearance')}</h3><h4>${t('m_textSize')}</h4><p class="muted small">${t('m_sizeHint')}</p>
       <div class="size-ctl" dir="ltr"><button class="icon-btn" data-act="sizeStep" data-d="-1" aria-label="${esc(t('m_sizeSmaller'))}" ${P.scale <= Prefs.MIN ? 'disabled' : ''}><b>A−</b></button><output class="size-val" aria-live="polite">${fmtNum(P.scale)}%</output><button class="icon-btn" data-act="sizeStep" data-d="1" aria-label="${esc(t('m_sizeBigger'))}" ${P.scale >= Prefs.MAX ? 'disabled' : ''}><b>A+</b></button></div>
       <button class="btn ghost small" data-act="sizeReset" ${P.scale === 100 ? 'disabled' : ''}>${t('m_sizeReset')}</button>

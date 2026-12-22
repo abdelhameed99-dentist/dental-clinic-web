@@ -41,7 +41,8 @@ function layoutDay(appts) {
   return out;
 }
 
-// the two small controls on an appointment card: the next step of the visit, and the full status menu
+// the two small controls on an appointment card: the next step of the visit, and the full status menu (first in the card, so that on a
+// touch screen, where they are always shown, the name flows around them)
 function apptTools(a) {
   const next = APPT_NEXT[a.status];
   const data = `data-id="${a.id}" data-status="${a.status}" data-name="${esc(a.name)}" data-time="${esc(a.time || '')}" data-pid="${a.patient_id}"`;
@@ -100,7 +101,7 @@ function scheduleHtml(appts) {
       const top = Math.max(0, px(s)), height = Math.max(34, px(Math.min(e, endMin)) - top - 2);
       const who = staffLabel(a), dc = STAFF.dentists.length > 1 && dentistOf(a.dentist_id) ? dentistOf(a.dentist_id).color : '';   // SCH-01b
       return `<div class="appt ${STATUS_CLASS[a.status]} ${dc ? 'has-dc' : ''}" role="button" tabindex="0" data-act="schedOpen" data-id="${a.patient_id}" data-aid="${a.id}" data-dur="${a.duration || 30}" data-date="${a.date}" data-t0="${esc(a.time || '')}" style="top:${top}px;height:${height}px;--h:${height}px;left:calc(${(lane / lanes) * 100}% + 2px);width:calc(${100 / lanes}% - 4px)${dc ? `;--dc:${esc(dc)}` : ''}"
-        title="${esc(a.name)} (${esc(t('idLabel', a.patient_id))}) · ${esc(a.time)} · ${esc(t('st_' + a.status))} · ${esc(a.reason || '')}${a.has_alert ? ' · ⚠ ' + esc(a.alerts.map(alertText).join(' · ')) : ''}"><b>${esc(a.time)}</b> ${esc(a.name)}${idTag(a.patient_id)}${alertBadge(a.alerts)}${who ? `<small class="appt-staff">${esc(who)}</small>` : ''}${height > 44 && a.reason ? `<small>${esc(a.reason)}</small>` : ''}${apptTools(a)}</div>`;
+        title="${esc(a.name)} (${esc(t('idLabel', a.patient_id))}) · ${esc(a.time)} · ${esc(t('st_' + a.status))} · ${esc(a.reason || '')}${a.has_alert ? ' · ⚠ ' + esc(a.alerts.map(alertText).join(' · ')) : ''}">${apptTools(a)}<b>${esc(a.time)}</b> ${esc(a.name)}${idTag(a.patient_id)}${alertBadge(a.alerts)}${who ? `<small class="appt-staff">${esc(who)}</small>` : ''}${height > 44 && a.reason ? `<small>${esc(a.reason)}</small>` : ''}</div>`;
     }).join('');
     const nowLine = day === today && nowMin >= startMin && nowMin <= endMin ? `<div class="now-line" style="top:${px(nowMin)}px"><i></i></div>` : '';
     return `<div class="day-col ${day === today ? 'today' : ''} ${h.on ? '' : 'closed'}" data-day="${day}">
@@ -200,18 +201,25 @@ function askApptStatus(el) {
 
 // SCH-12: drag a visit to another time or day. It snaps to 15 minutes; the database decides (a closed day or a missing time is refused and the
 // visit goes back where it was). A short press without moving still opens the patient.
-const SNAP = 15;
+// WEB-16: with a finger the visit is lifted by holding it for a moment first, so a quick swipe over the visits still scrolls the schedule.
+const SNAP = 15, HOLD_MS = 450;
 function wireApptDrag(card) {
   if (!card) return;
   let drag = null;
+  const drop = () => { if (drag) { clearTimeout(drag.timer); drag.el.classList.remove('held'); } drag = null; };
   card.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.appt[data-aid]');
     if (!el || e.button !== 0 || e.target.closest('.appt-tools')) return;
     const r = el.getBoundingClientRect();
-    drag = { el, aid: Number(el.dataset.aid), x0: e.clientX, y0: e.clientY, dy: e.clientY - r.top, moved: false, pid: e.pointerId };
+    drag = { el, aid: Number(el.dataset.aid), x0: e.clientX, y0: e.clientY, dy: e.clientY - r.top, moved: false, pid: e.pointerId, touch: e.pointerType === 'touch' || e.pointerType === 'pen', held: false };
+    if (drag.touch) { const d = drag; d.timer = setTimeout(() => { if (drag === d) { d.held = true; el.classList.add('held'); } }, HOLD_MS); }
   });
+  // once held, the finger moves the visit and not the page
+  card.addEventListener('touchmove', (e) => { if (drag && drag.held && e.cancelable) e.preventDefault(); }, { passive: false });
+  card.addEventListener('contextmenu', (e) => { if (drag && drag.touch) e.preventDefault(); });
   card.addEventListener('pointermove', (e) => {
     if (!drag) return;
+    if (drag.touch && !drag.held) { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) >= 10) drop(); return; }   // a swipe: the page scrolls
     if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
     if (!drag.moved) { drag.moved = true; drag.el.classList.add('dragging'); card.classList.add('drag-on'); try { card.setPointerCapture(drag.pid); } catch { /* none */ } }
     const col = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest && x.closest('.day-col')).find(Boolean);
@@ -222,11 +230,12 @@ function wireApptDrag(card) {
     drag.el.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0}px)`;
     drag.el.dataset.drop = target || '';
   });
-  const end = async () => {
+  const end = async (e) => {
     if (!drag) return;
-    const d = drag; drag = null;
+    const d = drag; drop();
     card.classList.remove('drag-on'); card.querySelectorAll('.day-col.drop').forEach((c) => c.classList.remove('drop'));
     if (!d.moved) return;
+    if (e && e.type === 'pointercancel') { renderSchedule(false); return; }   // the browser took the gesture over: the visit stays where it was
     d.el.addEventListener('click', (ev) => ev.stopPropagation(), { capture: true, once: true });   // the drop is not also a click that opens the patient
     if (!d.target) { renderSchedule(false); return; }
     const from = { date: d.el.dataset.date, time: d.el.dataset.t0 };

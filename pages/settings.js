@@ -40,7 +40,7 @@ function paintSettingsBody(fade) {
   const body = $('#settings-body');
   if (!body) return;
   const scroller = $('#main'), top = scroller.scrollTop;
-  body.innerHTML = { clinic: () => clinicPanel() + toothNumberingCard() + currencyCard() + recordingsCard(), appearance: () => `${appearanceCards()}${can('admin.settings') ? appIconCard() : ''}`, prices: pricesPanel, medical: medicalPanel, messages: messagesPanel, layout: layoutPanel, schedule: schedulePanel, users: usersPanel, materials: materialsPanel, backup: backupPanel, phone: phonePanel, telegram: telegramPanel, whatsapp: whatsappPanel, ai: aiPanel, sheets: sheetsPanel, trash: trashPanel }[S.settingsTab]();
+  body.innerHTML = { clinic: () => clinicPanel() + toothNumberingCard() + currencyCard() + recordingsCard(), appearance: () => `${tabletVersionCard()}${appearanceCards()}${can('admin.settings') ? appIconCard() : ''}`, prices: pricesPanel, medical: medicalPanel, messages: messagesPanel, layout: layoutPanel, schedule: schedulePanel, users: usersPanel, materials: materialsPanel, backup: backupPanel, phone: phonePanel, telegram: telegramPanel, whatsapp: whatsappPanel, ai: aiPanel, sheets: sheetsPanel, trash: trashPanel }[S.settingsTab]();
   if (S.settingsTab === 'trash') loadTrash();
   if (S.settingsTab === 'backup' && !window.api.web) loadAutoBackup();   // the website keeps no backups of its own
   if (S.settingsTab === 'telegram') loadTelegram();
@@ -153,7 +153,16 @@ function backupPanel() {
       <div class="form-actions"><button class="btn" data-act="exportData">${icon('download')}${t('exportBtn')}</button></div></section></div>`;
 }
 
+// WEB-16: on an iPad (the website asked once: Advanced or Light) the version can be changed here; nothing shows on a computer or in the Mac app
+function tabletVersionCard() {
+  if (!window.api.web || !window.DCRM_DEVICE || !window.DCRM_DEVICE.isTablet()) return '';
+  return `<section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--blue),var(--indigo))">${icon('phone')}</span>${t('tabletVersionTitle')}</h3>
+    <p class="muted">${t('tabletVersionHint')}</p>
+    <div class="form-actions"><button type="button" class="btn ghost" data-act="tabletUseLight">${icon('phone')}${t('tabletUseLight')}</button></div></section>`;
+}
+
 register({
+  tabletUseLight: () => window.DCRM_DEVICE.useLight(),
   settingsTab: (el) => {
     S.settingsTab = el.dataset.tab;
     $('#settings-tabs').querySelectorAll('.sn-item').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.settingsTab));

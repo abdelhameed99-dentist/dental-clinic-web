@@ -157,77 +157,74 @@ api.onHistory = (cb) => ipcRenderer.on('history', (_e, dir) => cb(dir));
 contextBridge.exposeInMainWorld('api', api);
 
 };
-  var SCRIPTS = ["core/splash.js?v=0.8.0-mxz9hp3c","i18n.js?v=0.8.0-mxz9hp3c","core/themes.js?v=0.8.0-mxz9hp3c","core/appearance.js?v=0.8.0-mxz9hp3c","core/timeline.js?v=0.8.0-mxz9hp3c","tooth.js?v=0.8.0-mxz9hp3c","core/dom.js?v=0.8.0-mxz9hp3c","core/digits.js?v=0.8.0-mxz9hp3c","core/format.js?v=0.8.0-mxz9hp3c","core/undo.js?v=0.8.0-mxz9hp3c","core/state.js?v=0.8.0-mxz9hp3c","core/router.js?v=0.8.0-mxz9hp3c","core/history.js?v=0.8.0-mxz9hp3c","core/choice.js?v=0.8.0-mxz9hp3c","core/layout.js?v=0.8.0-mxz9hp3c","core/slots.js?v=0.8.0-mxz9hp3c","core/modals.js?v=0.8.0-mxz9hp3c","core/logo.js?v=0.8.0-mxz9hp3c","core/auth.js?v=0.8.0-mxz9hp3c","core/smart-search.js?v=0.8.0-mxz9hp3c","core/finder.js?v=0.8.0-mxz9hp3c","core/contact.js?v=0.8.0-mxz9hp3c","pages/dashboard.js?v=0.8.0-mxz9hp3c","pages/stat.js?v=0.8.0-mxz9hp3c","pages/tasks.js?v=0.8.0-mxz9hp3c","pages/followup.js?v=0.8.0-mxz9hp3c","pages/quick-photo.js?v=0.8.0-mxz9hp3c","pages/finance.js?v=0.8.0-mxz9hp3c","pages/patients.js?v=0.8.0-mxz9hp3c","pages/schedule.js?v=0.8.0-mxz9hp3c","pages/waitlist.js?v=0.8.0-mxz9hp3c","pages/settings.js?v=0.8.0-mxz9hp3c","pages/settings-prices.js?v=0.8.0-mxz9hp3c","pages/settings-medical.js?v=0.8.0-mxz9hp3c","pages/settings-messages.js?v=0.8.0-mxz9hp3c","pages/settings-layout.js?v=0.8.0-mxz9hp3c","pages/settings-autobackup.js?v=0.8.0-mxz9hp3c","pages/settings-phone.js?v=0.8.0-mxz9hp3c","pages/settings-sheets.js?v=0.8.0-mxz9hp3c","pages/settings-trash.js?v=0.8.0-mxz9hp3c","pages/settings-users.js?v=0.8.0-mxz9hp3c","pages/settings-icon.js?v=0.8.0-mxz9hp3c","pages/settings-hours.js?v=0.8.0-mxz9hp3c","pages/settings-staff.js?v=0.8.0-mxz9hp3c","pages/telegram.js?v=0.8.0-mxz9hp3c","pages/whatsapp.js?v=0.8.0-mxz9hp3c","pages/chats.js?v=0.8.0-mxz9hp3c","pages/settings-ai.js?v=0.8.0-mxz9hp3c","pages/assistant.js?v=0.8.0-mxz9hp3c","pages/settings-materials.js?v=0.8.0-mxz9hp3c","pages/settings-audit.js?v=0.8.0-mxz9hp3c","pages/patient/index.js?v=0.8.0-mxz9hp3c","pages/patient/details.js?v=0.8.0-mxz9hp3c","pages/patient/chart.js?v=0.8.0-mxz9hp3c","pages/patient/tooth-photos.js?v=0.8.0-mxz9hp3c","pages/patient/treatments.js?v=0.8.0-mxz9hp3c","pages/patient/lab.js?v=0.8.0-mxz9hp3c","pages/patient/billing.js?v=0.8.0-mxz9hp3c","pages/patient/instalments.js?v=0.8.0-mxz9hp3c","pages/patient/message.js?v=0.8.0-mxz9hp3c","pages/patient/photos.js?v=0.8.0-mxz9hp3c","pages/patient/photo-drop.js?v=0.8.0-mxz9hp3c","pages/patient/documents.js?v=0.8.0-mxz9hp3c","pages/patient/consultation.js?v=0.8.0-mxz9hp3c","pages/patient/followup.js?v=0.8.0-mxz9hp3c","pages/patient/audit.js?v=0.8.0-mxz9hp3c","lightbox.js?v=0.8.0-mxz9hp3c","main.js?v=0.8.0-mxz9hp3c"];
+  var SCRIPTS = ["core/splash.js?v=0.8.0-mxz9my39","i18n.js?v=0.8.0-mxz9my39","core/themes.js?v=0.8.0-mxz9my39","core/appearance.js?v=0.8.0-mxz9my39","core/timeline.js?v=0.8.0-mxz9my39","tooth.js?v=0.8.0-mxz9my39","core/dom.js?v=0.8.0-mxz9my39","core/digits.js?v=0.8.0-mxz9my39","core/format.js?v=0.8.0-mxz9my39","core/undo.js?v=0.8.0-mxz9my39","core/state.js?v=0.8.0-mxz9my39","core/router.js?v=0.8.0-mxz9my39","core/history.js?v=0.8.0-mxz9my39","core/choice.js?v=0.8.0-mxz9my39","core/layout.js?v=0.8.0-mxz9my39","core/slots.js?v=0.8.0-mxz9my39","core/modals.js?v=0.8.0-mxz9my39","core/logo.js?v=0.8.0-mxz9my39","core/auth.js?v=0.8.0-mxz9my39","core/smart-search.js?v=0.8.0-mxz9my39","core/finder.js?v=0.8.0-mxz9my39","core/contact.js?v=0.8.0-mxz9my39","pages/dashboard.js?v=0.8.0-mxz9my39","pages/stat.js?v=0.8.0-mxz9my39","pages/tasks.js?v=0.8.0-mxz9my39","pages/followup.js?v=0.8.0-mxz9my39","pages/quick-photo.js?v=0.8.0-mxz9my39","pages/finance.js?v=0.8.0-mxz9my39","pages/patients.js?v=0.8.0-mxz9my39","pages/schedule.js?v=0.8.0-mxz9my39","pages/waitlist.js?v=0.8.0-mxz9my39","pages/settings.js?v=0.8.0-mxz9my39","pages/settings-prices.js?v=0.8.0-mxz9my39","pages/settings-medical.js?v=0.8.0-mxz9my39","pages/settings-messages.js?v=0.8.0-mxz9my39","pages/settings-layout.js?v=0.8.0-mxz9my39","pages/settings-autobackup.js?v=0.8.0-mxz9my39","pages/settings-phone.js?v=0.8.0-mxz9my39","pages/settings-sheets.js?v=0.8.0-mxz9my39","pages/settings-trash.js?v=0.8.0-mxz9my39","pages/settings-users.js?v=0.8.0-mxz9my39","pages/settings-icon.js?v=0.8.0-mxz9my39","pages/settings-hours.js?v=0.8.0-mxz9my39","pages/settings-staff.js?v=0.8.0-mxz9my39","pages/telegram.js?v=0.8.0-mxz9my39","pages/whatsapp.js?v=0.8.0-mxz9my39","pages/chats.js?v=0.8.0-mxz9my39","pages/settings-ai.js?v=0.8.0-mxz9my39","pages/assistant.js?v=0.8.0-mxz9my39","pages/settings-materials.js?v=0.8.0-mxz9my39","pages/settings-audit.js?v=0.8.0-mxz9my39","pages/patient/index.js?v=0.8.0-mxz9my39","pages/patient/details.js?v=0.8.0-mxz9my39","pages/patient/chart.js?v=0.8.0-mxz9my39","pages/patient/tooth-photos.js?v=0.8.0-mxz9my39","pages/patient/treatments.js?v=0.8.0-mxz9my39","pages/patient/lab.js?v=0.8.0-mxz9my39","pages/patient/billing.js?v=0.8.0-mxz9my39","pages/patient/instalments.js?v=0.8.0-mxz9my39","pages/patient/message.js?v=0.8.0-mxz9my39","pages/patient/photos.js?v=0.8.0-mxz9my39","pages/patient/photo-drop.js?v=0.8.0-mxz9my39","pages/patient/documents.js?v=0.8.0-mxz9my39","pages/patient/consultation.js?v=0.8.0-mxz9my39","pages/patient/followup.js?v=0.8.0-mxz9my39","pages/patient/audit.js?v=0.8.0-mxz9my39","lightbox.js?v=0.8.0-mxz9my39","main.js?v=0.8.0-mxz9my39"];
   var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-  // a phone opens the phone app (the computer program is made for a big screen); "?computer" keeps the program on a phone
-  var PHONE_APP = 'https://dental-crm-sync.dental-crm-8gywav.workers.dev/app/';
-  var phone = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent);
-  if (/[?&]computer\b/.test(location.search)) { try { localStorage.setItem('dcrm-computer', '1'); } catch (e) { /* private window */ } }
-  var forced = false; try { forced = localStorage.getItem('dcrm-computer') === '1'; } catch (e) { /* private window */ }
-  if (phone && !forced) { location.replace(PHONE_APP); return; }
+  // WEB-16: a phone opens the phone app, an iPad asks once which version (web/device.js); a computer starts the program at once
+  if (window.DCRM_DEVICE) window.DCRM_DEVICE.route(begin); else begin();
+  function begin() {
+    // installed as an app, and opens without the internet
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* the site still works, only not offline */ });
 
-  // installed as an app, and opens without the internet
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* the site still works, only not offline */ });
+    function say(key) {
+      var ar = /^ar/.test(navigator.language || '');
+      var t = {
+        webOtherTab: ar ? 'البرنامج مفتوح في صفحة تانية في المتصفح ده. اقفلها وحدّث الصفحة دي.' : 'The program is already open in another tab of this browser. Close it, then reload this page.',
+        webNoStorage: ar ? 'المتصفح ده مش بيسمح للموقع يحفظ البيانات. افتحه في Chrome أو Edge أو Safari عادي (مش نافذة خاصة).' : 'This browser does not let the site keep data. Open it in Chrome, Edge or Safari (not a private window).',
+      }[key] || key;
+      var splash = document.getElementById('webBootMessage');
+      if (splash) { splash.textContent = t; splash.hidden = false; }
+    }
 
-  function say(key) {
-    var ar = /^ar/.test(navigator.language || '');
-    var t = {
-      webOtherTab: ar ? 'البرنامج مفتوح في صفحة تانية في المتصفح ده. اقفلها وحدّث الصفحة دي.' : 'The program is already open in another tab of this browser. Close it, then reload this page.',
-      webNoStorage: ar ? 'المتصفح ده مش بيسمح للموقع يحفظ البيانات. افتحه في Chrome أو Edge أو Safari عادي (مش نافذة خاصة).' : 'This browser does not let the site keep data. Open it in Chrome, Edge or Safari (not a private window).',
-    }[key] || key;
-    var splash = document.getElementById('webBootMessage');
-    if (splash) { splash.textContent = t; splash.hidden = false; }
-  }
+    var worker = new Worker('web/worker.js?v=0.8.0-mxz9my39', { type: 'module' });
+    var next = 1, waiting = {}, listeners = {};
+    function invoke(channel) {
+      var args = Array.prototype.slice.call(arguments, 1);
+      return new Promise(function (resolve, reject) {
+        var id = next++;
+        waiting[id] = { resolve: resolve, reject: reject };
+        worker.postMessage({ id: id, channel: channel, args: args });
+      });
+    }
+    worker.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.event === 'ready') return start(m.methods, m.kept, m.hub);
+      if (m.event === 'failed') { if (m.detail && window.console) console.error(m.detail); return say(m.reason); }
+      if (m.event === 'data-changed') return (listeners['data-changed'] || []).forEach(function (cb) { cb({}, m.change); });
+      var w = waiting[m.id];
+      if (!w) return;
+      delete waiting[m.id];
+      // the same shape as an error from the program's main process, so the screens show it the same way
+      if (m.ok) w.resolve(m.value); else w.reject(new Error("Error invoking remote method 'web': Error: " + m.error));
+    };
 
-  var worker = new Worker('web/worker.js?v=0.8.0-mxz9hp3c', { type: 'module' });
-  var next = 1, waiting = {}, listeners = {};
-  function invoke(channel) {
-    var args = Array.prototype.slice.call(arguments, 1);
-    return new Promise(function (resolve, reject) {
-      var id = next++;
-      waiting[id] = { resolve: resolve, reject: reject };
-      worker.postMessage({ id: id, channel: channel, args: args });
-    });
-  }
-  worker.onmessage = function (e) {
-    var m = e.data || {};
-    if (m.event === 'ready') return start(m.methods, m.kept, m.hub);
-    if (m.event === 'failed') { if (m.detail && window.console) console.error(m.detail); return say(m.reason); }
-    if (m.event === 'data-changed') return (listeners['data-changed'] || []).forEach(function (cb) { cb({}, m.change); });
-    var w = waiting[m.id];
-    if (!w) return;
-    delete waiting[m.id];
-    // the same shape as an error from the program's main process, so the screens show it the same way
-    if (m.ok) w.resolve(m.value); else w.reject(new Error("Error invoking remote method 'web': Error: " + m.error));
-  };
+    var electron = {
+      contextBridge: { exposeInMainWorld: function (name, obj) { window[name] = obj; } },
+      ipcRenderer: {
+        invoke: invoke,
+        sendSync: function () { return electron.methods; },
+        on: function (channel, cb) { (listeners[channel] = listeners[channel] || []).push(cb); },
+      },
+      webFrame: { setZoomFactor: function (f) { document.documentElement.style.zoom = String(f); } },
+      methods: [],
+    };
 
-  var electron = {
-    contextBridge: { exposeInMainWorld: function (name, obj) { window[name] = obj; } },
-    ipcRenderer: {
-      invoke: invoke,
-      sendSync: function () { return electron.methods; },
-      on: function (channel, cb) { (listeners[channel] = listeners[channel] || []).push(cb); },
-    },
-    webFrame: { setZoomFactor: function (f) { document.documentElement.style.zoom = String(f); } },
-    methods: [],
-  };
-
-  function start(methods, kept, hub) {
-    electron.methods = methods;
-    PRELOAD(function (name) { if (name === 'electron') return electron; throw new Error('not in the browser: ' + name); }, { platform: mac ? 'darwin' : 'web' });
-    window.api.web = { kept: kept, hub: !!hub };
-    window.api.webJoin = function (code) { return invoke('web:join', code); };
-    window.api.webEnroll = function (a) { return invoke('web:enroll', a); };   // WEB-15: the doctor's login once, instead of a code
-    document.documentElement.classList.add('web');
-    // the program's screens, one after the other in their order (as the <script> tags of renderer/index.html)
-    (function load(i) {
-      if (i >= SCRIPTS.length) return;
-      var s = document.createElement('script');
-      s.src = SCRIPTS[i];
-      s.onload = function () { load(i + 1); };
-      s.onerror = function () { say('Could not load ' + SCRIPTS[i]); };
-      document.body.appendChild(s);
-    })(0);
+    function start(methods, kept, hub) {
+      electron.methods = methods;
+      PRELOAD(function (name) { if (name === 'electron') return electron; throw new Error('not in the browser: ' + name); }, { platform: mac ? 'darwin' : 'web' });
+      window.api.web = { kept: kept, hub: !!hub };
+      window.api.webJoin = function (code) { return invoke('web:join', code); };
+      window.api.webEnroll = function (a) { return invoke('web:enroll', a); };   // WEB-15: the doctor's login once, instead of a code
+      document.documentElement.classList.add('web');
+      // the program's screens, one after the other in their order (as the <script> tags of renderer/index.html)
+      (function load(i) {
+        if (i >= SCRIPTS.length) return;
+        var s = document.createElement('script');
+        s.src = SCRIPTS[i];
+        s.onload = function () { load(i + 1); };
+        s.onerror = function () { say('Could not load ' + SCRIPTS[i]); };
+        document.body.appendChild(s);
+      })(0);
+    }
   }
 })();

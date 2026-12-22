@@ -51,7 +51,7 @@ function screenLogin() {
       <details class="forgot"><summary>${t('m_loginServer')}</summary><label class="field"><input id="login-server" dir="ltr" class="mono" value="${esc(server)}" autocomplete="off" autocapitalize="none" spellcheck="false"></label></details>
       <button class="btn big" type="submit" id="login-go">${t('m_loginBtn')}</button>
     </form>
-    <button class="btn ghost" data-act="showConnect">${t('m_loginUseCode')}</button>${signature()}</section>`;
+    <button class="btn ghost" data-act="showConnect">${t('m_loginUseCode')}</button>${tabletCard()}${signature()}</section>`;
 }
 
 // asks the server who can sign in, and puts the answer into the list in place (the screen is not drawn again: a password being typed stays)
@@ -77,7 +77,7 @@ function screenConnect() {
     ${A.scanning ? '' : `<button class="btn big" data-act="scanStart">${icon('search')}${t('m_scan')}</button>`}
     <label class="field"><span>${t('m_orPaste')}</span><textarea id="paste-code" rows="3" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
     <button class="btn" data-act="connectPaste">${t('m_connectBtn')}</button>
-    <button class="btn ghost" data-act="showLogin">${t('m_loginBack')}</button>${signature()}</section>`;
+    <button class="btn ghost" data-act="showLogin">${t('m_loginBack')}</button>${tabletCard()}${signature()}</section>`;
 }
 
 const takeShake = () => { const v = !!A.shake; A.shake = false; return v; };

@@ -129,13 +129,13 @@
         '<form id="sheet-enroll" novalidate><label class="field"><span>' + t('webEnrollLogin') + '</span><input id="sheet-user" dir="auto" value="' + esc(S.login || '') + '" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60"></label>' +
         '<label class="field"><span>' + t('webEnrollPass') + '</span><input id="sheet-pass" type="password" dir="ltr" autocomplete="current-password"></label>' +
         '<button class="btn big" type="submit" ' + (S.busy ? 'disabled' : '') + '>' + t(S.busy ? 'webEnrollBusy' : 'webEnrollBtn') + '</button></form>' +
-        '<button class="btn ghost" type="button" data-sheet-mode="code">' + t('webEnrollUseCode') + '</button>' + signature() + '</section>';
+        '<button class="btn ghost" type="button" data-sheet-mode="code">' + t('webEnrollUseCode') + '</button>' + tabletCard() + signature() + '</section>';
     }
     if (S.setup) {
       return head + '<h1>' + t('webJoinTitle') + '</h1><p class="muted">' + t('webJoinSub') + '</p>' + banner(S.err, 'warn') +
         '<form id="sheet-join" novalidate><label class="field"><span>' + t('webJoinCode') + '</span><input id="sheet-code" dir="ltr" class="mono" placeholder="DCS2.…" autocomplete="off" autocapitalize="none" spellcheck="false"></label>' +
         '<button class="btn big" type="submit" ' + (S.busy ? 'disabled' : '') + '>' + t(S.busy ? 'webJoinBusy' : 'webJoinBtn') + '</button></form>' +
-        (S.hub ? '<button class="btn ghost" type="button" data-sheet-mode="login">' + t('webEnrollUseLogin') + '</button>' : '') + signature() + '</section>';
+        (S.hub ? '<button class="btn ghost" type="button" data-sheet-mode="login">' + t('webEnrollUseLogin') + '</button>' : '') + tabletCard() + signature() + '</section>';
     }
     var u = picked(), open = !!(u && u.open);
     return head + '<h1>' + t('authWhoTitle') + '</h1>' + banner(S.err, 'warn') +
@@ -144,7 +144,7 @@
       }).join('') + '</div>' +
       (open ? '' : '<label class="field"><span>' + t('m_loginPass') + '</span><input id="sheet-pass" type="password" autocomplete="current-password" dir="ltr"></label>') +
       '<label class="keep-row"><input type="checkbox" id="sheet-keep" checked><span><b>' + t('m_loginKeep') + '</b><small>' + t('m_loginKeepHint') + '</small></span></label>' +
-      '<button class="btn big" type="submit">' + t('m_loginBtn') + '</button></form>' + signature() + '</section>';
+      '<button class="btn big" type="submit">' + t('m_loginBtn') + '</button></form>' + tabletCard() + signature() + '</section>';
   };
   document.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'sheet-who') { S.pick = Number(e.target.value); S.err = ''; render(); }

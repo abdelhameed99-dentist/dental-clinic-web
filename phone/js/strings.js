@@ -10,6 +10,10 @@ Object.assign(STR, {
   m_chatHintWhatsApp: ["Opens WhatsApp on this phone with the text ready.", "يفتح واتساب على هذا الهاتف والنص جاهز."],
 
   m_appTitle: ['Clinic on my phone', 'العيادة على هاتفي'],
+  // WEB-16: an iPad on the Light version
+  m_tabletTitle: ['Version on this iPad', 'النسخة على هذا الآيباد'],
+  m_tabletHint: ['This iPad uses the Light version. The Advanced version is the full computer program, with every page and the big tooth chart.', 'هذا الآيباد يعمل بالنسخة الخفيفة. النسخة الكاملة هي برنامج الكمبيوتر كله، بكل الصفحات ورسم الأسنان الكبير.'],
+  m_tabletAdvanced: ['Use the Advanced version', 'استخدم النسخة الكاملة'],
   m_back: ['Back', 'رجوع'],
   m_close: ['Close', 'إغلاق'],
   m_cancel: ['Cancel', 'إلغاء'],

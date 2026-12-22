@@ -1636,6 +1636,10 @@ const STR = {
   profileTouchHint: ['Needs your current password above to turn on. Anyone whose fingerprint is saved on this Mac can then open your account with it.', 'يتطلب كلمة سرك الحالية أعلاه لتفعيله. وبعدها يستطيع أي شخص بصمته محفوظة على هذا الماك فتح حسابك بها.'],
   quickOff: ['Touch ID is not available for this account on this computer.', 'بصمة الإصبع غير متاحة لهذا الحساب على هذا الجهاز.'],
   quickCancelled: ['Touch ID was cancelled, so nothing was changed.', 'تم إلغاء البصمة فلم يتغير شيء.'],
+  // WEB-16: an iPad on the website (Advanced = this program, Light = the phone app)
+  tabletVersionTitle: ['Version on this iPad', 'النسخة على هذا الآيباد'],
+  tabletVersionHint: ['This iPad uses the Advanced version: the full computer program. The Light version is the simple phone app.', 'هذا الآيباد يعمل بالنسخة الكاملة: برنامج الكمبيوتر كله. النسخة الخفيفة هي تطبيق الهاتف البسيط.'],
+  tabletUseLight: ['Use the Light version', 'استخدم النسخة الخفيفة'],
   // BRAND-03: Settings > App icon
   appIconTitle: ['App icon', 'أيقونة التطبيق'],
   appIconHint: ['The picture shown on the sign-in page, the sidebar, the opening screen and on your phones. Choose one of these or upload your own.', 'الصورة التي تظهر في صفحة الدخول والقائمة الجانبية وشاشة الافتتاح وعلى هواتفكم. اختاروا واحدة من هذه أو ارفعوا صورتكم.'],

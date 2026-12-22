@@ -151,3 +151,17 @@ async function run(fn) { try { await fn(); } catch (e) { toast(errorText(e), tru
 const val = (id) => $('#' + id).value;
 
 const num = (el) => Number(el.dataset.id);
+
+// WEB-16: a touch screen (an iPad with the website) has no mouse to point with. fingerUsed() tells the screens that the last press was a
+// finger (for example: no pop-up that opens by pointing); and a tap on a small sign whose meaning is only in its tooltip (a red alert dot, a birthday, a delivery tick) shows that
+// text as a notice. Taps on buttons and links are left alone: they do their own job.
+let lastPointerTouch = false;   // the last press was a finger (a touch PC also has a mouse)
+document.addEventListener('pointerdown', (e) => { lastPointerTouch = e.pointerType === 'touch'; }, { capture: true, passive: true });
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lastPointerTouch = false; }, { capture: true, passive: true });
+const fingerUsed = () => lastPointerTouch;
+document.addEventListener('click', (e) => {
+  if (!lastPointerTouch) return;
+  const el = e.target.closest && e.target.closest('[title]');
+  if (!el || !el.title || el.closest('button, a, input, select, textarea, label, [data-act], [role="button"]')) return;
+  toast(el.title);
+});

@@ -83,6 +83,34 @@ window.addEventListener('mousemove', (e) => { if (L.drag) { L.x = e.clientX - L.
 
 window.addEventListener('mouseup', () => { L.drag = null; lb.img.classList.remove('dragging'); });
 
+// WEB-16: on a touch screen one finger moves a zoomed photo, two fingers zoom it, and a sideways swipe on a whole photo shows the next one
+let lbTouch = null;
+const lbDist = (ts) => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+lb.stage.addEventListener('touchstart', (e) => {
+  const ts = e.touches;
+  lbTouch = { x0: ts[0].clientX, y0: ts[0].clientY, x: L.x, y: L.y, scale: L.scale, d0: ts.length > 1 ? lbDist(ts) : 0, pinched: lbTouch ? lbTouch.pinched : false };
+  if (ts.length > 1) lbTouch.pinched = true;
+}, { passive: true });
+lb.stage.addEventListener('touchmove', (e) => {
+  if (!lbTouch) return;
+  const ts = e.touches;
+  if (ts.length > 1 && lbTouch.d0) { e.preventDefault(); lbZoom(lbTouch.scale * (lbDist(ts) / lbTouch.d0)); return; }
+  const dx = ts[0].clientX - lbTouch.x0, dy = ts[0].clientY - lbTouch.y0;
+  if (Math.hypot(dx, dy) > 8) L.moved = true;
+  if (L.scale > 1) { e.preventDefault(); L.x = lbTouch.x + dx; L.y = lbTouch.y + dy; lb.img.classList.add('dragging'); lbTransform(); }
+}, { passive: false });
+lb.stage.addEventListener('touchend', (e) => {
+  if (e.touches.length) { lbTouch = { ...lbTouch, x0: e.touches[0].clientX, y0: e.touches[0].clientY, x: L.x, y: L.y, scale: L.scale, d0: 0 }; return; }   // one finger of two lifted
+  const s = lbTouch; lbTouch = null;
+  lb.img.classList.remove('dragging');
+  if (L.moved) setTimeout(() => { L.moved = false; }, 400);   // a moved finger is not also a tap that zooms
+  if (!s || s.pinched || s.scale > 1 || L.scale > 1) return;
+  const p = e.changedTouches[0], dx = p.clientX - s.x0, dy = p.clientY - s.y0;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) lbVisualStep(dx < 0 ? 'right' : 'left');
+});
+
+lb.stage.addEventListener('touchcancel', () => { lbTouch = null; L.moved = false; lb.img.classList.remove('dragging'); });
+
 document.addEventListener('keydown', (e) => {
   const m = $('.modal-back');
   if (m) { if (e.key === 'Escape') m.click(); return; }

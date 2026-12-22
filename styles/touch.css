@@ -1,0 +1,84 @@
+/* WEB-16: the program on a touch screen (an iPad, a touch PC) when it runs as a website. Everything here is inside a "touch screen only"
+   query, so the Mac and Windows app with a mouse look exactly as before. Finger-sized targets (about 44 px), nothing that only shows under
+   the mouse, no sticky hover jumps, and in a narrow (portrait) window the menu becomes a slim rail so the pages and the tooth chart get room. */
+@media (hover: none) and (pointer: coarse) {
+  /* a fast second tap is a second tap, not a page zoom; no grey flash on every tap */
+  button, a, input, select, textarea, label, [data-act], [role="button"], .tooth { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .app { height: 100vh; height: 100dvh; }   /* the visible height, with Safari's bars shown or hidden */
+
+  /* ---- finger-sized targets (min sizes win over the smaller fixed sizes of the desktop look) */
+  .btn { min-height: 44px; }
+  .btn.small { min-height: 40px; padding-inline: 12px; }
+  .fab-new, .photo-btn { min-height: 44px; }
+  .hist-btn { min-width: 44px; min-height: 44px; }
+  .nav-btn { min-height: 44px; }
+  .seg button { min-height: 40px; }
+  .tab { min-height: 44px; }
+  .choice-btn { min-height: 40px; }
+  .chip-btn, .med-chip, .msg-chip, .toast-btn { min-height: 36px; display: inline-flex; align-items: center; }
+  .act { min-width: 40px; min-height: 40px; }
+  .icon-btn { min-width: 40px; min-height: 40px; }
+  .me-chip .me-btns button { min-width: 40px; min-height: 40px; }
+  .phone-link { min-height: 32px; }
+  .chip-next, .chip-money { min-height: 32px; }
+  .edge-link { min-height: 40px; }
+  .item-open, .pick-item { min-height: 44px; }
+  .sn-item { min-height: 44px; }
+  .opt { min-height: 44px; }
+  .here-chip { min-height: 32px; }
+  .here-x { min-width: 32px; min-height: 32px; }
+  .tick { width: 32px; height: 32px; }
+  .tg { min-height: 40px; }
+  .brief-flag { width: 36px; height: 36px; }
+  .lb-tools button, .lb-nav { min-width: 48px; min-height: 48px; }
+  button.link { min-height: 40px; }
+  /* typing: 16 px text (Safari zooms the page into smaller boxes) and finger-high boxes */
+  .field input, .field select, .search input, .cat-row input, .cat-row select, .modal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), .modal select,
+  .sched-jump, .sched-dentist, select.tx-dentist { min-height: 44px; font-size: 16px; }
+  textarea, .field textarea { font-size: 16px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+  .check, .check-row { min-height: 40px; align-items: center; }
+
+  /* ---- the tooth chart: whole teeth are the targets (no gaps to miss), the surfaces and bridge teeth are picked with big buttons */
+  .chart .arch { gap: 0; }
+  .chart .tooth { padding-inline: 1px; }
+  .surf-pick button, .pontic-pick button { min-width: 44px; min-height: 40px; font-size: 13px; }
+  .tp-head .icon-btn { min-width: 44px; min-height: 44px; }
+
+  /* ---- what the mouse shows by pointing is always shown: the two buttons on an appointment (next step, status menu) */
+  .appt-tools { opacity: 1; }
+  .sched .appt:not(.any) .appt-tools { position: static; float: inline-end; margin-inline-start: 4px; margin-block-end: 2px; }   /* the name flows around them */
+  .appt-next, .appt-menu { position: relative; min-width: 26px; height: 26px; }
+  .appt-next::after, .appt-menu::after { content: ""; position: absolute; inset: -7px -3px; }   /* a finger-sized target around the small button */
+  .sched.week .appt:not(.any) .appt-next { display: none; }   /* a narrow day of the week keeps the status menu only (it has every step) */
+  /* a visit is moved by holding it for a moment, then dragging (a quick swipe scrolls the schedule) */
+  .sched .appt[data-aid] { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .sched .appt.held { box-shadow: 0 0 0 2px var(--accent), var(--shadow-lift); z-index: 20; }
+  /* the photo viewer: one finger moves a zoomed photo, two fingers zoom, a swipe goes to the next photo (lightbox.js) */
+  .lb-stage { touch-action: none; padding-inline: 64px; }
+
+  /* ---- no hover jumps that stay after a tap (Safari keeps :hover on the last thing touched) */
+  .tooth:hover:not(.selected), .btn:hover, .stat:hover, .photo:hover, .appt:hover, .opt:hover, .act:hover, .chip-btn:hover, .fab-new:hover,
+  .hist-btn:hover:not(:disabled), .th-tile:hover, .who:hover, .face:hover, .lb-tools button:hover, .lb-nav:hover, .chat-send:hover { transform: none; }
+
+  .main { padding-top: 70px; }
+}
+
+/* ---- a narrow touch window (an iPad standing up): the menu is a slim rail of icons with their names under them */
+@media (hover: none) and (pointer: coarse) and (max-width: 900px) {
+  .sidebar { width: 88px; padding: 12px 6px 10px; overflow-y: auto; overflow-x: hidden; }
+  .brand { justify-content: center; padding: 2px 0 12px; }
+  .brand > div:not(.logo) { display: none; }
+  .nav { gap: 2px; }
+  .nav-btn { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; padding: 7px 2px; font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+  .nav-btn .ico .i { width: 22px; height: 22px; }
+  .nav-count { position: absolute; top: 3px; inset-inline-end: 8px; margin: 0; }
+  .sidebar-foot { gap: 8px; }
+  .me-chip { flex-direction: column; gap: 4px; padding: 6px 0; }
+  .me-chip .me-name { display: none; }
+  .me-chip .me-btns { margin: 0; }
+  .sidebar .seg { grid-auto-flow: row; grid-auto-rows: 1fr; }
+  .edge-link { flex-direction: column; gap: 2px; font-size: 10.5px; line-height: 1.15; text-align: center; }
+  .signature { display: none; }
+  .main { padding-inline: 16px; }
+}

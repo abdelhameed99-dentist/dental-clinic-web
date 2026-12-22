@@ -55,9 +55,10 @@ function openToothPop(btn) {
   TPOP.el = el; TPOP.tooth = n;
 }
 
+// WEB-16: a finger has no "pointing": a tap on a tooth opens its panel, which lists the tooth's images, so the pop-up is not opened by a tap
 view.addEventListener('mouseover', (e) => {
   const b = e.target.closest('.tooth');
-  if (!b) return;
+  if (!b || fingerUsed()) return;
   clearTimeout(TPOP.hideTimer);
   if (TPOP.tooth === b.dataset.t) return;
   clearTimeout(TPOP.showTimer);
@@ -69,7 +70,7 @@ view.addEventListener('mouseout', (e) => {
   clearTimeout(TPOP.showTimer);
   if (TPOP.el) hideToothPopSoon();
 });
-view.addEventListener('focusin', (e) => { const b = e.target.closest('.tooth'); if (b) openToothPop(b); });
+view.addEventListener('focusin', (e) => { const b = e.target.closest('.tooth'); if (b && !fingerUsed()) openToothPop(b); });
 view.addEventListener('focusout', (e) => { if (e.target.closest('.tooth')) hideToothPopSoon(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeToothPop(); });
 document.addEventListener('scroll', () => closeToothPop(), true); // the page scrolled under a fixed pop-up
