@@ -42,13 +42,14 @@ function settleDesk(paint = true) {
     if (!a.ok && !x.told) toast(deskWhy(a.error), true);
     // an accepted request stays until the copy that shows it has arrived (so the screen never jumps back to the old status)
     if (a.ok && !x.seen) { x.seen = Date.now(); left.push(x); continue; }
-    if (a.ok && Date.now() - x.seen < (x.type === 'chat_reply' ? 120000 : 1500) && !copyShows(x)) left.push(x);   // COM-01b: an answer stays on screen until the copy has it
+    if (a.ok && Date.now() - x.seen < (x.type === 'chat_reply' || x.type === 'dx_add' ? 120000 : 1500) && !copyShows(x)) left.push(x);   // COM-01b: an answer stays on screen until the copy has it
   }
   A.desk = left;
   if (paint) repaintDesk();
 }
 const copyShows = (x) => {
   if (x.type === 'visit_status') { const v = A.agenda.visits.find((y) => y.id === x.args.id); return !v || v.status === x.args.status; }
+  if (x.type === 'dx_add') return !(A.pid === x.args.patient_id && A.pdata) || A.pdata.diagnoses.some((d) => String(d.tooth) === String(x.args.tooth) && d.catalog_id === x.args.catalog_id);   // CLN-11b
   if (x.type === 'chat_reply') { const c = (A.agenda.chats || []).find((y) => y.key === x.args.key); return !c || c.messages.some((m) => m.dir === 'out' && m.text === x.args.text && new Date(m.at).getTime() >= x.at - 60000); }
   return true;
 };

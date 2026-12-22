@@ -117,8 +117,8 @@ const DxRound = (() => {
     root.addEventListener('touchend', onTouchEnd);
     window.addEventListener('keydown', onKey, true);   // (before the app's own shortcuts, which listen on the document)
   }
-  // quiet: replaced by a new round (no repaint of the chart behind)
-  function close(quiet) {
+  // quiet: replaced by a new round (no repaint of the chart behind); drop: the app locks or is erased (nothing is sent, nothing repainted)
+  function close(quiet, drop) {
     if (!root) return;
     const n = R && R.tooth;
     window.removeEventListener('keydown', onKey, true);
@@ -126,7 +126,8 @@ const DxRound = (() => {
     document.body.classList.remove('dxr-open');
     if (!document.querySelector('.modal-back')) document.body.classList.remove('overlay-open');
     const h = H;
-    Promise.resolve(n && h.leave ? h.leave(n) : null).catch(() => {}).then(() => { if (!quiet && h.onClose) h.onClose(); });
+    if (n && h.leave && !drop) Promise.resolve().then(() => h.leave(n)).catch((e) => h.toast(errorOf(e), true));   // (sent in the background)
+    if (!quiet && h.onClose) h.onClose();
   }
 
   function askResume(saved) {
@@ -332,5 +333,5 @@ const DxRound = (() => {
     if (forward) { if (!R.atSummary) next(); } else back();
   }
 
-  return { open, close: () => close(false), get isOpen() { return !!root; }, repaint: () => { if (root && R) paint(); }, get round() { return R; }, get busy() { return busy > 0; } };
+  return { open, close: () => close(false), drop: () => { close(true, true); H = null; }, get isOpen() { return !!root; }, repaint: () => { if (root && R) paint(); }, get round() { return R; }, get busy() { return busy > 0; } };
 })();

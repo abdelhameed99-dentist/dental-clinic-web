@@ -37,6 +37,7 @@ async function render(animate = true) {
   markNav();
   document.body.classList.toggle('on-settings', S.page === 'settings');   // SET-02: Settings has the whole window to itself
   document.body.classList.toggle('on-chats', S.page === 'chats');         // COM-01: the chats fill the window, like a messenger
+  document.body.classList.toggle('on-schedule', S.page === 'schedule');   // WEB-18: the schedule uses the whole width
   paintHistButtons();
   if (S.page === 'dashboard') return renderDashboard(animate);
   if (S.page === 'stat') return renderStat(animate);

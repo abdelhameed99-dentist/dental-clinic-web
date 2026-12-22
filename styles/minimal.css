@@ -27,7 +27,7 @@ body.mac .sidebar { padding-top: 44px; }
 /* page */
 .main { padding: 50px 28px 40px; }
 body.mac .main, .main { padding-top: 50px; }
-#view { max-width: 1040px; }
+#view { max-width: 1440px; }   /* WEB-18: the pages use the width of a computer screen (1040 left a wide empty strip) */
 .page-head { margin-bottom: 14px; gap: 12px; }
 .page-head h1 { font-size: 21px; font-weight: 650; letter-spacing: -.01em; }
 .page-head .sub { font-size: 12.5px; margin-top: 1px; }
@@ -123,7 +123,7 @@ body.mac .main, .main { padding-top: 50px; }
 .ab-chip { padding: 1px 9px; font-size: 12px; }
 .lab-card { padding: 12px 14px; }
 .step { padding: 6px 9px; border-radius: 9px; font-size: 12px; }
-.cm { border-radius: 10px; padding: 9px 11px; }
+.case-money .cm { border-radius: 10px; padding: 9px 11px; }
 .estimate-note { padding: 7px 11px; border-radius: 10px; font-size: 12px; }
 
 /* dialogs and notices */
@@ -371,3 +371,20 @@ body.simple .chip-money.chip-paid { background: color-mix(in srgb, var(--green) 
 body.simple .chip-next { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 .ab-chip.soft { border-style: dashed; font-weight: 500; }
 .card.danger-zone { margin-top: 14px; border-top: 0; }
+
+/* WEB-18: the money page's two cards side by side in a real grid (the flowing columns lost the space under the taller card, so
+   "The last 12 months" ran into "Expenses"); one card a row on a narrow window */
+.fin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; margin-bottom: 12px; }
+.fin-grid > .card { margin-bottom: 0; }
+@media (max-width: 1100px) { .fin-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* WEB-18: the signed-in person's name on one line with the chip's whole width; the role and the two buttons on the line under it */
+.me-chip { align-items: flex-start; }
+.me-chip .me-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.me-chip .me-name b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+.me-chip .me-sub { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.me-chip .me-sub small { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-chip .me-btns { margin-inline-start: auto; }
+
+/* WEB-18: the schedule uses the whole width of the window (more room for each day and for visits side by side) */
+body.on-schedule #view { max-width: none; }

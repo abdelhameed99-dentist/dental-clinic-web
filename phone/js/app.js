@@ -130,6 +130,7 @@ async function flushOutbox() {
 // ---- locking
 function lockApp() {
   if (A.lockOff) return;   // SEC-11: the PIN is turned off, so there is nothing to lock
+  if (typeof dxrForget === 'function') dxrForget();   // CLN-11b: the round closes with the lock (what waits on a tooth stays sealed)
   clearSheet(); if (typeof clearViewer === 'function') clearViewer(); backReset(); releaseBlobs();
   releaseDraft(); A.outbox = null; A.pending = []; A.desk = []; A.answers = {};   // the small copies of photos being sent go with the lock
   smartForget();   // PH-19: the patients opened for a smart search too

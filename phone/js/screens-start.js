@@ -250,6 +250,7 @@ ACT.syncOpen = async () => {
 
 async function eraseEverything() {
   if (typeof smartForget === 'function') smartForget();   // PH-19
+  if (typeof dxrForget === 'function') dxrForget();   // CLN-11b: an open diagnosis round goes with everything else
   try { await Biometric.remove(); await Biometric.dropOpen(); } catch { /* none */ }
   A.lockOff = false; A.loginNames = undefined; A.loginPick = '';   // (the sign-in screen asks the server for its list again)
   if (A.stopScan) { try { A.stopScan(); } catch { /* none */ } }

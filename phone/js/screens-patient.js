@@ -98,7 +98,7 @@ function chartTab() {
   const arch = ([nums, lower, baby]) => `<div class="arch ${baby ? 'primary' : ''}">${nums.slice(0, nums.length / 2).map((n) => tooth(n, lower, baby)).join('')}<i class="mid"></i>${nums.slice(nums.length / 2).map((n) => tooth(n, lower, baby)).join('')}</div>`;
   const rows = chartRows(dentitionOf(P.p, ageShown(P.p)), [...P.diagnoses, ...P.treatments].map((x) => x.tooth).filter(Boolean));   // CLN-01b
   const dentures = P.treatments.filter((x) => x.group_key === 'denture' && x.status !== 'declined').map((x) => `<span class="dent-badge ${x.status}" style="--c:${x.color || '#a2845e'}"><i></i>${x.notes && ARCH_KEYS[x.notes] ? `${t(ARCH_KEYS[x.notes])} · ` : ''}${esc(trName(x))} · ${t(txStatusKey(x.status))}</span>`).join('');
-  return `<section class="card chart-card"><p class="muted center">${t('m_chartHint')}</p>
+  return `<section class="card chart-card"><div class="dxr-start-row"><button class="btn dxr-start" data-act="dxRound">${icon('play')}${t('dxrStart')}</button></div><p class="muted center">${t('m_chartHint')}</p>
     <div class="chart">${TOOTH_DEFS}<div class="side-labels"><span>${t('sideRight')}</span><span>${t('sideLeft')}</span></div><div class="arch-label">${t('upper')}</div>${rows.filter((r) => !r[1]).map(arch).join('')}${rows.filter((r) => r[1]).map(arch).join('')}<div class="arch-label">${t('lower')}</div></div>
     ${dentures ? `<div class="denture-badges">${dentures}</div>` : ''}
     <div class="legend"><span><i class="lg-dx"></i>${t('legendDx')}</span><span><i class="lg-planned"></i>${t('legendPlanned')}</span><span><i class="lg-done"></i>${t('legendDone')}</span><small class="lg-note">${t('legendColour')}</small></div></section>

@@ -97,7 +97,10 @@
 /* web guidelines: no double-tap zoom delay, a clear keyboard focus */
 .dxr button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .dxr button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-body.dxr-open .toasts { z-index: 950; }   /* the round's messages (saved, already there, an error) show above it */
+body.dxr-open .toasts, body.dxr-open #toasts { z-index: 950; }
+.dxr .btn.green { color: #fff; background: linear-gradient(135deg, #34c759, #30b0c7); }
+.dxr-start-row { display: flex; justify-content: center; margin-bottom: 8px; }
+.dxr-start-row .btn { min-height: 48px; padding: 10px 22px; font-size: 15px; }   /* the round's messages (saved, already there, an error) show above it */
 
 /* tablet and phone: the whole screen, bigger targets */
 @media (max-width: 760px), (max-height: 620px) {

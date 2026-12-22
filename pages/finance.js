@@ -79,7 +79,7 @@ async function renderFinance(animate) {
       <button type="button" class="stat ${d.profit < 0 ? 's-red' : 's-blue'} ${FIN.open === 'profit' ? 'open' : ''}" data-act="finOpen" data-kind="profit" title="${esc(t('finClickHint'))}"><div class="stat-icon">${icon('activity')}</div><div class="stat-num">${signed(d.profit)}</div><div class="stat-label">${t('finProfit')}</div></button>
     </section>
     ${FIN.open && FIN.detail ? finDetailHtml(FIN.detail) : ''}
-    <div class="grid2">
+    <div class="fin-grid">
       <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('dollar')}</span>${t('finWhere')}</h3>
         ${outRows ? `<table class="table fin-table"><tbody>${outRows}<tr class="fin-total"><td><b>${t('finOutTotal')}</b></td><td class="num"><b>${fmtMoney(d.money_out)}</b></td></tr></tbody></table>` : `<p class="empty">${t('finNothingOut')}</p>`}
         <p class="muted small-note">${t('finMaterialsNote')}</p></section>

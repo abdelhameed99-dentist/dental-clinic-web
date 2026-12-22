@@ -54,7 +54,7 @@ function initSwipeBack() {
   let x0 = 0, y0 = 0, dx = 0, mode = '';
   const target = () => $('#main');
   const dir = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
-  const ok = () => A.screen === 'patient' && !isWide() && !document.body.classList.contains('sheet-open') && !document.body.classList.contains('viewer-open');
+  const ok = () => A.screen === 'patient' && !isWide() && !document.body.classList.contains('sheet-open') && !document.body.classList.contains('viewer-open') && !document.body.classList.contains('dxr-open');   // CLN-11b: the round has its own swipe
   document.addEventListener('touchstart', (e) => {
     const p = e.touches[0]; mode = '';
     if (!ok() || e.touches.length !== 1) return;

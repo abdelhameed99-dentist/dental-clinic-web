@@ -159,12 +159,14 @@ body.mac .lb-top { padding-top: 28px; }
 .step.now i { color: #0a84ff; }
 .lab-dates { margin-bottom: 10px; font-size: 12px; }
 .case-money { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
-.cm { border-radius: 14px; padding: 12px 14px; border: 1px solid; display: grid; gap: 4px; }
-.cm.lab { background: rgba(48, 176, 199, .1); border-color: rgba(48, 176, 199, .4); }
-.cm.clinic { background: rgba(10, 132, 255, .07); border-color: rgba(10, 132, 255, .3); }
-.cm h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.cm.lab h4 { color: var(--ink-teal-2); } .cm.clinic h4 { color: var(--blue); }
-.cm div { display: flex; justify-content: space-between; gap: 10px; }
+/* WEB-18: only inside the lab card's money boxes (a bare .cm also hit every "completed" visit, whose status class is cm: in the schedule
+   the time and the name were stacked and padded, so the name was cut off) */
+.case-money .cm { border-radius: 14px; padding: 12px 14px; border: 1px solid; display: grid; gap: 4px; }
+.case-money .cm.lab { background: rgba(48, 176, 199, .1); border-color: rgba(48, 176, 199, .4); }
+.case-money .cm.clinic { background: rgba(10, 132, 255, .07); border-color: rgba(10, 132, 255, .3); }
+.case-money .cm h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.case-money .cm.lab h4 { color: var(--ink-teal-2); } .case-money .cm.clinic h4 { color: var(--blue); }
+.case-money .cm div { display: flex; justify-content: space-between; gap: 10px; }
 .cm-total { border-top: 1px solid rgb(var(--ink) / .1); padding-top: 4px; margin-top: 2px; }
 .lab-pay { border-top: 1px solid var(--line); padding-top: 12px; }
 

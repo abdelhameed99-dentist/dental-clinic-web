@@ -307,8 +307,9 @@ function paintMe() {
   const chip = $('#me-chip');
   if (!ME) { chip.hidden = true; return; }
   chip.hidden = false;
-  chip.innerHTML = `${userAvatar(ME)}<div class="me-name"><b>${esc(ME.name)}</b><small>${roleLabel(ME.role)}</small></div>
-    <div class="me-btns"><button type="button" data-act="myProfile" title="${esc(t('meProfile'))}" aria-label="${esc(t('meProfile'))}">${icon('user')}</button>${SIGN_IN_REQUIRED ? `<button type="button" data-act="signOut" title="${esc(t('meSignOut'))}" aria-label="${esc(t('meSignOut'))}">${icon('back')}</button>` : ''}</div>`;
+  // the name has the chip's whole width on one line (it was squeezed beside the buttons into two broken lines); the role and the buttons share the line under it
+  chip.innerHTML = `${userAvatar(ME)}<div class="me-name"><b title="${esc(ME.name)}">${esc(ME.name)}</b><div class="me-sub"><small>${roleLabel(ME.role)}</small>
+    <div class="me-btns"><button type="button" data-act="myProfile" title="${esc(t('meProfile'))}" aria-label="${esc(t('meProfile'))}">${icon('user')}</button>${SIGN_IN_REQUIRED ? `<button type="button" data-act="signOut" title="${esc(t('meSignOut'))}" aria-label="${esc(t('meSignOut'))}">${icon('back')}</button>` : ''}</div></div></div>`;
   $('#nav-settings').hidden = !SETTINGS_TABS.some(settingsAllowed);
   $('#nav-finance').hidden = !can('admin.finance'); // the clinic's own money is the doctor's alone
   $('#audit-edge').hidden = !can('admin.audit');     // SET-06: the activity log (the doctor's)
