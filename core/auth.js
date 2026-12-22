@@ -72,7 +72,10 @@ const Auth = (() => {
     return (br ? `${os} · ${br}` : os).slice(0, 60);
   };
   // WEB-15: the website knows the clinic's Google Sheet: the doctor signs in once on this device (no connection code)
+  let codeHere = false;   // "I have a connection code" was chosen, so a change of language keeps that screen
   function screenEnroll() {
+    codeHere = false;
+    const kept = (document.getElementById('a-user') || {}).value || '';   // the login typed stays when the language changes (never the password)
     card(`<h1>${t('webEnrollTitle')}</h1><p class="auth-sub">${t('webEnrollSub')}</p>
       <form id="auth-form">
         <label class="field">${t('webEnrollLogin')}<input id="a-user" maxlength="60" required dir="auto" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
@@ -80,6 +83,7 @@ const Auth = (() => {
         <p class="auth-err" id="auth-err" hidden></p>
         <button class="btn auth-go" type="submit">${t('webEnrollBtn')}</button>
       </form><button class="link" type="button" id="a-code-instead">${t('webEnrollUseCode')}</button><button class="link" type="button" id="a-new">${t('webJoinNew')}</button>`);
+    $('#a-user').value = kept;
     $('#a-code-instead').onclick = () => screenJoin(true);
     $('#a-new').onclick = () => screenSetup(true);
     $('#auth-form').addEventListener('submit', async (e) => {
@@ -92,7 +96,8 @@ const Auth = (() => {
   }
 
   function screenJoin(withCode) {
-    if (!withCode && api.web && api.web.hub && api.webEnroll) return screenEnroll();
+    if (withCode) codeHere = true;
+    if (!codeHere && api.web && api.web.hub && api.webEnroll) return screenEnroll();
     card(`<h1>${t('webJoinTitle')}</h1><p class="auth-sub">${t('webJoinSub')}</p>
       <form id="auth-form" autocomplete="off">
         <label class="field">${t('webJoinCode')}<input id="a-code" required dir="ltr" class="mono" placeholder="DCS2.…" autocomplete="off" spellcheck="false"></label>

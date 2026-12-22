@@ -14,7 +14,7 @@ function chartTab() {
   const dentSeg = `<span class="choice dent-seg">${['auto', 'permanent', 'primary', 'mixed'].map((k) => `<button type="button" class="choice-btn ${chosen === k ? 'on' : ''}" data-act="setDentition" data-v="${k}" aria-pressed="${chosen === k}">${t('dent_' + k)}</button>`).join('')}</span>`;
   return `<section class="card">
       <div class="card-head"><h3><span class="ico" style="background:linear-gradient(135deg,var(--blue),var(--teal))">${icon('activity')}</span>${t('chartTitle')}</h3>
-        <span class="card-head-tools">${dentSeg}<button class="btn ghost small" data-act="generalProc">${icon('plus')}${t('generalProcedure')}</button></span></div>
+        <span class="card-head-tools"><button class="btn small dxr-start" data-act="dxRound" title="${esc(t('dxrStartHint'))}">${icon('play')}${t('dxrStart')}</button>${dentSeg}<button class="btn ghost small" data-act="generalProc">${icon('plus')}${t('generalProcedure')}</button></span></div>
       <p class="muted center">${t('chartHint')}</p>
       <div class="chart">${TOOTH_DEFS}<div class="side-labels"><span>${t('sideRight')}</span><span>${t('sideLeft')}</span></div><div class="arch-label">${t('upper')}</div>${upper.map(arch).join('')}${lower.map(arch).join('')}<div class="arch-label">${t('lower')}</div></div>
       <div class="denture-badges" id="dent-badges"></div>
@@ -192,6 +192,47 @@ function paintDx() {
     : `<p class="empty">${t('noDx')}</p>`;
 }
 
+// CLN-11: the diagnosis round (renderer/core/dx-round.js) on this computer: each finding is saved the moment it is chosen
+function dxRoundHost() {
+  const pid = S.pid;
+  const dxName = (d) => (d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description);
+  const rows = chartRows(patientDentition(), [...P.diagnoses, ...P.treatments].map((x) => x.tooth).filter(Boolean));
+  const set = rows.length > 2 ? 'mixed' : rows[0][2] ? 'primary' : 'permanent';
+  const reload = async () => {
+    const list = await api.listDiagnoses(pid);
+    if (S.pid !== pid) return;
+    P.diagnoses = list;
+    if (S.page === 'patient' && teethView()) { paintChart(); paintDx(); }
+  };
+  const key = 'dxround_' + pid;
+  return {
+    name: P.p.name, set, canEdit: can('diagnosis.edit'),
+    findings: () => findings().map((c) => ({ id: c.id, name: cname(c), color: c.color, visual: c.visual })),
+    itemsOf: (n) => (S.pid !== pid ? { dx: [], tx: [], marks: [] } : {
+      dx: P.diagnoses.filter((d) => d.tooth === n && dxLive(d)).map((d) => ({ id: d.id, catalog_id: d.catalog_id, name: dxName(d), color: d.color, visual: d.visual, surfaces: d.surfaces })),
+      tx: P.treatments.filter((x) => x.tooth === n).map((x) => ({ name: trName(x), color: x.color, status: t(txStatusKey(x.status)) })),
+      marks: toothItems()[n] || [],
+    }),
+    add: async (n, id) => {
+      if (P.diagnoses.some((d) => d.tooth === n && d.catalog_id === id && d.status === 'open' && !d.treated_count)) return null;
+      const newId = await api.addDiagnosis({ patient_id: pid, tooth: n, catalog_id: id });
+      noteRecent('dx', id);
+      await reload();
+      return { id: newId };
+    },
+    remove: async (id) => { await api.deleteDiagnosis(id); await reload(); toast(t('movedToBin')); },
+    surfaces: async (id, s) => { await api.setDiagnosisSurfaces(id, s); await reload(); },
+    leave: null,
+    store: {
+      get: () => { try { return localStorage.getItem(key); } catch { return null; } },
+      set: (v) => localStorage.setItem(key, JSON.stringify(v)),
+      clear: () => localStorage.removeItem(key),
+    },
+    toast,
+    onClose: () => { if (S.pid === pid && S.page === 'patient') refresh(); },
+  };
+}
+
 // --- dialogs
 // General procedures (scaling, whitening, dentures, consultation...) need no tooth.
 function askGeneral() {
@@ -308,6 +349,7 @@ register({
     S.tool.lastDx = [];
     toast(t('planAdded')); await refresh();
   }),
+  dxRound: () => { toolFlush(); S.tool = freshTool(); paintSelection(); paintToothPanel(); DxRound.open(dxRoundHost()); },
   closeTooth: () => { toolFlush(); S.tool = freshTool(); paintSelection(); paintToothPanel(); },
   // a finding is saved as a diagnosis the moment it is chosen (with its usual treatment as the recommendation, set in Settings)
   pickFinding: (el) => run(async () => {

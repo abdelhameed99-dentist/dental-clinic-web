@@ -124,6 +124,7 @@
   var picked = function () { return S.users.filter(function (u) { return u.id === S.pick; })[0] || null; };
   screenLogin = function () {
     var head = '<section class="start">' + langSwitch() + '<img class="logo-img" src="' + esc(brandSrc()) + '" alt="">';
+    if (S.fatal) return head + banner(S.fatal, 'warn') + signature() + '</section>';   // the phone's copy cannot be opened here (another tab, a private window): no sign-in form
     if (S.setup && S.hub && !S.withCode) {     // WEB-15: the site knows the clinic's Sheet: the doctor signs in once on this phone
       return head + '<h1>' + t('webEnrollTitle') + '</h1><p class="muted">' + t('webEnrollSub') + '</p>' + banner(S.err, 'warn') +
         '<form id="sheet-enroll" novalidate><label class="field"><span>' + t('webEnrollLogin') + '</span><input id="sheet-user" dir="auto" value="' + esc(S.login || '') + '" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60"></label>' +
@@ -208,7 +209,7 @@
     setLang(lang); Prefs.apply({}); A.screen = 'boot'; render();
     await Prefs.load();
     A.brand = await Platform.kv.get('brand').catch(function () { return null; });
-    try { await startWorker(); } catch (e) { A.screen = 'login'; S.setup = false; S.users = []; S.err = t(e.message); render(); Splash.hide(); return; }
+    try { await startWorker(); } catch (e) { A.screen = 'login'; S.setup = false; S.users = []; S.fatal = STR[e.message] ? t(e.message) : t('webNoStorage'); render(); Splash.hide(); return; }
     var st = await loadState();
     Splash.hide();
     if (st.me) return enter();
