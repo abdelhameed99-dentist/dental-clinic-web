@@ -70,6 +70,15 @@ api.exportData = () => ipcRenderer.invoke('export:save');
 api.recSave = (a) => ipcRenderer.invoke('rec:save', a);
 api.recDropAudio = (id) => ipcRenderer.invoke('rec:dropAudio', id);
 api.recMic = () => ipcRenderer.invoke('rec:mic');
+// AI-05f: speech to text on this computer
+api.sttStatus = () => ipcRenderer.invoke('stt:status');
+api.sttConfigure = (f) => ipcRenderer.invoke('stt:configure', f);
+api.sttDownload = () => ipcRenderer.invoke('stt:download');
+api.sttRemove = (key) => ipcRenderer.invoke('stt:remove', key);
+api.sttAudio = (id) => ipcRenderer.invoke('stt:audio', id);
+api.sttTranscribe = (a) => ipcRenderer.invoke('stt:transcribe', a);
+api.aiSummarize = (id) => ipcRenderer.invoke('ai:summarize', id);
+api.onSttProgress = (fn) => { const h = (_e, p) => fn(p); ipcRenderer.on('stt:progress', h); return () => ipcRenderer.removeListener('stt:progress', h); };
 api.tgStatus = () => ipcRenderer.invoke('tg:status');
 api.tgSetToken = (t) => ipcRenderer.invoke('tg:setToken', t);
 api.tgClearToken = () => ipcRenderer.invoke('tg:clearToken');

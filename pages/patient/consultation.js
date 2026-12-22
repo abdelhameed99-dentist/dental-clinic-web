@@ -7,7 +7,9 @@
 // patient agreed, without the patient's name and numbers). The draft only fills the empty boxes on screen; nothing is saved until the
 // dentist saves or approves it.
 
-const CONS_FIELDS = ['complaint', 'history', 'findings', 'diagnosis', 'plan', 'advice'];
+// AI-05f: the recording can be written out as text on this computer (free, offline, Arabic dialects); the text fills the AI box, and the AI
+// drafts the note with a few-line summary that shows on the patient's card.
+const CONS_FIELDS = ['summary', 'complaint', 'history', 'findings', 'diagnosis', 'plan', 'advice'];
 const consentWords = () => (LANG === 'ar' ? setting('rec_consent_ar') : setting('rec_consent_en')) || t('recConsentDefault');
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -17,7 +19,7 @@ function consultationsCard() {
   return `<section class="card"><div class="card-head"><h3><span class="ico" style="background:linear-gradient(135deg,var(--red),var(--pink))">${icon('mic')}</span>${t('consTitle')}</h3>
       ${mine ? `<span class="card-head-tools"><button class="btn small" data-act="consStart">${icon('mic')}${t('consRecord')}</button><button class="btn ghost small" data-act="consNote">${icon('plus')}${t('consNoteOnly')}</button></span>` : ''}</div>
     ${list.length ? `<div class="cons-list">${list.map((c) => `<button type="button" class="pick-item" data-act="consOpen" data-id="${c.id}"><span class="ss-ico">${icon(c.file_path ? 'mic' : 'tag')}</span>
-        <span class="finder-main"><b>${esc(fmtDate(c.date))}${c.duration_s ? ` · ${mmss(c.duration_s)}` : ''}</b><small>${esc(c.note.complaint || c.note.diagnosis || t('consNoNote'))}${c.audio_gone_at ? ' · ' + t('consAudioGone') : ''}</small></span>
+        <span class="finder-main"><b>${esc(fmtDate(c.date))}${c.duration_s ? ` · ${mmss(c.duration_s)}` : ''}</b><small class="cons-sum" dir="auto">${esc(c.note.summary || c.note.complaint || c.note.diagnosis || t('consNoNote'))}${c.audio_gone_at ? ' · ' + t('consAudioGone') : ''}</small></span>
         ${c.ai_model ? `<span class="pill info">${t('aiPill')}</span>` : ''}${c.approved_at ? `<span class="pill ok">${t('consApproved')}</span>` : `<span class="pill owe">${t('consDraft')}</span>`}</button>`).join('')}</div>`
     : `<p class="empty">${t('consNone')}</p>`}
   </section>`;   // AI-10: no AI drafting of notes any more (the doctor's choice, 2026-12-22); notes drafted earlier keep their mark
@@ -90,22 +92,91 @@ let AI_READY = false, AI_LOCAL_ON = false, AI_ASK = true, AI_PROV = 'claude', AI
 // the agreement is skipped only for Ollama on this computer or in the clinic's network; Claude and another online AI (AI-06) always ask
 const loadAiReady = async () => { const st = await api.aiStatus().catch(() => null); AI_READY = !!(st && st.ready); AI_LOCAL_ON = !!(st && st.provider === 'local'); AI_PROV = (st && st.provider) || 'claude'; AI_HOST = (st && st.online && st.online.host) || ''; AI_ASK = !st || st.provider !== 'local' || st.askConsent !== false; return AI_READY; };
 const aiSection = (c) => `<details class="cons-ai"><summary>${icon('activity')} ${t('aiDraftTitle')}</summary>
-    <label class="field"><span>${t('aiNotesLbl')}</span><textarea id="ai-notes" rows="4" maxlength="8000" placeholder="${esc(t('aiNotesHint'))}"></textarea></label>
+    <label class="field"><span>${t('aiNotesLbl')}</span><textarea id="ai-notes" dir="auto" rows="4" maxlength="40000" placeholder="${esc(t('aiNotesHint'))}"></textarea></label>
     ${!AI_ASK ? '' : `<label class="check"><input type="checkbox" id="ai-ok"> ${AI_PROV === 'online' ? t('aiConsentLblOnline', esc(AI_HOST)) : t(AI_LOCAL_ON ? 'aiConsentLblOllama' : 'aiConsentLbl')}</label>
     <label class="field"><span>${t('aiConsentBy')}</span><input id="ai-by" value="${esc(c.consent_by || '')}" placeholder="${esc(t('consByPatient'))}"></label>`}
     <div class="form-actions"><button class="btn" type="button" data-v="aidraft">${icon('activity')}${t('aiDraftBtn')}</button></div>
     <p class="muted small-note">${t('aiDraftNote')}</p><div id="ai-out"></div></details>`;
 
+// AI-05f: speech to text on this computer; the summary by the clinic assistant's AI (AI-10: the only AI the doctor kept)
+let STT = null, ASK_READY = false;
+const sttNote = () => (!STT || !STT.available ? t('sttUnavailable') : STT.downloaded ? t('sttLocalNote') : t('sttFirstTime', STT.mb));
+const sttSection = (c) => `<details class="cons-ai cons-stt"${c.transcript ? '' : ' open'}><summary>${icon('mic')} ${t('sttTitle')}</summary>
+    <textarea id="stt-text" class="stt-text" dir="auto" rows="5" maxlength="60000" aria-label="${esc(t('sttTitle'))}" ${c.transcript ? '' : 'hidden'}>${esc(c.transcript || '')}</textarea>
+    <p class="muted small-note" id="stt-edit-note" ${c.transcript ? '' : 'hidden'}>${t('sttEditNote')}</p>
+    <div class="form-actions"><button class="btn${c.transcript ? ' ghost' : ''}" type="button" data-v="stt" ${STT && STT.available ? '' : 'disabled'}>${icon('mic')}${t(c.transcript ? 'sttAgain' : 'sttBtn')}</button>
+      <button class="btn${c.transcript ? '' : ' ghost'}" type="button" data-v="sttsum" ${c.transcript ? '' : 'hidden'}>${icon('activity')}${t('sttSumBtn')}</button>
+      <button class="btn ghost danger-text" type="button" data-v="sttdel" ${c.transcript ? '' : 'hidden'}>${t('sttDelete')}</button></div>
+    <p class="muted small-note" id="stt-msg">${sttNote()}</p><div id="stt-ai"></div></details>`;
+// the recording as sound samples, 16,000 a second, one channel (the browser decodes it and changes the rate)
+async function toSamples(bytes) {
+  const ac = new OfflineAudioContext(1, 1, 16000);
+  const buf = await ac.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  if (buf.numberOfChannels === 1) return buf.getChannelData(0);
+  const out = new Float32Array(buf.length);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) out[i] += d[i] / buf.numberOfChannels; }
+  return out;
+}
+// the AI's draft goes only into the empty boxes; nothing is saved until the dentist saves or approves
+async function summarize(c, o) {
+  const btn = $('[data-v="sttsum"]', o), out = $('#stt-ai', o);
+  if (!ASK_READY) { out.innerHTML = `<p class="muted small-note">${t('sttSumNeedsAi')}</p>`; return; }
+  btn.disabled = true; out.innerHTML = `<p class="muted">${t('sttSumWorking')}</p>`;
+  try {
+    await keepText(c, o);   // the dentist's corrections are what the AI reads
+    const r = await api.aiSummarize(c.id);
+    let kept = 0;
+    for (const k of CONS_FIELDS) {
+      const box = $('#cf-' + k, o);
+      if (box.value.trim()) { if (r.fields[k]) kept++; continue; }
+      if (r.fields[k]) { box.value = r.fields[k]; box.classList.add('ai-filled'); box.addEventListener('input', () => box.classList.remove('ai-filled'), { once: true }); }
+    }
+    out.innerHTML = `<p class="ai-banner">${icon('alert')} ${t('aiCheckIt', esc(r.model))}${kept ? ' ' + t('aiKeptYours', kept) : ''}</p>`;
+    const m = $('#stt-msg', o); if (m) m.textContent = t('sttDone');
+    const f = $('#cf-summary', o); if (f) f.scrollIntoView({ block: 'nearest' });
+  } catch (x) { out.innerHTML = `<p class="error-line">${esc(errorText(x))}</p>`; } finally { btn.disabled = false; }
+}
+// the written-out text as the dentist corrected it (kept only when it changed)
+async function keepText(c, o) {
+  const box = $('#stt-text', o);
+  if (!box || box.hidden || box.value.trim() === String(c.transcript || '').trim()) return;
+  await api.setConsultationTranscript(c.id, box.value);
+  c.transcript = box.value.trim() || null;
+}
+async function writeOut(c, o) {
+  const btn = $('[data-v="stt"]', o), msg = $('#stt-msg', o);
+  if (!btn || btn.disabled) return;
+  const first = !STT.downloaded;
+  if (first && !(await confirmDialog(t('sttDownloadConfirm', STT.mb), t('sttDownloadBtn')))) return;
+  btn.disabled = true;
+  const off = api.onSttProgress((p) => { if (!p) return; msg.textContent = p.stage === 'download' ? t('sttDownloading', p.done, p.mb) : t('sttListening', mmss(p.seconds || 0)); });
+  let done = false;
+  try {
+    msg.textContent = t('sttPreparing');
+    const samples = await toSamples(await api.sttAudio(c.id));
+    const r = await api.sttTranscribe({ consultation_id: c.id, samples, download: first });
+    STT.downloaded = true; c.transcript = r.text; done = true;
+    const box = $('#stt-text', o); box.value = r.text; box.hidden = false; $('#stt-edit-note', o).hidden = false; $('[data-v="sttdel"]', o).hidden = false;
+    btn.classList.add('ghost'); btn.lastChild.textContent = t('sttAgain');
+    const sum = $('[data-v="sttsum"]', o); sum.hidden = false; sum.classList.remove('ghost');
+    msg.textContent = t(ASK_READY ? 'sttDoneDrafting' : 'sttDone');
+  } catch (x) { msg.innerHTML = `<span class="error-line">${esc(errorText(x))}</span>`; }
+  finally { off(); btn.disabled = false; }
+  if (done && ASK_READY) await summarize(c, o);   // straight on to the summary
+}
+
 async function openConsultation(id, fresh) {
   const c = id ? await api.getConsultation(id) : { id: null, date: isoToday(), note: {}, file_path: null };
   const mine = can('diagnosis.edit');
+  if (mine && c.file_path) { STT = await api.sttStatus().catch(() => null); const a = await api.aiAskStatus().catch(() => null); ASK_READY = !!(a && a.ready && a.on); }   // AI-05f
   let played = false;
   const status = c.approved_at ? `<span class="pill ok">${t('consApprovedBy', esc(c.approved_by || ''), esc(fmtDate(c.approved_at.slice(0, 10))))}</span>` : `<span class="pill owe">${t('consDraft')}</span>`;
   const res = await modal(`<div class="ss-head"><b>${t('consTitleOne', esc(fmtDate(c.date)))}</b>${status}</div>
     ${c.file_path ? `<audio controls preload="metadata" src="${esc(fileUrl(c.file_path))}" class="cons-audio"></audio>
       <p class="muted small-note">${t('consConsentWas', esc(c.consent_by || ''), esc(c.consent_at ? fmtDate(c.consent_at.slice(0, 10)) : ''))} · ${t('consKeptDays', setting('rec_keep_days') === '0' ? t('consKeepForever') : t('consKeepN', setting('rec_keep_days') || '30'))}</p>`
     : c.audio_gone_at ? `<p class="muted small-note">${t('consAudioGoneOn', esc(fmtDate(c.audio_gone_at.slice(0, 10))))}</p>` : ''}
-    <div class="cons-fields">${CONS_FIELDS.map((k) => `<label class="field"><span>${t('consF_' + k)}</span><textarea id="cf-${k}" rows="2" maxlength="4000" ${mine ? '' : 'disabled'}>${esc(c.note[k] || '')}</textarea></label>`).join('')}</div>
+    ${mine && c.file_path ? sttSection(c) : ''}
+    <div class="cons-fields">${CONS_FIELDS.map((k) => `<label class="field${k === 'summary' ? ' cons-summary' : ''}"><span>${t('consF_' + k)}${k === 'summary' && c.ai_model && c.note.summary ? ` <span class="pill info">${t('consSumAiMark', esc(c.ai_model))}</span>` : ''}</span><textarea id="cf-${k}" dir="auto" rows="${k === 'summary' ? 3 : 2}" maxlength="4000" ${mine ? '' : 'disabled'}>${esc(c.note[k] || '')}</textarea></label>`).join('')}</div>
     <div class="modal-actions">${mine && c.id ? `<button class="btn ghost danger-text" data-v="del">${t('consDelete')}</button>` : ''}${mine && c.file_path ? `<button class="btn ghost" data-v="drop">${t('consDropAudio')}</button>` : ''}
       <button class="btn ghost" data-v="0">${t('closePanel')}</button>${mine ? `<button class="btn ghost" data-v="save">${t('consSaveDraft')}</button><button class="btn" data-v="approve">${icon('check')}${t('consApprove')}</button>` : ''}</div>`,
   async (e, o, close) => {
@@ -113,6 +184,16 @@ async function openConsultation(id, fresh) {
     if (!b) return;
     const note = Object.fromEntries(CONS_FIELDS.map((k) => [k, $('#cf-' + k, o).value]));
     if (b.dataset.v === '0') return close(null);
+    if (b.dataset.v === 'stt') return writeOut(c, o);
+    if (b.dataset.v === 'sttsum') return summarize(c, o);
+    if (b.dataset.v === 'sttdel') {
+      if (!(await confirmDialog(t('sttDeleteAsk'), t('sttDelete')))) return;
+      try { await api.setConsultationTranscript(c.id, ''); } catch (x) { toast(errorText(x), true); return; }
+      c.transcript = null; const box = $('#stt-text', o); box.value = ''; box.hidden = true;
+      for (const k of ['stt-edit-note']) $('#' + k, o).hidden = true;
+      $('[data-v="sttdel"]', o).hidden = true; $('[data-v="sttsum"]', o).hidden = true; $('#stt-ai', o).innerHTML = '';
+      toast(t('sttDeleted')); return;
+    }
     if (b.dataset.v === 'aidraft') {
       if (AI_ASK && !$('#ai-ok', o).checked) { toast(t('aiNeedsConsent'), true); return; }   // (the free AI on this computer asks nobody: nothing leaves it)
       b.disabled = true; const out = $('#ai-out', o); out.innerHTML = `<p class="muted">${t(AI_LOCAL_ON ? 'aiWorkingLocal' : 'aiWorking')}</p>`;
@@ -133,12 +214,15 @@ async function openConsultation(id, fresh) {
     try {
       if (b.dataset.v === 'del') { if (!(await confirmDialog(t('consDeleteConfirm')))) return; await api.deleteConsultation(c.id); return close('deleted'); }
       if (b.dataset.v === 'drop') { if (!(await confirmDialog(t('consDropConfirm'), t('consDropAudio')))) return; await api.recDropAudio(c.id); return close('saved'); }
+      if (c.id) await keepText(c, o);   // AI-05f: the corrected text too
       const nid = await api.saveConsultationNote(c.id ? { id: c.id, note } : { patient_id: S.pid, note });
       if (b.dataset.v === 'approve') await api.approveConsultation(nid);
       close(b.dataset.v === 'approve' ? 'approved' : 'saved');
     } catch (x) { toast(errorText(x), true); }
   },
-  (o) => { o.querySelector('.modal').classList.add('cons-modal'); const a = $('.cons-audio', o); if (a) a.addEventListener('play', () => { if (!played) { played = true; api.consultationPlayed(c.id).catch(() => {}); } }); if (fresh) { const f = $('#cf-complaint', o); if (f) f.focus(); } });
+  (o) => { o.querySelector('.modal').classList.add('cons-modal'); const a = $('.cons-audio', o); if (a) a.addEventListener('play', () => { if (!played) { played = true; api.consultationPlayed(c.id).catch(() => {}); } }); if (fresh) { const f = $('#cf-complaint', o); if (f) f.focus(); }
+    if (fresh && mine && c.file_path && STT && STT.available && STT.downloaded) writeOut(c, o);   // AI-05f: a new recording is written out at once
+  });
   if (res) { toast(t(res === 'approved' ? 'consApprovedToast' : res === 'deleted' ? 'consDeletedToast' : 'saved')); await refresh(); if (res === 'deleted') await offerUndo(); }
 }
 

@@ -18,7 +18,7 @@ function chartTab() {
       <p class="muted center">${t('chartHint')}</p>
       <div class="chart">${TOOTH_DEFS}<div class="side-labels"><span>${t('sideRight')}</span><span>${t('sideLeft')}</span></div><div class="arch-label">${t('upper')}</div>${upper.map(arch).join('')}${lower.map(arch).join('')}<div class="arch-label">${t('lower')}</div></div>
       <div class="denture-badges" id="dent-badges"></div>
-      <div class="legend"><span><i class="lg-dx"></i>${t('legendDx')}</span><span><i class="lg-planned"></i>${t('legendPlanned')}</span><span><i class="lg-done"></i>${t('legendDone')}</span><span><i class="lg-sel"></i>${t('legendSelected')}</span></div>
+      <div class="legend"><span><i class="lg-dx"></i>${t('legendDx')}</span><span><i class="lg-planned"></i>${t('legendPlanned')}</span><span><i class="lg-done"></i>${t('legendDone')}</span><span><i class="lg-sel"></i>${t('legendSelected')}</span><small class="lg-note">${t('legendColour')}</small></div>
       <div class="tp" id="tp"><div class="tp-in" id="tp-in"></div></div>
     </section>
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--purple),var(--pink))">${icon('alert')}</span>${t('dxTitle')}</h3><div id="dx-list"></div></section>`;
@@ -34,11 +34,13 @@ const TOOTH_DEFS = `<svg class="tc-defs" width="0" height="0" aria-hidden="true"
 // CLN-01b: which teeth this patient's chart shows
 const patientDentition = () => dentitionOf(P.p, ageShown(P.p));
 
-// Everything recorded on each tooth, as the chart draws it: diagnoses (solid while open, faded when resolved) and treatments.
+// Everything recorded on each tooth, as the chart draws it: open diagnoses (a problem mark) and treatments (dashed while planned, solid
+// when done). CLN-10: a diagnosis that is resolved, or whose treatment is done, is history: the list keeps it, the tooth shows the work.
+const dxLive = (d) => d.status !== 'resolved' && !d.treated_count;
 function toothItems() {
   const by = {};
   const add = (tooth, item) => { if (tooth) (by[tooth] = by[tooth] || []).push(item); };
-  for (const d of P.diagnoses) add(d.tooth, { visual: d.visual || 'generic', color: d.color || '#8b5e34', status: d.status === 'resolved' ? 'resolved' : 'finding', surfaces: d.status === 'resolved' ? null : d.surfaces });
+  for (const d of P.diagnoses.filter(dxLive)) add(d.tooth, { visual: d.visual || 'generic', color: d.color || '#8b5e34', status: 'finding', surfaces: d.surfaces });
   for (const x of P.treatments) {
     add(x.tooth, { visual: x.visual || 'generic', color: x.color || '#98989d', status: x.status, surfaces: x.surfaces, pontic: !!x.pontic });
     if (x.bridge_id && x.visual !== 'bridge') add(x.tooth, { visual: 'bridge', color: x.color || '#98989d', status: x.status });   // CLN-01c: the bar that joins a bridge's units
@@ -88,6 +90,7 @@ function paintDentureBadges() {
   el.innerHTML = P.treatments.filter((x) => x.group_key === 'denture' && x.status !== 'declined').map((x) => `<span class="dent-badge ${x.status}" style="--c:${x.color || '#a2845e'}">
     <i></i>${x.notes && ARCH_KEYS[x.notes] ? `${t(ARCH_KEYS[x.notes])} · ` : ''}${esc(trName(x))} · ${t(txStatusKey(x.status))}</span>`).join('');
 }
+const dxStatusKey = (d) => (d.status === 'resolved' ? 'dxResolved' : d.treated_count ? 'dxTreated' : 'dxOpen');
 const txStatusKey = (s) => ({ planned: 'planned', agreed: 'tx_agreed', scheduled: 'tx_scheduled', done: 'done', declined: 'tx_declined' }[s] || 'planned');
 
 // --- the tooth panel
@@ -112,7 +115,7 @@ function paintToothPanel() {
   const rmDx = (d) => (can('diagnosis.edit') ? `<button type="button" class="here-x" data-act="dxDelete" data-id="${d.id}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">×</button>` : '');
   const rmTx = (x) => (can('treatment.remove') && x.status === 'planned' ? `<button type="button" class="here-x" data-act="txRemoveHere" data-id="${x.id}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">×</button>` : '');
   const here = [
-    ...P.diagnoses.filter((d) => d.tooth === tl.tooth).map((d) => `<span class="here-item"><button type="button" class="here-chip ${dx && dx.id === d.id ? 'on' : ''}" data-act="editHere" data-kind="dx" data-id="${d.id}" style="--c:${d.color || '#8b5e34'}"><i></i>${esc(d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description)} · ${t(d.status === 'resolved' ? 'dxResolved' : 'dxOpen')}</button>${rmDx(d)}</span>`),
+    ...P.diagnoses.filter((d) => d.tooth === tl.tooth).map((d) => `<span class="here-item"><button type="button" class="here-chip ${dx && dx.id === d.id ? 'on' : ''}" data-act="editHere" data-kind="dx" data-id="${d.id}" style="--c:${d.color || '#8b5e34'}"><i></i>${esc(d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description)} · ${t(dxStatusKey(d))}</button>${rmDx(d)}</span>`),
     ...P.treatments.filter((x) => x.tooth === tl.tooth).map((x) => `<span class="here-item"><button type="button" class="here-chip ${tx && tx.id === x.id ? 'on' : ''}" data-act="editHere" data-kind="tx" data-id="${x.id}" style="--c:${x.color || '#98989d'}"><i></i>${esc(trName(x))} · ${t(txStatusKey(x.status))}</button>${rmTx(x)}</span>`),
   ];
 
@@ -165,7 +168,7 @@ function paintToothPanel() {
       <div class="tp-col dx"><div class="tp-sub">${t('dxSection')}</div>
         ${withRecent(findings(), 'dx', (c) => chip(c, dx && dx.catalog_id === c.id, 'pickFinding', false, dxLocked))}
         ${dx ? quickPlanFor([dx]) : ''}
-        ${dxLocked ? '' : `<p class="muted small-note">${t(dx ? 'dxEditHint' : 'pickAutoHint')}</p>`}
+        ${dxLocked ? '' : `<p class="muted small-note">${dx ? `${t('dxEditHint')} ${t('dxChangeHint')}` : t('pickAutoHint')}</p>${dx ? `<button type="button" class="btn ghost small" data-act="dxNew">${icon('plus')}${t('dxNewFinding')}</button>` : ''}`}
         <div class="form-grid tight ${dx ? '' : 'idle'}">
           <label class="field wide">${t('needsLbl')}<input data-inp="dxneeds" data-chg="dxneeds" ${off} value="${esc(dx ? dx.needs : '')}" placeholder="${esc(t('needsHint'))}"></label>
           <label class="field">${t('recommended')}<select data-chg="dxrec" ${off}><option value="">${t('noneOpt')}</option>
@@ -187,9 +190,11 @@ function paintDx() {
     ${rows.map((d) => `<tr class="${d.status === 'resolved' ? 'dim' : ''}"><td>${d.tooth ? `<span class="tooth-badge">${esc(TN(d.tooth))}</span>${d.surfaces ? `<small class="surf-txt">${esc(surfLabel(d.tooth, d.surfaces))}</small>` : ''}` : `<span class="muted">${t('general')}</span>`}</td>
       <td><i class="dot" style="background:${d.color || '#8b5e34'}"></i>${esc(d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description)}${d.notes ? `<br><small class="muted">${esc(d.notes)}</small>` : ''}</td>
       <td>${esc(d.needs || '')}${d.rec_name_en ? `<br><small class="muted">→ ${esc(LANG === 'ar' ? d.rec_name_ar : d.rec_name_en)}</small>` : ''}</td>
-      <td><span class="pill ${d.status === 'resolved' ? 'ok' : 'owe'}">${t(d.status === 'resolved' ? 'dxResolved' : 'dxOpen')}</span>${d.treatments_count ? ` <small class="muted">${t('tabPlan')}: ${d.treatments_count}</small>` : ''}</td>
-      <td class="acts">${can('treatment.add') ? `<button class="btn small" data-act="dxPlan" data-id="${d.id}">${t('planTreatment')}</button>` : ''}
-        ${can('diagnosis.edit') ? `<button class="icon-btn" aria-label="${esc(t('remove'))}" data-act="dxDelete" data-id="${d.id}">${icon('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table>`
+      <td><span class="pill ${dxLive(d) ? 'owe' : 'ok'}">${t(dxStatusKey(d))}</span>${d.treatments_count ? ` <small class="muted">${t('tabPlan')}: ${d.treatments_count}</small>` : ''}</td>
+      <td class="acts">${can('treatment.add') && dxLive(d) ? `<button class="btn small" data-act="dxPlan" data-id="${d.id}">${t('planTreatment')}</button>` : ''}
+        ${d.tooth ? `<button class="icon-btn" aria-label="${esc(t('dxEditOnChart'))}" title="${esc(t('dxEditOnChart'))}" data-act="dxOpenTooth" data-id="${d.id}">${icon('edit')}</button>` : ''}
+        ${can('diagnosis.edit') ? `<button class="btn ghost small" data-act="dxToggle" data-id="${d.id}">${t(d.status === 'resolved' ? 'reopen' : 'dxMarkResolved')}</button>
+        <button class="icon-btn" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}" data-act="dxDelete" data-id="${d.id}">${icon('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table>`
     : `<p class="empty">${t('noDx')}</p>`;
 }
 
@@ -330,8 +335,18 @@ register({
       return;
     }
     const old = P.diagnoses.find((d) => d.tooth === tl.tooth && d.catalog_id === id && d.status === 'open');
-    if (old) { await dxSaveNow(); tl.dxId = old.id; return paintToothPanel(); } // already recorded: edit that one, do not add it twice
+    const cur = P.diagnoses.find((d) => d.id === tl.dxId);
+    if (old) {   // already recorded: edit that one, do not add it twice
+      await dxSaveNow();
+      if (cur && cur.id !== old.id) toast(t('dxAlreadyHere'));
+      tl.dxId = old.id; return paintToothPanel();
+    }
     await dxSaveNow();
+    if (cur && cur.tooth === tl.tooth && cur.status === 'open') {   // CLN-10: a finding is open below: choosing another one changes it (no second finding by accident)
+      tl.busy = true;
+      try { await api.updateDiagnosis(cur.id, { catalog_id: id }); toast(t('dxChanged')); await refresh(); } finally { tl.busy = false; }
+      return;
+    }
     tl.busy = true;
     try {
       const def = CAT.find((c) => c.id === id)?.default_treatment_id;
@@ -393,6 +408,16 @@ register({
     if (!r) return;
     await api.planFromDiagnosis(d.id, { catalog_id: r.catalog_id, cost: r.cost === '' ? null : r.cost });
     toast(t('planAdded')); await refresh();
+  }),
+  // CLN-10: the next finding chosen is added as a new one (the one open below is kept as it is)
+  dxNew: () => run(async () => { await dxSaveNow(); S.tool.dxId = null; paintToothPanel(); }),
+  // a row of the diagnosis list opens on the chart, ready to edit
+  dxOpenTooth: (el) => run(async () => {
+    toolFlush();
+    const d = P.diagnoses.find((x) => x.id === num(el));
+    if (!d || !d.tooth) return;
+    S.tool = { ...freshTool(d.tooth), dxId: d.id }; paintSelection(); paintToothPanel();
+    const b = view.querySelector(`.tooth[data-t="${d.tooth}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }),
   dxToggle: (el) => run(async () => {
     const d = P.diagnoses.find((x) => x.id === num(el));

@@ -596,7 +596,7 @@ select.tx-dentist { margin-top: 3px; font-size: 11.5px; height: 24px; max-width:
 @keyframes recPulse { 50% { opacity: .3; } }
 .rec-level { flex: 1; height: 8px; border-radius: 4px; background: rgb(var(--ink) / .08); overflow: hidden; } .rec-level i { display: block; height: 100%; width: 0; background: var(--green); transition: width .08s; }
 .cons-audio { width: 100%; margin: 6px 0 2px; }
-.cons-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cons-fields textarea { width: 100%; }
+.cons-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cons-fields textarea { width: 100%; } .cons-fields .cons-summary { grid-column: 1 / -1; }
 @media (max-width: 760px) { .cons-fields { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
 .modal.cons-modal { width: min(720px, 94vw); max-width: none; }
@@ -617,6 +617,8 @@ select.tx-dentist { margin-top: 3px; font-size: 11.5px; height: 24px; max-width:
 .cons-ai summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .cons-ai .i { width: 15px; height: 15px; }
 textarea.ai-filled { background: color-mix(in srgb, var(--orange) 12%, var(--surface-strong)); }
+.stt-text { display: block; width: 100%; box-sizing: border-box; resize: vertical; font: inherit; max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 13px; line-height: 1.6; padding: 8px 10px; margin: 6px 0; border-radius: 10px; background: var(--surface-strong); border: 1px solid var(--line); unicode-bidi: plaintext; }   /* AI-05f */
+.cons-list .cons-sum { white-space: normal; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .ai-banner { font-size: 12.5px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--orange) 12%, transparent); display: flex; gap: 6px; align-items: flex-start; }
 .ai-sent pre { white-space: pre-wrap; font-size: 12px; max-height: 140px; overflow: auto; background: rgb(var(--ink) / .04); padding: 8px; border-radius: 8px; }
 /* TRT-01c: phases and options in the treatment plan */

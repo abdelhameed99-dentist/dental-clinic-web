@@ -1,7 +1,8 @@
 'use strict';
 // Draws one tooth on the chart, in a shape that matches its type (incisor, canine, premolar, molar).
-// Every price-list item has a "look" (visual) and a colour. Planned/agreed/scheduled work is an outline, done work is solid,
-// diagnoses are solid while open and faded once resolved. A missing or extracted tooth disappears.
+// Every price-list item has a "look" (visual) and a colour. Planned/agreed/scheduled work is a dashed outline, done work is solid,
+// an open diagnosis is a problem mark (a decay spot, a crack...) with a white edge, drawn on top so it shows over any work.
+// A resolved diagnosis is not drawn (the list keeps it). A missing or extracted tooth disappears.
 // The marks are positioned from each shape's own geometry (occlusal point, crown outline, root lines).
 
 // viewBox is 0 0 24 40: crown on top (y 2..17), roots below. Lower teeth are mirrored by CSS.
@@ -103,7 +104,12 @@ function toothMark(visual, c, state, id, shape) {
   const wide = shape === SHAPES.molarU || shape === SHAPES.molarL;
   switch (visual) {
     case 'decay': return `<circle cx="${ox}" cy="${oy}" r="${wide ? 3.5 : 2.9}" ${fill}/>`;
-    case 'filling': return `<rect x="${ox - (wide ? 5 : 4)}" y="${oy - 2.6}" width="${wide ? 10 : 8}" height="5.4" rx="2.5" ${fill}/>`;
+    case 'filling': {   // CLN-10: on the surfaces it was recorded on (the biting surface when none was chosen)
+      if (!SURF_NOW) return `<rect x="${ox - (wide ? 5 : 4)}" y="${oy - 2.6}" width="${wide ? 10 : 8}" height="5.4" rx="2.5" ${fill}/>`;
+      return surfacePoints(id, SURF_NOW, shape).map(([x, y]) => (y === oy && x === ox
+        ? `<rect x="${ox - (wide ? 5 : 4)}" y="${oy - 2.6}" width="${wide ? 10 : 8}" height="5.4" rx="2.5" ${fill}/>`
+        : `<rect x="${x - 2.4}" y="${y - 2.8}" width="4.8" height="5.6" rx="2.2" ${fill}/>`)).join('');
+    }
     case 'crown': return `<path d="${shape.crown}" ${fill}/>`;
     case 'veneer': return `<g clip-path="url(#cp-${id})"><rect x="0" y="0" width="${wide ? 9 : 10}" height="${CEJ + 1}" ${fill}/></g>`;
     case 'bridge': return `<rect x="0.5" y="3.4" width="23" height="3.2" rx="1.6" ${fill}/>`;
@@ -119,24 +125,70 @@ function toothMark(visual, c, state, id, shape) {
   }
 }
 
-// items: everything recorded for this tooth: {visual, color, status}. Treatments use their treatment status
-// (declined ones are ignored); diagnoses use 'finding' while open and 'resolved' afterwards.
+// CLN-10: where a surface is on the tooth seen from the cheek (the big drawing): the biting surface at the top, mesial and distal at the
+// sides (towards the middle of the arch or away from it), buccal and lingual on the face of the crown.
+function surfacePoints(tooth, surfaces, shape) {
+  const wide = shape === SHAPES.molarU || shape === SHAPES.molarL;
+  const [ox, oy] = shape.occlusal, side = wide ? 6.4 : 4.4;
+  const at = { c: [ox, oy], l: [12 - side, 9.4], r: [12 + side, 9.4], t: [12, 11.6], b: [12, 11.6] };
+  const pts = [...new Set(String(surfaces || '').split('').map((sf) => surfaceSide(tooth, sf)).filter(Boolean).map((k) => (k === 'b' ? 't' : k)))];
+  return pts.length ? pts.map((k) => at[k]) : [[ox, oy]];
+}
+// a small cavity with an uneven edge (always the same shape, so the chart does not flicker)
+const blob = (x, y, r) => {
+  const k = [1, .82, 1.06, .9, 1.1, .86], n = k.length, pt = (i) => { const a = (i / n) * Math.PI * 2 - .4; return [x + Math.cos(a) * r * k[i % n], y + Math.sin(a) * r * k[i % n] * .9]; };
+  let d = `M${pt(0).map((v) => v.toFixed(2)).join(' ')}`;
+  for (let i = 0; i < n; i++) { const [ax, ay] = pt(i), [bx, by] = pt(i + 1), mx = (ax + bx) / 2, my = (ay + by) / 2; d += `Q${ax.toFixed(2)} ${ay.toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`; }
+  return d + 'Z';
+};
+// An open diagnosis: the problem itself, in the finding's colour, with a white edge so it reads over the tooth and over any work.
+function findingMark(tooth, visual, c, shape) {
+  const wide = shape === SHAPES.molarU || shape === SHAPES.molarL;
+  const [ox] = shape.occlusal;
+  const halo = (d, w) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  switch (visual) {
+    case 'decay': return surfacePoints(tooth, SURF_NOW, shape).map(([x, y]) => {
+      const d = blob(x, y, wide ? 2.9 : 2.4);
+      return `${halo(d, 1.6)}<path d="${d}" fill="${c}"/><path d="${blob(x + .3, y + .2, wide ? 1.3 : 1.05)}" fill="#000" fill-opacity=".28"/>`;
+    }).join('');
+    case 'fracture': {
+      const d = `M${ox + 1.2} 1.4L${ox - 1.6} 5.4L${ox + 1.5} 8.2L${ox - 1.1} 11.6L${ox + .7} 14.6`, br = `M${ox + 1.5} 8.2L${ox + 3.6} 9.8`;
+      return `${halo(d, 3.4)}${halo(br, 2.8)}<path d="${d}" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="${br}" fill="none" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/>`;
+    }
+    default: {   // any other look: the same drawing as the work, with the white edge and a warning ring around it
+      const m = toothMark(visual, c, 'finding', tooth, shape);
+      return `<g filter="url(#fx-${tooth})">${m}</g>`;
+    }
+  }
+}
+let SURF_NOW = null;   // the surfaces of the mark being drawn (set by toothMarks just before each mark)
+
+// items: everything recorded for this tooth: {visual, color, status, surfaces}. Treatments use their treatment status
+// (declined ones are ignored); diagnoses use 'finding' while open ('resolved' ones are not drawn).
 function toothMarks(tooth, items, forceShape) {
-  const live = items.filter((i) => i.status !== 'declined');
+  const live = items.filter((i) => i.status !== 'declined' && i.status !== 'resolved');
   const gone = live.some((i) => i.visual === 'missing' || (i.visual === 'extraction' && i.status === 'done'));
-  const dots = live.filter((i) => i.visual !== 'missing').map((i) => ({ c: i.color || '#98989d', solid: i.status === 'done' || i.status === 'finding' })).slice(0, 4);
-  const dotsHtml = dots.map((d) => `<b style="${d.solid ? `background:${d.c}` : `border-color:${d.c}`}" class="${d.solid ? '' : 'hollow'}"></b>`).join('');
+  // the dots under the tooth: a diamond for a diagnosis, a ring for planned work, a full dot for done work
+  const dots = live.filter((i) => i.visual !== 'missing').map((i) => ({ c: i.color || '#98989d', kind: i.status === 'finding' ? 'dx' : i.status === 'done' ? '' : 'hollow' }))
+    .sort((a, b) => (a.kind === 'dx' ? 0 : 1) - (b.kind === 'dx' ? 0 : 1)).slice(0, 4);
+  const dotsHtml = dots.map((d) => `<b style="${d.kind === 'hollow' ? `border-color:${d.c}` : `background:${d.c}`}" class="${d.kind}"></b>`).join('');
   const shape = SHAPES[forceShape || toothShapeKey(tooth)];
-  const sig = gone ? `gone|${dotsHtml}` : live.map((i) => `${i.visual}:${i.color}:${i.status}`).sort().join(',');
+  const sig = gone ? `gone|${dotsHtml}` : live.map((i) => `${i.visual}:${i.color}:${i.status}:${i.surfaces || ''}`).sort().join(',');
   if (gone) return { gone, sig, dotsHtml, svg: `<path class="ghost" d="${shape.crown}"/>${shape.roots.map((r) => `<path class="ghost" d="${r}"/>`).join('')}` };
   const id = String(tooth);
-  const sorted = [...live].sort((a, b) => LAYER_ORDER.indexOf(a.visual || 'generic') - LAYER_ORDER.indexOf(b.visual || 'generic'));
+  const byLayer = (a, b) => LAYER_ORDER.indexOf(a.visual || 'generic') - LAYER_ORDER.indexOf(b.visual || 'generic');
+  const sorted = live.filter((i) => i.status !== 'finding').sort(byLayer), found = live.filter((i) => i.status === 'finding').sort(byLayer);
   const hasImplant = live.some((i) => i.visual === 'implant' && i.status === 'done');
   const pontic = live.some((i) => i.pontic);   // CLN-01c: a bridge's pontic has a crown but no root of its own
   const roots = hasImplant ? '' : shape.roots.map((r) => `<path class="${pontic ? 'ghost' : 'base root'}" d="${r}"/>`).join('');
-  const marks = sorted.map((i) => toothMark(i.visual || 'generic', i.color || '#98989d', i.status, id, shape)).join('');
-  return { gone, sig, dotsHtml, svg: `<defs><clipPath id="cp-${id}"><path d="${shape.crown}"/></clipPath></defs>${roots}<path class="base crown" d="${shape.crown}"/>`
-    + `<ellipse class="shine" cx="${shape.shine[0]}" cy="${shape.shine[1]}" rx="1.3" ry="3.4"/>${marks}` };
+  const mark = (i) => { SURF_NOW = i.surfaces || null; return toothMark(i.visual || 'generic', i.color || '#98989d', i.status, id, shape); };
+  const marks = sorted.map(mark).join('');
+  const problems = found.map((i) => { SURF_NOW = i.surfaces || null; return findingMark(id, i.visual || 'generic', i.color || '#8b5e34', shape); }).join('');
+  SURF_NOW = null;
+  const halo = `<filter id="fx-${id}" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius=".7" result="d"/>`
+    + `<feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  return { gone, sig, dotsHtml, svg: `<defs><clipPath id="cp-${id}"><path d="${shape.crown}"/></clipPath>${found.length ? halo : ''}</defs>${roots}<path class="base crown" d="${shape.crown}"/>`
+    + `<ellipse class="shine" cx="${shape.shine[0]}" cy="${shape.shine[1]}" rx="1.3" ry="3.4"/>${marks}${problems}` };
 }
 
 // CLN-01c: the surfaces of a tooth. M mesial, O occlusal (incisal "I" on a front tooth), D distal, B buccal / labial, L lingual / palatal.
@@ -148,14 +200,29 @@ function surfaceSide(tooth, surf) {
   const q = Math.floor(Number(tooth) / 10), right = [1, 4, 5, 8].includes(q), upper = [1, 2, 5, 6].includes(q);
   return { O: 'c', M: right ? 'r' : 'l', D: right ? 'l' : 'r', B: upper ? 't' : 'b', L: upper ? 'b' : 't' }[surf];
 }
+// CLN-10: who colours a surface: an open diagnosis first (it is the problem to see), then planned work, then done work.
+// A diagnosis is striped in its colour, planned work is light, done work is solid.
+const SURF_RANK = (i) => (i.status === 'finding' ? 3 : i.status === 'done' ? 1 : 2);
+function surfaceOwners(tooth, items) {
+  const on = {};
+  for (const i of items) if (i.surfaces && i.status !== 'declined' && i.status !== 'resolved') for (const sf of String(i.surfaces)) {
+    const side = surfaceSide(tooth, sf);
+    if (side && (!on[side] || SURF_RANK(i) >= SURF_RANK(on[side]))) on[side] = i;
+  }
+  return on;
+}
+const hatchId = (pre, tooth, c) => `${pre}-${tooth}-${String(c).replace(/[^a-z0-9]/gi, '')}`;
+const hatchDefs = (pre, tooth, on) => [...new Set(Object.values(on).filter((i) => i.status === 'finding').map((i) => i.color || '#8b5e34'))]
+  .map((c) => `<pattern id="${hatchId(pre, tooth, c)}" patternUnits="userSpaceOnUse" width="2.6" height="2.6" patternTransform="rotate(45)"><rect width="2.6" height="2.6" fill="#fff"/><rect width="1.3" height="2.6" fill="${c}"/></pattern>`).join('');
 const SURF_SHAPES = { t: '0,0 12,0 8.6,3.4 3.4,3.4', r: '12,0 12,12 8.6,8.6 8.6,3.4', b: '12,12 0,12 3.4,8.6 8.6,8.6', l: '0,12 0,0 3.4,3.4 3.4,8.6' };
 // items: {surfaces, color, status}; the last one on a surface colours it (solid when done or a finding, light when only planned)
 function surfaceMap(tooth, items) {
-  const on = {};
-  for (const i of items) if (i.surfaces && i.status !== 'declined') for (const sf of String(i.surfaces)) { const side = surfaceSide(tooth, sf); if (side) on[side] = i; }
+  const on = surfaceOwners(tooth, items);
   if (!Object.keys(on).length) return { svg: '', sig: '' };
-  const style = (i) => { if (!i) return 'class="sf"'; const solid = i.status === 'done' || i.status === 'finding'; return `fill="${i.color || '#98989d'}" ${solid ? '' : 'fill-opacity=".28"'} stroke="${i.color || '#98989d'}" stroke-width=".6"`; };
-  const svg = ['t', 'r', 'b', 'l'].map((k) => `<polygon points="${SURF_SHAPES[k]}" ${style(on[k])}/>`).join('') + `<rect x="3.4" y="3.4" width="5.2" height="5.2" ${style(on.c)}/>`;
+  const style = (i) => { if (!i) return 'class="sf"'; const c = i.color || '#98989d';
+    if (i.status === 'finding') return `fill="url(#${hatchId('sm', tooth, c)})" stroke="${c}" stroke-width=".6"`;
+    return `fill="${c}" ${i.status === 'done' ? '' : 'fill-opacity=".28"'} stroke="${c}" stroke-width=".6"`; };
+  const svg = `<defs>${hatchDefs('sm', tooth, on)}</defs>` + ['t', 'r', 'b', 'l'].map((k) => `<polygon points="${SURF_SHAPES[k]}" ${style(on[k])}/>`).join('') + `<rect x="3.4" y="3.4" width="5.2" height="5.2" ${style(on.c)}/>`;
   return { svg, sig: Object.entries(on).map(([k, i]) => `${k}${i.color}${i.status}`).sort().join('') };
 }
 
@@ -168,12 +235,13 @@ const OCC = {
   incisor: { o: 'M4.2 9C6.2 6.2 17.8 6.2 19.8 9C21.2 11 21.2 13 19.8 15C17.8 17.8 6.2 17.8 4.2 15C2.8 13 2.8 11 4.2 9Z', c: [7.4, 10.9, 9.2, 2.2] },
 };
 function occlusalView(tooth, items) {
-  const on = {};
-  for (const i of items) if (i.surfaces && i.status !== 'declined') for (const sf of String(i.surfaces)) { const side = surfaceSide(tooth, sf); if (side) on[side] = i; }
+  const on = surfaceOwners(tooth, items);
   const kind = toothKind(tooth), g = OCC[kind] || OCC.molar, [x, y, w, h] = g.c, x2 = x + w, y2 = y + h, id = 'oc-' + tooth;
   const sides = { t: `0,0 24,0 ${x2},${y} ${x},${y}`, r: `24,0 24,24 ${x2},${y2} ${x2},${y}`, b: `24,24 0,24 ${x},${y2} ${x2},${y2}`, l: `0,24 0,0 ${x},${y} ${x},${y2}` };
-  const style = (i) => { if (!i) return 'class="sf"'; const solid = i.status === 'done' || i.status === 'finding'; return `class="sf on" style="fill:${i.color || '#98989d'}${solid ? '' : ';fill-opacity:.35'}"`; };
-  const svg = `<defs><clipPath id="${id}"><path d="${g.o}"/></clipPath></defs><path class="oc-base" d="${g.o}"/>`
+  const style = (i) => { if (!i) return 'class="sf"'; const c = i.color || '#98989d';
+    if (i.status === 'finding') return `class="sf on dx" style="fill:url(#${hatchId('oh', tooth, c)});stroke:${c}"`;
+    return `class="sf on" style="fill:${c}${i.status === 'done' ? '' : ';fill-opacity:.35'}"`; };
+  const svg = `<defs><clipPath id="${id}"><path d="${g.o}"/></clipPath>${hatchDefs('oh', tooth, on)}</defs><path class="oc-base" d="${g.o}"/>`
     + `<g clip-path="url(#${id})">${['t', 'r', 'b', 'l'].map((k) => `<polygon points="${sides[k]}" ${style(on[k])}/>`).join('')}`
     + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2.6}" ${style(on.c)}/></g><path class="oc-edge" d="${g.o}"/>`;
   return { svg, sig: Object.entries(on).map(([k, i]) => `${k}${i.color}${i.status}`).sort().join('') };

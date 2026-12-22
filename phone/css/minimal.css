@@ -1,0 +1,126 @@
+/* UI-01 for the phone and tablet app: smaller text and spacing (UI-03 gave the colours back). Loaded after app.css. */
+:root { --head-h: calc(50px + var(--sat)); --nav-h: calc(54px + var(--sab)); --bg: #f6f7f9; --top-bg: rgba(246, 247, 249, .96); --nav-bg: rgba(255, 255, 255, .98); --shadow: none; --radius: 12px; }
+body { font-size: 13.5px; background: var(--bg); }
+.i { width: 18px; height: 18px; stroke-width: 1.9; }
+
+.btn { min-height: 38px; padding: 7px 14px; border-radius: 10px; font-size: 13.5px; gap: 6px; }
+.btn.big { min-height: 44px; font-size: 14.5px; }
+.btn.light { min-height: 36px; padding: 6px 12px; }
+.btn.small { min-height: 36px; padding: 5px 12px; font-size: 13px; }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; }
+.field { margin: 8px 0; gap: 4px; font-size: 12px; }
+.field input, .field textarea, .field select { padding: 9px 12px; border-radius: 10px; font-size: 16px; }
+.choice-btn, .tab { min-height: 34px; padding: 5px 13px; font-size: 13px; }
+.lang-switch button { min-height: 34px; padding: 5px 14px; }
+.hero-back { width: 36px; height: 36px; }
+
+.top { padding-top: calc(7px + var(--sat)); padding-bottom: 7px; gap: 8px; }
+.top-title b { font-size: 15px; } .top-title small { font-size: 11px; }
+#main { padding-top: 10px; padding-bottom: 10px; gap: 10px; }
+.nav { padding-top: 3px; }
+.nav-btn { min-height: 42px; padding: 3px 14px; min-width: 70px; font-size: 10.5px; border-radius: 10px; }
+.nav-btn .i { width: 19px; height: 19px; }
+
+.card { padding: 11px 13px; border-radius: 12px; box-shadow: none; border: 1px solid var(--line); gap: 6px; }
+.card h3 { font-size: 14px; } .card h4 { font-size: 11px; margin: 8px 0 3px; }
+.item { min-height: 46px; padding: 6px 4px; gap: 10px; border-radius: 10px; }
+.item-main small { font-size: 12px; }
+.avatar { width: 34px; height: 34px; font-size: 12px; } .avatar.xl { width: 44px; height: 44px; font-size: 16px; }
+.pill { font-size: 11px; padding: 1px 8px; }
+.row { padding: 6px 0; }
+.count-line { font-size: 11.5px; }
+.kv { padding: 6px 0; } .tx { padding: 8px 0; }
+.searchbar { border-radius: 12px; padding: 0 12px; margin-bottom: 6px; } .searchbar input { padding: 10px 0; }
+.filters .choice-btn { min-height: 32px; padding: 4px 12px; }
+.row-actions .btn.small { min-height: 34px; padding: 4px 12px; }
+.start h1 { font-size: 21px; }
+
+.tiles { gap: 8px; }
+.tile, .m-tile { border-radius: 10px; padding: 7px 10px; border-inline-start: 3px solid var(--c); }
+.tile .lbl, .m-tile .lbl, .money .m-tile .lbl { font-size: 11.5px; }
+.tile .val { font-size: 15px; font-weight: 650; } .m-tile .val, .money.main .m-tile .val, .money.sub .m-tile .val, .money-lab .m-tile .val { font-size: 13.5px !important; font-weight: 650; }
+.money { gap: 6px; }
+.money.main, .money.sub, .money-lab { grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); }
+.progress { height: 5px; } .progress-note { font-size: 11.5px; }
+
+/* the patient header keeps its colour (UI-03); only smaller */
+.hero { padding: 9px 12px 10px; gap: 8px; }
+.hero h1 { font-size: 17px; }
+.hero .chip { font-size: 11.5px; padding: 2px 9px; }
+.alert-banner { padding: 7px 12px; border-radius: 12px; font-size: 13px; }
+.tabs { gap: 6px; padding-bottom: 4px; }
+
+.sheet { border-radius: 16px 16px 0 0; } .sheet-body h3 { font-size: 15px; }
+.toast { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+
+/* PH-10: the camera button and the quick photo sheet */
+.fab { position: fixed; z-index: 24; inset-inline-end: max(14px, var(--sar)); bottom: calc(var(--nav-h) + 12px); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(10, 80, 180, .3); }
+.fab .i { width: 22px; height: 22px; } .fab:active { transform: scale(.94); }
+.photo-for { display: flex; align-items: center; gap: 8px; padding: 7px 10px; margin-bottom: 8px; border-radius: 10px; background: rgba(10, 132, 255, .08); font-size: 13px; }
+.photo-for b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .photo-for .link { margin-inline-start: auto; color: var(--blue-ink); font-weight: 600; min-height: 36px; padding: 0 8px; }
+.tooth-grid { display: grid; gap: 4px; direction: ltr; }
+.tooth-grid > div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; } .tooth-grid > div:nth-child(2) { margin-bottom: 6px; }
+.tg { min-height: 36px; border-radius: 8px; background: rgba(0, 0, 0, .06); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.tg.on { background: var(--blue); color: #fff; }
+html[data-theme="dark"] .tg { background: rgba(255, 255, 255, .1); }
+.pick-list { display: grid; gap: 2px; max-height: 46vh; overflow-y: auto; }
+@media (orientation: landscape) and (max-height: 500px) { .fab { bottom: calc(var(--sab) + 12px); } }
+/* the buttons of a long sheet stay in view while its fields scroll */
+.sheet-actions { position: sticky; bottom: calc(-18px - var(--sab)); padding: 10px 0 calc(18px + var(--sab)); margin-bottom: calc(-18px - var(--sab)); background: var(--surface-strong); }
+
+/* PH-11: the PIN pad (lock screen, choosing a PIN, changing it): the numbers are always on the screen, nothing to open */
+.pin-screen { text-align: center; justify-items: center; align-content: center; gap: 10px; }
+.pin-screen .lang-switch { margin-bottom: 4px; } .pin-screen .banner { width: 100%; text-align: start; }
+.logo-img.small { width: 56px; height: 56px; } .pin-screen h1 { margin-top: 2px; } .pin-screen .muted { max-width: 300px; font-size: 13px; }
+.pin-dots { display: flex; gap: 16px; justify-content: center; height: 18px; margin: 10px 0 6px; direction: ltr; }
+.pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--blue); transition: background-color .12s, transform .12s; }
+.pin-dots i.on { background: var(--blue); transform: scale(1.12); }
+.pin-dots.shake { animation: pinShake .38s; } .pin-dots.shake i { border-color: var(--red); }
+@keyframes pinShake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px 24px; justify-content: center; direction: ltr; margin: 8px 0 4px; }
+.key { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 27px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); background: var(--surface-strong); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); transition: transform .08s, background-color .12s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.key:active { transform: scale(.92); background: rgba(10, 132, 255, .14); }
+.key.del { background: transparent; border-color: transparent; box-shadow: none; color: var(--text2); } .key.del .i { width: 26px; height: 26px; }
+.pin-screen .forgot { margin-top: 6px; width: 100%; text-align: start; }
+@media (max-height: 700px) { .pin-screen { gap: 6px; padding-top: calc(12px + var(--sat)); } .key { width: 62px; height: 62px; font-size: 24px; } .keypad { grid-template-columns: repeat(3, 62px); gap: 8px 22px; } .logo-img.small { width: 44px; height: 44px; } }
+@media (orientation: landscape) and (max-height: 520px) { .pin-screen { grid-template-columns: 1fr 1fr; align-items: center; column-gap: 24px; max-width: 760px; } .pin-screen > * { grid-column: 1; } .pin-screen .keypad, .pin-screen .pin-dots { grid-column: 2; } .key { width: 54px; height: 54px; font-size: 22px; } .keypad { grid-template-columns: repeat(3, 54px); gap: 6px 18px; } }
+@media (prefers-reduced-motion: reduce) { .pin-dots.shake { animation: none; } .key, .pin-dots i { transition: none; } }
+html[data-theme="dark"] .key { box-shadow: none; }
+.sheet .keypad { margin-top: 4px; } .sheet .pin-dots { margin: 6px 0; }
+.sheet-body > .muted { text-align: center; } .sheet-body .keypad { justify-self: center; } .sheet-body .pin-dots { justify-self: center; }
+
+/* a task on the phone is read only: an empty ring, not a tick */
+.task-ring { width: 22px; height: 22px; margin: 0 8px; flex: none; border-radius: 50%; border: 2px solid var(--blue); }
+
+/* PH-11: with a long list the search box and the filters stay at the top while the list scrolls */
+.list-tools { position: sticky; top: var(--head-h); z-index: 9; background: var(--bg); padding: 4px 0 2px; margin-top: -4px; }
+.pane-list .list-tools { position: static; margin: 0; padding: 0; background: transparent; }
+.list-tools .filters { margin-bottom: 4px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
+[dir="rtl"] .list-tools .filters { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 22px), transparent); }
+
+/* the header: the small logo, the clinic name and the circular refresh button */
+.top { background: var(--bg); }
+.top-logo { width: 30px; height: 30px; border-radius: 9px; }
+.icon-btn.sync { width: 40px; height: 40px; border-radius: 50%; }
+.icon-btn.sync .i { width: 20px; height: 20px; }
+/* the display size control in the settings */
+.size-ctl { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 8px 0 10px; }
+.size-ctl .icon-btn { width: 52px; height: 44px; border-radius: 14px; font-size: 15px; } .icon-btn[disabled] { opacity: .4; }
+.size-val { min-width: 76px; text-align: center; font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* the language switch: always English on the left and Arabic on the right, in the middle, in both languages */
+.lang-switch { display: flex; width: max-content; max-width: 100%; margin: 0 auto 8px; direction: ltr; justify-self: center; }
+.card .lang-switch { margin-top: 6px; }
+/* with the keyboard open (typing in a search box) the bars at the bottom go away, so nothing jumps */
+body.typing .nav, body.typing .fab { display: none; }
+body.typing .shell { padding-bottom: 12px; }
+/* the credit line: the name is colourful, like on the computer */
+.signature { text-align: center; font-size: 12px; color: var(--text3); line-height: 1.5; padding: 14px 0 4px; }
+.sig-name { font-weight: 700; background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink), var(--orange), var(--blue)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: sigShift 8s linear infinite; }
+@keyframes sigShift { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sig-name { animation: none; } }
+
+/* SEC-10: fingerprint */
+.bio-btn { margin-top: 4px; }
+.bio-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.bio-row p { margin: 2px 0 0; }

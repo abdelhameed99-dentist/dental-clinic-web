@@ -141,7 +141,7 @@ const STR = {
   planQuick: ['Plan: {0}', 'أضف للخطة: {0}'],
   planQuickMany: ['Plan {0} on {1} teeth', 'أضف {0} للخطة على {1} أسنان'],
   recentLbl: ['Recent', 'الأخيرة'],
-  legendPlanned: ['Planned (outline)', 'مخطَّط (إطار)'],
+  legendPlanned: ['Planned (dashed outline)', 'مخطَّط (إطار متقطع)'],
   legendDone: ['Done (solid)', 'تم (ممتلئ)'],
   legendSelected: ['Selected', 'محدد'],
   upper: ['Upper', 'العلوي'],
@@ -815,7 +815,16 @@ const STR = {
   dxResolved: ['Resolved', 'تم الحل'],
   resolve: ['Resolve', 'تم الحل'],
   planFromDxTitle: ['Plan a treatment for {0}', 'خطة علاج لـ {0}'],
-  legendDx: ['Diagnosis', 'تشخيص'],
+  legendDx: ['Diagnosis (problem found)', 'تشخيص (مشكلة موجودة)'],
+  // CLN-10: a finding is changed, not doubled; the list shows what was treated
+  legendColour: ['Each colour is the item\'s colour in the price list', 'كل لون هو لون البند في قائمة الأسعار'],
+  dxNewFinding: ['New finding', 'تشخيص جديد'],
+  dxChangeHint: ['Choosing another finding changes this one. For a second finding on this tooth, press "New finding".', 'اختيار تشخيص آخر يغيّر هذا التشخيص. لإضافة تشخيص ثانٍ على نفس السن اضغط "تشخيص جديد".'],
+  dxChanged: ['Diagnosis changed', 'تم تغيير التشخيص'],
+  dxAlreadyHere: ['Already on this tooth: it is open below', 'موجود بالفعل على هذا السن: تم فتحه بالأسفل'],
+  dxTreated: ['Treated', 'تم علاجه'],
+  dxEditOnChart: ['Edit on the chart', 'تعديل على المخطط'],
+  dxMarkResolved: ['Mark resolved', 'تحديد كمحلول'],
   archLbl: ['Arch', 'الفك'],
   archBoth: ['Both arches', 'الفكان'],
   chooseItem: ['Choose a procedure first.', 'اختر إجراءً أولًا.'],
@@ -1782,6 +1791,54 @@ const STR = {
   aiWorking: ["Drafting… this takes a few seconds.", "جارٍ الصياغة… يستغرق ذلك بضع ثوانٍ."],
   aiCheckIt: ["Drafted by AI ({0}): check every line before you approve it.", "صاغه الذكاء الاصطناعي ({0}): راجع كل سطر قبل الاعتماد."],
   aiKeptYours: ["{0} box(es) you had already written were kept as they were.", "تم الإبقاء على {0} خانة كتبتها من قبل كما هي."],
+  consF_summary: ["Summary for the patient's card", "ملخص لكارت المريض"],   // AI-05f
+  sttTitle: ["Speech to text", "تحويل الكلام إلى نص"],   // AI-05f
+  sttBtn: ["Write out the recording", "حوّل التسجيل إلى كلام مكتوب"],   // AI-05f
+  sttAgain: ["Write it out again", "حوّله مرة أخرى"],   // AI-05f
+  sttUnavailable: ["Speech to text does not work on this computer (it needs a Mac with an Apple chip, or Windows).", "تحويل الكلام إلى نص لا يعمل على هذا الجهاز (يحتاج ماك بشريحة Apple أو ويندوز)."],   // AI-05f
+  sttLocalNote: ["Written out on this computer by a free model that understands Egyptian Arabic; nothing leaves the computer.", "يتم التحويل على هذا الجهاز بنموذج مجاني يفهم اللهجة المصرية، ولا يخرج شيء من الجهاز."],   // AI-05f
+  sttFirstTime: ["The first time, the free speech model (about {0} MB) is downloaded once; after that it works without internet.", "في المرة الأولى يتم تنزيل نموذج الكلام المجاني (حوالي {0} ميجابايت) مرة واحدة، وبعدها يعمل بدون إنترنت."],   // AI-05f
+  sttDownloadConfirm: ["Download the free speech model now (about {0} MB, once)? The recording itself is not sent anywhere.", "تنزيل نموذج الكلام المجاني الآن (حوالي {0} ميجابايت، مرة واحدة)؟ التسجيل نفسه لا يُرسل لأي مكان."],   // AI-05f
+  sttDownloadBtn: ["Download the speech model", "تنزيل نموذج الكلام"],   // AI-05f
+  sttDownloading: ["Downloading the speech model: {0}% of {1} MB…", "جارٍ تنزيل نموذج الكلام: {0}% من {1} ميجابايت…"],   // AI-05f
+  sttListening: ["Listening to {0} of recording… (a few minutes for a long talk)", "جارٍ الاستماع إلى {0} من التسجيل… (عدة دقائق للحديث الطويل)"],   // AI-05f
+  sttPreparing: ["Preparing the recording…", "جارٍ تجهيز التسجيل…"],   // AI-05f
+  sttDone: ["Done. The text is kept with this consultation.", "تم. النص محفوظ مع هذا الكشف."],   // AI-05f
+  sttDoneDrafting: ["Done. Now the summary…", "تم. والآن الملخص…"],   // AI-05f
+  sttSumBtn: ["Summarise with AI", "لخّص بالذكاء الاصطناعي"],   // AI-05f
+  sttEditNote: ["Written by the computer from the recording: it can mishear words. Correct it here before the summary; it is saved with the note.", "كتبه الجهاز من التسجيل وممكن يسمع كلمات غلط. صحّحه هنا قبل الملخص، ويتحفظ مع الملاحظة."],   // AI-05f
+  sttDelete: ["Delete the text", "حذف النص"],   // AI-05f
+  sttDeleteAsk: ["Delete the written-out text? The recording and the note stay.", "حذف النص المكتوب؟ التسجيل والملاحظة يفضلوا زي ما هم."],   // AI-05f
+  sttDeleted: ["The text was deleted.", "تم حذف النص."],   // AI-05f
+  consSumAiMark: ["AI draft ({0}): check it", "مسودة ذكاء اصطناعي ({0}): راجعها"],   // AI-05f
+  sttSumWorking: ["The AI is writing the summary and the note…", "الذكاء الاصطناعي يكتب الملخص والملاحظة…"],   // AI-05f
+  sttSumNeedsAi: ["For the summary, set up and turn on the clinic assistant (Settings > AI).", "للملخص: جهّز المساعد الذكي وشغّله (الإعدادات ثم الذكاء الاصطناعي)."],   // AI-05f
+  sttNoText: ["Write out the recording first.", "حوّل التسجيل إلى كلام أولًا."],   // AI-05f
+  sttNotOnThisComputer: ["Speech to text does not work on this computer (it needs a Mac with an Apple chip, or Windows).", "تحويل الكلام إلى نص لا يعمل على هذا الجهاز (يحتاج ماك بشريحة Apple أو ويندوز)."],   // AI-05f
+  sttNotDownloaded: ["The speech model is not on this computer yet: download it first.", "نموذج الكلام غير موجود على هذا الجهاز بعد: نزّله أولًا."],   // AI-05f
+  sttBrokenCopy: ["The speech model on this computer cannot be read. Remove it in Settings > AI and download it again.", "لا يمكن قراءة نموذج الكلام على هذا الجهاز. احذفه من الإعدادات ثم الذكاء الاصطناعي ونزّله مرة أخرى."],   // AI-05f
+  sttDownloadFailed: ["The speech model could not be downloaded. Check the internet connection and try again.", "تعذّر تنزيل نموذج الكلام. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."],   // AI-05f
+  sttBusy: ["Another recording is being written out. Wait until it ends.", "يتم تحويل تسجيل آخر الآن. انتظر حتى ينتهي."],   // AI-05f
+  sttNoRecording: ["This consultation has no recording.", "هذا الكشف ليس له تسجيل."],   // AI-05f
+  sttTooShort: ["The recording is too short to write out.", "التسجيل قصير جدًا لتحويله."],   // AI-05f
+  sttTooLong: ["The recording is too long to write out (three hours at most).", "التسجيل طويل جدًا لتحويله (ثلاث ساعات على الأكثر)."],   // AI-05f
+  sttNothingHeard: ["No speech was heard in the recording.", "لم يُسمع أي كلام في التسجيل."],   // AI-05f
+  sttBadModel: ["This speech model is not known.", "نموذج الكلام هذا غير معروف."],   // AI-05f
+  sttBadLang: ["This language is not known.", "هذه اللغة غير معروفة."],   // AI-05f
+  sttSetTitle: ["Speech to text (free, on this computer)", "تحويل الكلام إلى نص (مجاني، على هذا الجهاز)"],   // AI-05f
+  sttSetIntro: ["A consultation recording can be written out as text, then the AI turns the text into the note and a few-line summary on the patient's card.", "يمكن تحويل تسجيل الكشف إلى نص مكتوب، ثم يحوّل الذكاء الاصطناعي النص إلى الملاحظة وملخص من بضعة أسطر في كارت المريض."],   // AI-05f
+  sttPrivacy: ["The recording is written out on this computer only. The internet is used once, to download the model.", "يتم تحويل التسجيل على هذا الجهاز فقط. الإنترنت يُستخدم مرة واحدة لتنزيل النموذج."],   // AI-05f
+  sttModel: ["Model", "النموذج"],   // AI-05f
+  sttModelDialect: ["Arabic dialects, Egyptian (best)", "اللهجات العربية، المصرية (الأفضل)"],   // AI-05f
+  sttModelGeneral: ["General Whisper (mostly English)", "Whisper العام (للإنجليزي غالبًا)"],   // AI-05f
+  sttLang: ["Language of the talk", "لغة الحديث"],   // AI-05f
+  sttLangAr: ["Arabic", "عربي"],   // AI-05f
+  sttLangEn: ["English", "إنجليزي"],   // AI-05f
+  sttLangAuto: ["Find out by itself", "يحددها تلقائيًا"],   // AI-05f
+  sttReady: ["The speech model is on this computer and ready.", "نموذج الكلام موجود على هذا الجهاز وجاهز."],   // AI-05f
+  sttNotYet: ["The model is not downloaded yet (about {0} MB, once).", "النموذج لم يُنزَّل بعد (حوالي {0} ميجابايت، مرة واحدة)."],   // AI-05f
+  sttRemove: ["Remove the speech model", "حذف نموذج الكلام"],   // AI-05f
+  sttRemoveAsk: ["Remove the speech model from this computer? Texts already written out stay.", "حذف نموذج الكلام من هذا الجهاز؟ النصوص المحوَّلة من قبل تبقى."],   // AI-05f
   aiWhatSent: ["What was sent", "ما تم إرساله"],
   aiNoSafeStorage: ["This computer has no protected storage for the key, so it cannot be kept safely.", "لا يوجد على هذا الكمبيوتر تخزين محمي للمفتاح، لذلك لا يمكن حفظه بأمان."],
   aiBadKey: ["Anthropic did not accept this key.", "لم تقبل Anthropic هذا المفتاح."],
@@ -1791,7 +1848,7 @@ const STR = {
   aiNotSetUp: ["The AI assistant is not set up or is off (Settings > AI assistant).", "المساعد الذكي غير مُعدّ أو متوقف (الإعدادات ثم المساعد الذكي)."],
   aiNeedsConsent: ["Tick that the patient agreed, and say who agreed.", "ضع علامة على موافقة المريض واذكر من وافق."],
   aiNoText: ["Write your notes first.", "اكتب ملاحظاتك أولًا."],
-  aiTooLong: ["The notes are too long for one draft (8,000 characters at most).", "الملاحظات طويلة جدًا لمسودة واحدة (8000 حرف على الأكثر)."],
+  aiTooLong: ["The notes are too long for one draft (40,000 characters at most).", "الملاحظات طويلة جدًا لمسودة واحدة (40000 حرف على الأكثر)."],
   aiRefused: ["The AI declined to draft this note. Write it yourself.", "رفض الذكاء الاصطناعي صياغة هذه الملاحظة. اكتبها بنفسك."],
   aiBadAnswer: ["The AI's answer could not be read. Try again, or write the note yourself.", "تعذّرت قراءة إجابة الذكاء الاصطناعي. حاول مرة أخرى أو اكتب الملاحظة بنفسك."],
   // AI-05c: a free open-source model in Ollama on this computer

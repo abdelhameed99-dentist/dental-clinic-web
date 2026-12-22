@@ -5,7 +5,7 @@
 // doctor types and tests).
 let AIST = null, AI_LOCAL = null;   // AI_LOCAL: what Ollama on this computer answered when "Check" was pressed
 // AI-10 (2026-12-22): the doctor removed every AI but the clinic assistant through OpenRouter: only its card is shown
-function aiPanel() { return askCard(); }
+function aiPanel() { return `${askCard()}${sttCard()}`; }   // AI-05f: and speech to text on this computer
 function aiPanelOld() {
   return `<section class="card" id="ai-card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--purple),var(--indigo))">${icon('activity')}</span>${t('aiTitle')}</h3><div id="ai-body"><p class="muted">…</p></div></section>${askCard()}`;
 }
@@ -54,6 +54,23 @@ function aiOnlineHtml() {
 }
 // AI-09b: the clinic assistant (ask about the clinic's records), with the doctor's own rules for it
 let ASKST = null, ASK_ENG = null, OR_MODELS = null, OR_TRIED = false;   // AI-10: OR_MODELS: OpenRouter's models, once loaded   // AI-09g: ASK_ENG: the choice shown (before it is saved)
+// AI-05f: speech to text on this computer: which model, which language, download once, remove
+function sttCard() {
+  return `<section class="card" id="stt-card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--red),var(--pink))">${icon('mic')}</span>${t('sttSetTitle')}</h3><div id="stt-body"><p class="muted">…</p></div></section>`;
+}
+async function loadSttSettings() {
+  const st = await api.sttStatus().catch(() => null);
+  const b = $('#stt-body'); if (!b) return;
+  if (!st) { b.innerHTML = `<p class="muted">${t('errorGeneric')}</p>`; return; }
+  if (!st.available) { b.innerHTML = `<p class="muted">${t('sttSetIntro')}</p><p class="error-line">${t('sttUnavailable')}</p>`; return; }
+  const pick = (id, cur, opts) => `<div class="choice" role="radiogroup">${opts.map(([v, label]) => `<button type="button" class="choice-btn ${cur === v ? 'on' : ''}" data-act="${id}" data-v="${v}" aria-pressed="${cur === v}">${label}</button>`).join('')}</div>`;
+  b.innerHTML = `<p class="muted">${t('sttSetIntro')}</p>
+    <p class="tg-privacy">${icon('lock')} ${t('sttPrivacy')}</p>
+    <div class="field"><span>${t('sttModel')}</span>${pick('sttModel', st.model, [['dialect', t('sttModelDialect')], ['general', t('sttModelGeneral')]])}</div>
+    <div class="field"><span>${t('sttLang')}</span>${pick('sttLang', st.lang, [['ar', t('sttLangAr')], ['en', t('sttLangEn')], ['auto', t('sttLangAuto')]])}</div>
+    <p id="stt-set-msg" class="${st.downloaded ? '' : 'muted'}">${st.downloaded ? `${icon('check')} ${t('sttReady')}` : t('sttNotYet', st.mb)}</p>
+    <div class="form-actions">${st.downloaded ? `<button class="btn danger-ghost" data-act="sttRemove">${t('sttRemove')}</button>` : `<button class="btn" data-act="sttDownload">${t('sttDownloadBtn')}</button>`}</div>`;
+}
 function askCard() {
   return `<section class="card" id="ask-card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--teal),var(--blue))">${icon('activity')}</span>${t('askSetTitle')}</h3><div id="ask-body"><p class="muted">…</p></div></section>`;
 }
@@ -100,6 +117,7 @@ function orHtml() {
 }
 async function loadAiSettings() {
   loadAskSettings();
+  loadSttSettings();
   AIST = await api.aiStatus().catch(() => null);
   const b = $('#ai-body'); if (!b) return;
   if (!AIST) { b.innerHTML = `<p class="muted">${t('errorGeneric')}</p>`; return; }
@@ -118,6 +136,15 @@ async function aiCheckLocal() {
   loadAiSettings();
 }
 register({
+  sttModel: (el) => run(async () => { await api.sttConfigure({ model: el.dataset.v }); toast(t('saved')); loadSttSettings(); }),
+  sttLang: (el) => run(async () => { await api.sttConfigure({ lang: el.dataset.v }); toast(t('saved')); loadSttSettings(); }),
+  sttDownload: (el) => run(async () => {
+    el.disabled = true;
+    const msg = $('#stt-set-msg');
+    const off = api.onSttProgress((p) => { if (msg && p && p.stage === 'download') msg.textContent = t('sttDownloading', p.done, p.mb); });
+    try { await api.sttDownload(); toast(t('sttReady')); } finally { off(); el.disabled = false; loadSttSettings(); }
+  }),
+  sttRemove: () => run(async () => { if (!(await confirmDialog(t('sttRemoveAsk'), t('sttRemove')))) return; await api.sttRemove(); loadSttSettings(); }),
   askEngine: (el) => run(async () => {   // AI-09g: going back to Ollama is saved at once; OpenRouter waits for the key and "I accept"
     ASK_ENG = el.dataset.v;
     if (ASK_ENG === 'ollama' && ASKST && ASKST.engine !== 'ollama') { ASKST = await api.aiAskEngine({ engine: 'ollama' }); toast(t('saved')); refreshAskNav(); }
