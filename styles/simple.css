@@ -1,0 +1,103 @@
+/* UI-04: the "Simple" look, the quiet colours of UI-01, only its colours (the sizes and the layout are the same in both looks), switched on by the class "simple" on the body (Settings > Clinic details > Look). Loaded after minimal.css. */
+body.simple { --bg: #f6f7f9; --surface: #fff; --surface-strong: #fff; --line: rgba(60, 60, 67, .11); --text2: #626771; --text3: #8b909a; --shadow: 0 1px 2px rgba(16, 24, 40, .04); --shadow-lift: 0 6px 18px rgba(16, 24, 40, .10); }
+body.simple { background: var(--bg); }
+body.simple .sidebar { background: var(--surface-strong); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.simple .logo img { filter: none; }
+body.simple .nav-btn:hover { background: rgb(var(--ink) / .035); }
+body.simple .nav-btn.active { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); box-shadow: none; }
+body.simple .i { stroke-width: 1.9; }
+body.simple .seg { background: rgb(var(--ink) / .05); }
+body.simple .seg button.on { box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+body.simple .me-chip { background: transparent; }
+body.simple .fab-new { background: var(--accent); box-shadow: none; }
+body.simple .fab-new:hover { box-shadow: none; filter: brightness(1.07); }
+body.simple .hist-btn { box-shadow: none; border: 1px solid var(--line); }
+body.simple .btn { background: var(--accent); box-shadow: none; }
+body.simple .btn:hover { box-shadow: none; filter: brightness(1.07); }
+body.simple .btn.green { background: #2fb457; }
+body.simple .btn.orange { background: #ee8a1d; }
+body.simple .btn.danger { background: var(--red); }
+body.simple .btn.ghost { background: rgb(var(--ink) / .05); }
+body.simple .btn.ghost:hover { background: rgb(var(--ink) / .09); }
+body.simple .btn.danger-ghost { background: rgba(255, 69, 58, .09); }
+body.simple .field input, body.simple .field select, body.simple .field textarea, body.simple .search input, body.simple .cat-row input, body.simple .cat-row select { background: var(--surface-strong); }
+body.simple .field input:focus, body.simple .field select:focus, body.simple .field textarea:focus, body.simple .search input:focus, body.simple .cat-row input:focus, body.simple .cat-row select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+body.simple .choice-btn.on { background: var(--accent); box-shadow: none; }
+body.simple .chip-btn.on { background: var(--accent); }
+body.simple .card, body.simple .panel { border: 1px solid var(--line); box-shadow: none; }
+body.simple .card h3 .ico, body.simple .panel h3 .ico { background: color-mix(in srgb, var(--accent) 10%, transparent) !important; color: var(--accent); }
+body.simple .stat, body.simple .stat-sum { background: var(--surface-strong) !important; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+body.simple .stat:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+body.simple .stat .stat-icon { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+body.simple .stat.s-purple .stat-icon { background: rgba(191, 90, 242, .12); color: var(--ink-purple-2); }
+body.simple .stat.s-orange .stat-icon { background: rgba(255, 159, 10, .14); color: var(--ink-orange-7); }
+body.simple .stat.s-green .stat-icon { background: rgba(48, 209, 88, .14); color: var(--ink-green); }
+body.simple .stat.s-teal .stat-icon { background: rgba(48, 176, 199, .14); color: var(--ink-teal); }
+body.simple .stat.s-red .stat-icon { background: rgba(255, 69, 58, .12); color: var(--ink-red-2); }
+body.simple .stat-label { opacity: 1; color: var(--text2); }
+body.simple .stat-sum-label, body.simple .stat-sum-note { color: var(--text2); opacity: 1; }
+body.simple .stat.s-red .stat-num { color: var(--ink-red-2); }
+body.simple .avatar { box-shadow: none; }
+body.simple .avatar.xl { border: 0; }
+body.simple .hero { background: var(--surface-strong) !important; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+body.simple .hero .btn.ghost { background: rgb(var(--ink) / .05); color: var(--text); }
+body.simple .hero .btn.ghost:hover { background: rgb(var(--ink) / .09); }
+body.simple .hero .btn.danger-ghost { background: rgba(255, 69, 58, .09); color: var(--red); }
+body.simple .hero .btn.danger-ghost:hover { background: var(--red); color: #fff; }
+body.simple .chip { background: rgb(var(--ink) / .05); color: var(--text2); }
+body.simple .chip.warn { background: rgba(255, 69, 58, .12); color: var(--ink-red); }
+body.simple .chip-lab { background: rgba(48, 176, 199, .16); color: var(--ink-teal); }
+body.simple .m-tile { box-shadow: none; border: 1px solid var(--line); }
+body.simple .tabs { background: transparent; border-bottom: 1px solid var(--line); }
+body.simple .tab.on { background: transparent; color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+body.simple .subtab.on, body.simple .subtab.on.xr, body.simple .subtab.on.cl { background: var(--accent); box-shadow: none; }
+body.simple .med-chip.on { background: var(--accent); }
+body.simple .msg-chip.on { background: var(--accent); }
+body.simple .step.now { background: #1596ad; }
+body.simple .photo { box-shadow: none; border: 1px solid var(--line); }
+body.simple .photo:hover { box-shadow: var(--shadow-lift); }
+body.simple .modal-back { background: rgba(0, 0, 0, .3); }
+body.simple .toast { box-shadow: var(--shadow-lift); }
+body.simple .settings-nav { box-shadow: none; border: 1px solid var(--line); }
+body.simple .sn-item.on { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); box-shadow: none; }
+body.simple .sn-ico { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+body.simple .sn-item.on .sn-ico { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+body.simple .t-quick input { border: 1px solid var(--line); background: var(--surface-strong); outline: none; }
+body.simple .t-quick input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+body.simple .count-pill { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+body.simple .trow { border-top: 1px solid var(--line); }
+body.simple .tlist > .trow:first-child { border-top: 0; }
+body.simple .trow.done .t-main b { text-decoration: line-through; color: var(--text3); }
+body.simple .tick { border: 1.5px solid var(--text3); color: transparent; }
+body.simple .tick .i { stroke-width: 3; }
+body.simple .tick:hover:not(:disabled) { border-color: #2fb457; color: var(--ink-green-3); }
+body.simple .tick.on { background: #2fb457; border-color: #2fb457; color: #fff; }
+body.simple .tick:disabled { opacity: .35; }
+body.simple .t-main small { color: var(--text2); }
+body.simple .t-who { color: var(--text2); }
+body.simple .t-who.anyone { background: rgb(var(--ink) / .05); }
+body.simple .t-tag.call { background: rgba(255, 159, 10, .14); color: var(--ink-orange-3); }
+body.simple .t-tag.lab { background: rgba(48, 176, 199, .16); color: var(--ink-teal); }
+body.simple .nav-count { background: var(--accent); color: var(--on-accent); }
+body.simple .wh-head { color: var(--text3); }
+body.simple .wh-day input { accent-color: var(--accent); }
+body.simple .wh-row.off .wh-day b { color: var(--text3); }
+body.simple .wh-row select { border: 1px solid var(--line); background: var(--surface-strong); }
+body.simple .slots-head { color: var(--text2); }
+body.simple .slots-note { color: var(--ink-orange-2); background: rgba(255, 159, 10, .12); }
+body.simple .slot.off { background: rgb(var(--ink3) / .06); }
+body.simple .slot.off:hover { background: rgb(var(--ink3) / .06); }
+body.simple .day-col.closed .day-body { background: repeating-linear-gradient(45deg, rgb(var(--ink3) / .05), rgb(var(--ink3) / .05) 6px, transparent 6px, transparent 12px); }
+body.simple .closed-tag { color: var(--text3); }
+body.simple .photo-btn { color: var(--text); background: var(--surface-strong); border: 1px solid var(--line); }
+body.simple .photo-btn:hover { border-color: var(--accent); color: var(--accent); }
+body.simple .tg { background: rgb(var(--ink) / .05); }
+body.simple .tg:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+body.simple .tg.on { background: var(--accent); color: var(--on-accent); }
+body.simple .qp-chosen { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+body.simple .icon-tile { border: 1px solid var(--line); background: var(--surface-strong); }
+body.simple .icon-tile:hover { border-color: var(--accent); }
+body.simple .icon-tile.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+body.simple .check-row small { color: var(--text2); }
+/* the decorations of the coloured look (the soft background and the circles on the cards) are left out */
+body.simple .backdrop, body.simple .stat::after, body.simple .hero::before { display: none; }

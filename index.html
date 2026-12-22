@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+  <title>Dr. Abdelhameed Lotfy — Dental CRM</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/chart.css">
+  <link rel="stylesheet" href="styles/pages.css">
+  <link rel="stylesheet" href="styles/splash.css">
+  <link rel="stylesheet" href="styles/signin.css">
+  <link rel="stylesheet" href="styles/minimal.css">
+  <link rel="stylesheet" href="styles/simple.css">
+  <link rel="stylesheet" href="styles/themes.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="assets/icons/tooth.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <div id="splash" aria-hidden="true"><img class="app-logo" src="assets/logo.png" alt=""><div class="name" data-i18n="brandName"></div></div>
+  <div id="auth" hidden></div>
+  <div class="titlebar" id="titlebar" aria-hidden="true"></div>
+  <div class="backdrop" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+
+  <!-- always visible, on every page: top right (top left in Arabic) -->
+  <div class="top-actions">
+    <button class="hist-btn" id="finder-btn" type="button"></button>
+    <button class="photo-btn" id="quick-photo-btn" type="button" data-act="quickPhoto" hidden><span class="ico" data-icon="camera"></span><span data-i18n="qpButton"></span></button>
+    <button class="hist-btn" id="hist-back" type="button" disabled></button>
+    <button class="hist-btn" id="hist-forward" type="button" disabled></button>
+    <button class="fab-new" id="new-patient-fab" type="button" data-act="newPatient"><span class="ico" data-icon="plus"></span><span data-i18n="newPatient"></span></button>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><img class="app-logo" src="assets/logo.png" alt=""></div>
+        <div>
+          <div class="brand-name" data-i18n="brandName"></div>
+          <div class="brand-sub" data-i18n="brandSub"></div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn" id="nav-dashboard" data-act="nav" data-page="dashboard"><span class="ico" data-icon="home"></span><span data-i18n="navDashboard"></span></button>
+        <button class="nav-btn" id="nav-tasks" data-act="nav" data-page="tasks"><span class="ico" data-icon="check"></span><span data-i18n="navTasks"></span></button>
+        <button class="nav-btn" id="nav-chats" data-act="nav" data-page="chats"><span class="ico" data-icon="chat"></span><span data-i18n="navChats"></span><span class="nav-count" id="nav-chats-n" hidden></span></button>
+        <button class="nav-btn" id="nav-followup" data-act="nav" data-page="followup"><span class="ico" data-icon="phone"></span><span data-i18n="navFollowUp"></span></button>
+        <button class="nav-btn" id="nav-schedule" data-act="nav" data-page="schedule"><span class="ico" data-icon="calendar"></span><span data-i18n="navSchedule"></span></button>
+        <button class="nav-btn" id="nav-patients" data-act="nav" data-page="patients"><span class="ico" data-icon="users"></span><span data-i18n="navPatients"></span></button>
+        <button class="nav-btn" id="nav-finance" data-act="nav" data-page="finance" hidden><span class="ico" data-icon="dollar"></span><span data-i18n="navFinance"></span></button>
+        <button class="nav-btn" id="nav-ask" type="button" hidden><span class="ico" data-icon="activity"></span><span data-i18n="askNav"></span></button>
+        <button class="nav-btn" id="nav-settings" data-act="nav" data-page="settings"><span class="ico" data-icon="sliders"></span><span data-i18n="navSettings"></span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="me-chip" id="me-chip" hidden></div>
+        <div class="seg" role="group" aria-label="Language">
+          <button id="lang-en" data-lang="en">EN</button>
+          <button id="lang-ar" data-lang="ar">عربي</button>
+          <button id="lang-ru" data-lang="ru">RU</button>
+        </div>
+        <button class="edge-link" id="audit-edge" type="button" hidden><span class="ico" data-icon="clock"></span><span data-i18n="settingsTabAudit"></span></button>
+        <div class="signature" id="signature"></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main"><div id="view"></div></main>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-top">
+      <div class="lb-meta" id="lb-meta"></div>
+      <div class="lb-tools">
+        <button id="lb-zoomout"></button><button id="lb-zoomin"></button><button id="lb-fit"></button>
+        <button id="lb-delete" class="danger"></button><button id="lb-close"></button>
+      </div>
+    </div>
+    <button class="lb-nav lb-left" id="lb-left"></button>
+    <div class="lb-stage" id="lb-stage"><img id="lb-img" alt="" draggable="false"></div>
+    <button class="lb-nav lb-right" id="lb-right"></button>
+    <div class="lb-count" id="lb-count"></div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <p id="webBootMessage" class="web-boot-message" hidden></p>
+  <script src="web/boot.js"></script>
+</body>
+</html>

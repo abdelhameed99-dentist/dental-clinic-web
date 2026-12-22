@@ -1,0 +1,221 @@
+// WEB-10: starts the browser version of the computer program. It starts the worker (the database and the rules), then runs the program's own
+// preload.js with a stand-in for Electron, so window.api is exactly the program's, and then loads the program's screens in their order.
+// The build (desktop-web/build.js) puts the preload text and the list of screens in place of the two markers below.
+(function () {
+  'use strict';
+  var PRELOAD = function (require, process) {
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
+
+// The list of database methods comes from the main process, so it can never drift out of step.
+const api = { platform: process.platform };
+for (const m of ipcRenderer.sendSync('app:methods')) api[m] = (...args) => ipcRenderer.invoke(`db:${m}`, ...args);
+api.addPhotos = (data) => ipcRenderer.invoke('photo:add', data);
+api.addPhotoFiles = (data) => ipcRenderer.invoke('photo:addData', data);
+api.deletePhoto = (id) => ipcRenderer.invoke('photo:delete', id);
+api.addDocuments = (a) => ipcRenderer.invoke('doc:add', a);          // CLN-06b
+api.addDocumentFiles = (a) => ipcRenderer.invoke('doc:addData', a);
+api.openDocument = (id) => ipcRenderer.invoke('doc:open', id);
+api.deleteDocumentFile = (id) => ipcRenderer.invoke('doc:delete', id);
+api.appInfo = () => ipcRenderer.invoke('app:info');
+api.phoneStatus = () => ipcRenderer.invoke('phone:status');
+api.phoneEnable = (on) => ipcRenderer.invoke('phone:enable', on);
+api.phoneConfig = (c) => ipcRenderer.invoke('phone:config', c);
+api.phonePublish = () => ipcRenderer.invoke('phone:publish');
+api.phonePair = (name) => ipcRenderer.invoke('phone:pair', name);
+api.phoneCloudSet = (c) => ipcRenderer.invoke('phone:cloudSet', c);
+api.phoneLanSet = (c) => ipcRenderer.invoke('phone:lanSet', c);
+api.phoneCloudTest = () => ipcRenderer.invoke('phone:cloudTest');
+api.phoneUnpair = (id) => ipcRenderer.invoke('phone:unpair', id);
+api.phoneDisconnectAll = () => ipcRenderer.invoke('phone:disconnectAll');
+api.phoneLoginOn = (userId, password) => ipcRenderer.invoke('phone:loginOn', { userId, password });   // SYNC-01
+api.phoneLoginOff = (userId) => ipcRenderer.invoke('phone:loginOff', userId);
+// SHEETS-02b: the clinic's copy in a Google Sheet
+api.replicaStatus = () => ipcRenderer.invoke('replica:status');
+api.replicaEnable = (a) => ipcRenderer.invoke('replica:enable', a);
+api.replicaDisable = () => ipcRenderer.invoke('replica:disable');
+api.replicaSyncNow = () => ipcRenderer.invoke('replica:syncNow');
+api.replicaTest = (a) => ipcRenderer.invoke('replica:test', a);
+api.replicaConflicts = () => ipcRenderer.invoke('replica:conflicts');
+api.replicaScript = () => ipcRenderer.invoke('replica:script');
+api.replicaCode = () => ipcRenderer.invoke('replica:code');
+// SEC-01: accounts and sign-in
+api.authState = () => ipcRenderer.invoke('auth:state');
+api.authSetup = (a) => ipcRenderer.invoke('auth:setup', a);
+api.authSignIn = (a) => ipcRenderer.invoke('auth:signIn', a);
+api.authRecover = (a) => ipcRenderer.invoke('auth:recover', a);
+api.authSignOut = () => ipcRenderer.invoke('auth:signOut');
+api.authPing = () => ipcRenderer.invoke('auth:ping');
+api.authProfile = (a) => ipcRenderer.invoke('auth:profile', a);
+api.authSetRequired = (a) => ipcRenderer.invoke('auth:setRequired', a);
+api.authQuickState = () => ipcRenderer.invoke('auth:quickState');
+api.authQuickSignIn = (a) => ipcRenderer.invoke('auth:quickSignIn', a);
+api.authQuickEnroll = (a) => ipcRenderer.invoke('auth:quickEnroll', a);
+api.authQuickRemove = () => ipcRenderer.invoke('auth:quickRemove');
+api.authPinState = () => ipcRenderer.invoke('auth:pinState');
+api.authPinSignIn = (a) => ipcRenderer.invoke('auth:pinSignIn', a);
+api.authPinSet = (a) => ipcRenderer.invoke('auth:pinSet', a);
+api.authPinRemove = () => ipcRenderer.invoke('auth:pinRemove');
+api.appIconGet = () => ipcRenderer.invoke('appIcon:get');
+api.appIconSet = (a) => ipcRenderer.invoke('appIcon:set', a);
+// UI-06: the person's appearance (kept with their account) and the text size of this window
+api.appearanceGet = () => ipcRenderer.invoke('appearance:get');
+api.appearanceSet = (a) => ipcRenderer.invoke('appearance:set', a);
+api.setZoom = (f) => { const n = Number(f); if (n >= 0.8 && n <= 1.5) webFrame.setZoomFactor(n); };
+api.usersList = () => ipcRenderer.invoke('users:list');
+api.usersSave = (u) => ipcRenderer.invoke('users:save', u);
+api.usersNewRecovery = (a) => ipcRenderer.invoke('users:newRecovery', a);
+api.showData = () => ipcRenderer.invoke('app:showData');
+api.createBackup = () => ipcRenderer.invoke('backup:create');
+api.exportData = () => ipcRenderer.invoke('export:save');
+api.recSave = (a) => ipcRenderer.invoke('rec:save', a);
+api.recDropAudio = (id) => ipcRenderer.invoke('rec:dropAudio', id);
+api.recMic = () => ipcRenderer.invoke('rec:mic');
+api.tgStatus = () => ipcRenderer.invoke('tg:status');
+api.tgSetToken = (t) => ipcRenderer.invoke('tg:setToken', t);
+api.tgClearToken = () => ipcRenderer.invoke('tg:clearToken');
+api.tgConfigure = (f) => ipcRenderer.invoke('tg:configure', f);
+api.tgReply = (chatId, text) => ipcRenderer.invoke('tg:reply', chatId, text);
+api.tgBooked = (messageId, appointmentId) => ipcRenderer.invoke('tg:booked', messageId, appointmentId);
+// AI-05b: the consultation note drafted with AI
+api.aiStatus = () => ipcRenderer.invoke('ai:status');
+api.aiSetKey = (key) => ipcRenderer.invoke('ai:setKey', key);
+api.aiConfigure = (f) => ipcRenderer.invoke('ai:configure', f);
+api.aiClear = () => ipcRenderer.invoke('ai:clear');
+api.aiDraft = (a) => ipcRenderer.invoke('ai:draft', a);
+api.aiLocalModels = () => ipcRenderer.invoke('ai:localModels');
+api.aiUseProvider = (f) => ipcRenderer.invoke('ai:useProvider', f);
+api.aiSetLocalUrl = (url) => ipcRenderer.invoke('ai:setLocalUrl', url);   // AI-05e
+api.aiAskStatus = () => ipcRenderer.invoke('ai:askStatus');   // AI-09b
+api.aiAsk = (a) => ipcRenderer.invoke('ai:ask', a);
+api.aiAskConfigure = (f) => ipcRenderer.invoke('ai:askConfigure', f);
+api.aiBrief = (a) => ipcRenderer.invoke('ai:brief', a);   // AI-09c
+api.aiBriefFeedback = (a) => ipcRenderer.invoke('ai:briefFeedback', a);
+api.aiDo = (id, f) => ipcRenderer.invoke('ai:do', id, f);   // AI-09d (f: { quantity } for supplies)
+api.aiReadReceipt = (a) => ipcRenderer.invoke('ai:readReceipt', a);   // AI-09e
+api.aiSetVisionModel = (name) => ipcRenderer.invoke('ai:setVisionModel', name);
+api.aiDrop = (id) => ipcRenderer.invoke('ai:drop', id);
+api.aiProfile = () => ipcRenderer.invoke('ai:profile');   // AI-09f
+api.aiAskEngine = (f) => ipcRenderer.invoke('ai:askEngine', f);   // AI-09g
+api.aiOrClear = () => ipcRenderer.invoke('ai:orClear');
+api.aiOrTest = () => ipcRenderer.invoke('ai:orTest');
+api.aiOrModels = () => ipcRenderer.invoke('ai:orModels');
+api.aiSaveProfile = (a) => ipcRenderer.invoke('ai:saveProfile', a);
+api.aiOnlineSet = (f) => ipcRenderer.invoke('ai:onlineSet', f);   // AI-06
+api.aiOnlineTest = () => ipcRenderer.invoke('ai:onlineTest');
+api.aiOnlineClear = () => ipcRenderer.invoke('ai:onlineClear');
+// SEC-05: the database encrypted on this computer
+api.dbCryptStatus = () => ipcRenderer.invoke('dbcrypt:status');
+api.dbCryptPrepare = (password) => ipcRenderer.invoke('dbcrypt:prepare', { password });
+api.dbCryptCancel = () => ipcRenderer.invoke('dbcrypt:cancel');
+api.dbCryptOn = (password) => ipcRenderer.invoke('dbcrypt:on', { password });
+api.dbCryptOff = (password) => ipcRenderer.invoke('dbcrypt:off', { password });
+// COM-11: WhatsApp Cloud API reminders
+api.waStatus = () => ipcRenderer.invoke('wa:status');
+api.waSetup = (f) => ipcRenderer.invoke('wa:setup', f);
+api.waConfigure = (f) => ipcRenderer.invoke('wa:configure', f);
+api.waClear = () => ipcRenderer.invoke('wa:clear');
+api.waSendTest = (phone, lang) => ipcRenderer.invoke('wa:sendTest', phone, lang);
+api.waDue = () => ipcRenderer.invoke('wa:due');
+api.waSend = (ids) => ipcRenderer.invoke('wa:send', ids);
+api.waLog = () => ipcRenderer.invoke('wa:log');
+api.waHookStatus = () => ipcRenderer.invoke('wa:hookStatus');            // COM-11b
+api.waHookSetup = (f) => ipcRenderer.invoke('wa:hookSetup', f);
+api.waHookOff = () => ipcRenderer.invoke('wa:hookOff');
+api.waHookPull = () => ipcRenderer.invoke('wa:hookPull');
+api.showExport = (dir) => ipcRenderer.invoke('export:show', dir);
+api.pickBackup = () => ipcRenderer.invoke('backup:pick');
+api.restoreBackup = (dir) => ipcRenderer.invoke('backup:restore', dir);
+api.autoBackupStatus = () => ipcRenderer.invoke('autobackup:status');
+api.autoBackupRun = () => ipcRenderer.invoke('autobackup:run');
+api.autoBackupTest = () => ipcRenderer.invoke('autobackup:test');
+api.autoBackupKey = () => ipcRenderer.invoke('autobackup:key');
+api.autoBackupPickDir = () => ipcRenderer.invoke('autobackup:pickDir');
+api.pickEncryptedBackup = () => ipcRenderer.invoke('backup:pickEncrypted');
+api.restoreEncryptedBackup = (file, key) => ipcRenderer.invoke('backup:restoreEncrypted', file, key);
+
+api.contactCheck = (phone) => ipcRenderer.invoke('contact:check', phone);
+api.contact = (args) => ipcRenderer.invoke('contact:open', args);
+// The main process can ask the page to open a screen (e.g. when a reminder notification is clicked).
+api.onNavigate = (cb) => ipcRenderer.on('nav', (_e, page, arg) => cb(page, arg));
+
+// Something changed behind the page's back (a photo arrived from a phone): the page repaints what it shows.
+api.onDataChanged = (cb) => ipcRenderer.on('data-changed', (_e, change) => cb(change));
+
+api.onHistory = (cb) => ipcRenderer.on('history', (_e, dir) => cb(dir));
+
+contextBridge.exposeInMainWorld('api', api);
+
+};
+  var SCRIPTS = ["core/splash.js","i18n.js","i18n-ru.js","core/themes.js","core/appearance.js","core/timeline.js","tooth.js","core/dom.js","core/digits.js","core/format.js","core/undo.js","core/state.js","core/router.js","core/history.js","core/choice.js","core/layout.js","core/slots.js","core/modals.js","core/logo.js","core/auth.js","core/smart-search.js","core/finder.js","core/contact.js","pages/dashboard.js","pages/stat.js","pages/tasks.js","pages/followup.js","pages/quick-photo.js","pages/finance.js","pages/patients.js","pages/schedule.js","pages/waitlist.js","pages/settings.js","pages/settings-prices.js","pages/settings-medical.js","pages/settings-messages.js","pages/settings-layout.js","pages/settings-autobackup.js","pages/settings-phone.js","pages/settings-sheets.js","pages/settings-trash.js","pages/settings-users.js","pages/settings-icon.js","pages/settings-hours.js","pages/settings-staff.js","pages/telegram.js","pages/whatsapp.js","pages/chats.js","pages/settings-dbcrypt.js","pages/settings-ai.js","pages/assistant.js","pages/settings-materials.js","pages/settings-audit.js","pages/patient/index.js","pages/patient/details.js","pages/patient/chart.js","pages/patient/tooth-photos.js","pages/patient/treatments.js","pages/patient/lab.js","pages/patient/billing.js","pages/patient/instalments.js","pages/patient/message.js","pages/patient/photos.js","pages/patient/photo-drop.js","pages/patient/documents.js","pages/patient/consultation.js","pages/patient/followup.js","pages/patient/audit.js","lightbox.js","main.js"];
+  var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+  // a phone opens the phone app (the computer program is made for a big screen); "?computer" keeps the program on a phone
+  var PHONE_APP = 'https://dental-crm-sync.dental-crm-8gywav.workers.dev/app/';
+  var phone = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent);
+  if (/[?&]computer\b/.test(location.search)) { try { localStorage.setItem('dcrm-computer', '1'); } catch (e) { /* private window */ } }
+  var forced = false; try { forced = localStorage.getItem('dcrm-computer') === '1'; } catch (e) { /* private window */ }
+  if (phone && !forced) { location.replace(PHONE_APP); return; }
+
+  // installed as an app, and opens without the internet
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* the site still works, only not offline */ });
+
+  function say(key) {
+    var ar = /^ar/.test(navigator.language || '');
+    var t = {
+      webOtherTab: ar ? 'البرنامج مفتوح في صفحة تانية في المتصفح ده. اقفلها وحدّث الصفحة دي.' : 'The program is already open in another tab of this browser. Close it, then reload this page.',
+      webNoStorage: ar ? 'المتصفح ده مش بيسمح للموقع يحفظ البيانات. افتحه في Chrome أو Edge أو Safari عادي (مش نافذة خاصة).' : 'This browser does not let the site keep data. Open it in Chrome, Edge or Safari (not a private window).',
+    }[key] || key;
+    var splash = document.getElementById('webBootMessage');
+    if (splash) { splash.textContent = t; splash.hidden = false; }
+  }
+
+  var worker = new Worker('web/worker.js', { type: 'module' });
+  var next = 1, waiting = {}, listeners = {};
+  function invoke(channel) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var id = next++;
+      waiting[id] = { resolve: resolve, reject: reject };
+      worker.postMessage({ id: id, channel: channel, args: args });
+    });
+  }
+  worker.onmessage = function (e) {
+    var m = e.data || {};
+    if (m.event === 'ready') return start(m.methods, m.kept);
+    if (m.event === 'failed') { if (m.detail && window.console) console.error(m.detail); return say(m.reason); }
+    if (m.event === 'data-changed') return (listeners['data-changed'] || []).forEach(function (cb) { cb({}, m.change); });
+    var w = waiting[m.id];
+    if (!w) return;
+    delete waiting[m.id];
+    // the same shape as an error from the program's main process, so the screens show it the same way
+    if (m.ok) w.resolve(m.value); else w.reject(new Error("Error invoking remote method 'web': Error: " + m.error));
+  };
+
+  var electron = {
+    contextBridge: { exposeInMainWorld: function (name, obj) { window[name] = obj; } },
+    ipcRenderer: {
+      invoke: invoke,
+      sendSync: function () { return electron.methods; },
+      on: function (channel, cb) { (listeners[channel] = listeners[channel] || []).push(cb); },
+    },
+    webFrame: { setZoomFactor: function (f) { document.documentElement.style.zoom = String(f); } },
+    methods: [],
+  };
+
+  function start(methods, kept) {
+    electron.methods = methods;
+    PRELOAD(function (name) { if (name === 'electron') return electron; throw new Error('not in the browser: ' + name); }, { platform: mac ? 'darwin' : 'web' });
+    window.api.web = { kept: kept };
+    window.api.webJoin = function (code) { return invoke('web:join', code); };
+    document.documentElement.classList.add('web');
+    // the program's screens, one after the other in their order (as the <script> tags of renderer/index.html)
+    (function load(i) {
+      if (i >= SCRIPTS.length) return;
+      var s = document.createElement('script');
+      s.src = SCRIPTS[i];
+      s.onload = function () { load(i + 1); };
+      s.onerror = function () { say('Could not load ' + SCRIPTS[i]); };
+      document.body.appendChild(s);
+    })(0);
+  }
+})();

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55AAFF"/><stop offset=".52" stop-color="#4D5CF0"/><stop offset="1" stop-color="#A45CF3"/></linearGradient>
+  <radialGradient id="glow" cx=".28" cy=".16" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#F1F3FF"/><stop offset="1" stop-color="#DCE2FF"/></linearGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#6C74F2" stop-opacity="0"/><stop offset="1" stop-color="#6C74F2" stop-opacity=".22"/></linearGradient>
+  <filter id="drop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#1c1470" flood-opacity=".38"/></filter>
+  <filter id="soft" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1c1470" flood-opacity=".28"/></filter>
+</defs><g filter="url(#soft)"><rect x="100" y="100" width="824" height="824" rx="196" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="196" fill="url(#glow)"/>
+  <rect x="102" y="102" width="820" height="820" rx="194" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"/></g><g transform="translate(512 512) scale(0.9) translate(-512 -519)" filter="url(#drop)">
+  <path d="M512 262 C452 222 338 222 296 296 C260 360 286 450 306 520 C326 590 322 690 348 756 C362 794 398 802 417 764 C440 718 456 640 512 640 C568 640 584 718 607 764 C626 802 662 794 676 756 C702 690 698 590 718 520 C738 450 764 360 728 296 C686 222 572 222 512 262 Z" fill="url(#tooth)"/><path d="M512 262 C452 222 338 222 296 296 C260 360 286 450 306 520 C326 590 322 690 348 756 C362 794 398 802 417 764 C440 718 456 640 512 640 C568 640 584 718 607 764 C626 802 662 794 676 756 C702 690 698 590 718 520 C738 450 764 360 728 296 C686 222 572 222 512 262 Z" fill="url(#shade)"/>
+  <path d="M330 330 C346 292 392 272 440 280" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".9"/>
+  <path d="M742 232 L756 276 L800 290 L756 304 L742 348 L728 304 L684 290 L728 276 Z" fill="#fff" opacity=".95" transform="translate(40 -30)"/>
+</g></svg>

@@ -1,0 +1,50 @@
+/* Fonts: IBM Plex Sans Arabic is bundled so Arabic looks the same on every Mac, offline. */
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 700; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 700; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Design tokens: Apple-style system colours, soft surfaces */
+:root {
+  --blue: #0a84ff; --indigo: #5e5ce6; --purple: #bf5af2; --pink: #ff375f;
+  --lab: #30b0c7; --orange: #ff9f0a; --green: #30d158; --teal: #40c8e0; --red: #ff453a;
+  --text: #1d1d1f; --text2: #5f5f64; --text3: #6e6e73; /* A11Y-01: both readable (4.5:1) on white and on the grey page */
+  --bg: #f2f4f9; --surface: rgba(255, 255, 255, .88); --surface-strong: #fff;
+  --line: rgba(60, 60, 67, .12);
+  --radius: 20px; --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(31, 41, 80, .07);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, .05), 0 16px 36px rgba(31, 41, 80, .14);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+  /* UI-06: named colours, so a theme (and dark mode) can change them in one place. The values here are the app's own colours. */
+  --accent: var(--blue); --accent-2: var(--indigo); --on-accent: #fff; /* buttons, the selected menu item, focus rings, links; the text on them */
+  --ink: 0 0 0; --ink3: 60 60 67; --paper: 255 255 255;         /* channels: rgb(var(--ink) / .05) is a faint fill on a light page */
+  --text-strong: #111; --text-mid: #333; --text-soft: #555;
+  --ink-green: #1f9d42; --ink-green-deep: #1a7a38; --ink-green-2: #1f9d55; --ink-green-3: #2fb457; --ink-whatsapp: #128c4a;
+  --ink-blue: #0a4fa0; --ink-blue-2: #0a6edb; --ink-teal: #137d92; --ink-teal-2: #1596ad; --ink-indigo: #3a38a8;
+  --ink-purple: #7a2da8; --ink-purple-2: #a043d6; --ink-pink: #d6224a;
+  --ink-red: #b3261e; --ink-red-2: #d92d20; --ink-red-3: #c4271c; --ink-red-4: #d62d20; --ink-red-deep: #8a1c15;
+  --ink-orange: #9a5300; --ink-orange-2: #8a5a00; --ink-orange-3: #b86200; --ink-orange-4: #8a5200; --ink-orange-5: #c26a00;
+  --ink-orange-6: #c46a00; --ink-orange-7: #d98200; --ink-orange-deep: #8a4b00;
+}
+:root[lang="ar"] { --font: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; }
+:root[lang="ar"] * { letter-spacing: 0 !important; } /* tracking breaks Arabic letter joins */
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); color: var(--text); background: var(--bg); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+
+/* Soft colourful backdrop: plain gradients (no blur filter, no animation) so scrolling stays smooth */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
+.blob { position: absolute; border-radius: 50%; }
+.b1 { width: 60vw; height: 60vw; top: -22vw; inset-inline-start: -14vw; background: radial-gradient(closest-side, rgba(120, 200, 255, .55), rgba(120, 200, 255, 0)); }
+.b2 { width: 64vw; height: 64vw; bottom: -26vw; inset-inline-end: -16vw; background: radial-gradient(closest-side, rgba(200, 160, 255, .5), rgba(200, 160, 255, 0)); }
+.b3 { width: 40vw; height: 40vw; top: 28vh; inset-inline-start: 38vw; background: radial-gradient(closest-side, rgba(255, 200, 160, .38), rgba(255, 200, 160, 0)); }

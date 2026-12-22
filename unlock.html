@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>Dental CRM</title>
+<link rel="stylesheet" href="styles/base.css">
+<style>
+  body { overflow: auto; display: grid; place-items: center; min-height: 100vh; }
+  .box { width: min(460px, 92vw); background: var(--surface-strong); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); text-align: center; }
+  .box img { width: 64px; height: 64px; border-radius: 16px; }
+  .box h1 { font-size: 18px; margin: 12px 0 6px; }
+  .box p { color: var(--text2); font-size: 13px; margin: 0 0 14px; }
+  .box input { width: 100%; font: 600 16px ui-monospace, Menlo, monospace; text-align: center; letter-spacing: .06em; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); direction: ltr; }
+  .box button { margin-top: 12px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+  .box button:disabled { opacity: .6; }
+  .err { color: var(--ink-red); font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .langs { display: flex; gap: 6px; justify-content: center; margin-top: 14px; } .langs a { font-size: 12px; color: var(--text2); cursor: pointer; text-decoration: none; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="assets/logo.png" alt="">
+  <h1 id="t"></h1>
+  <p id="x"></p>
+  <input id="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" maxlength="64">
+  <button id="go"></button>
+  <div class="err" id="err"></div>
+  <div class="langs"><a data-l="en">English</a><a data-l="ar">العربية</a><a data-l="ru">Русский</a></div>
+</div>
+<script src="i18n.js"></script>
+<script src="i18n-ru.js"></script>
+<script src="unlock.js"></script>
+</body>
+</html>

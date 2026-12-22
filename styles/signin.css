@@ -1,0 +1,69 @@
+/* SEC-01: the sign-in page, the first-start page for the doctor's account, the picture picker, the signed-in person in the sidebar. */
+#auth { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 24px; overflow: auto; background: var(--bg); }
+#auth[hidden] { display: none; }
+body.signing-in .app, body.signing-in .top-actions { visibility: hidden; }
+#auth::before, #auth::after { content: ""; position: fixed; width: 520px; height: 520px; border-radius: 50%; z-index: -1; }
+#auth::before { top: -180px; inset-inline-start: -140px; background: radial-gradient(circle, rgba(85, 170, 255, .38), transparent 68%); }
+#auth::after { bottom: -200px; inset-inline-end: -120px; background: radial-gradient(circle, rgba(164, 92, 243, .32), transparent 68%); }
+.auth-card { width: min(440px, 100%); display: grid; gap: 14px; padding: 30px 30px 26px; border-radius: 24px; background: var(--surface-strong); box-shadow: 0 24px 60px rgba(40, 50, 120, .18), 0 2px 8px rgba(0, 0, 0, .05); text-align: center; animation: auth-in .38s var(--ease, ease) both; }
+@keyframes auth-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } }
+.auth-logo { width: 64px; height: auto; margin: 0 auto -2px; filter: drop-shadow(0 8px 12px rgba(60, 70, 200, .28)); }
+.auth-card h1 { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+.auth-sub { color: var(--text2); font-size: 13px; line-height: 1.6; }
+.auth-note { padding: 8px 12px; border-radius: 10px; background: rgba(255, 159, 10, .13); color: var(--ink-orange-2); font-size: 12.5px; }
+.auth-card form { display: grid; gap: 12px; text-align: start; }
+.auth-go { width: 100%; padding: 11px 16px; }
+.auth-err { padding: 8px 12px; border-radius: 10px; background: rgba(255, 69, 58, .1); color: var(--ink-red-3); font-size: 13px; font-weight: 600; }
+.auth-err[hidden] { display: none; }
+.auth-links { display: flex; justify-content: space-between; gap: 12px; }
+.link { color: var(--accent); font-weight: 600; font-size: 13px; padding: 4px 2px; }
+.link:hover { text-decoration: underline; }
+.auth-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.auth-lang { position: fixed; top: 18px; inset-inline-end: 18px; width: 168px; z-index: 2; }
+
+/* who is working */
+.whos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 4px 0; }
+.who { display: grid; justify-items: center; align-content: start; gap: 4px; width: 148px; padding: 16px 8px 12px; border-radius: 18px; border: 1.5px solid var(--line); background: rgb(var(--paper) / .7); transition: transform .2s var(--ease, ease), border-color .2s, box-shadow .2s; }
+.who:hover, .who:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 16%, transparent); outline: none; }
+.who b { font-size: 14px; max-width: 128px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.who small, .auth-who small { color: var(--text2); font-size: 12px; }
+.auth-who { display: grid; justify-items: center; gap: 3px; }
+.auth-who b { font-size: 17px; }
+
+/* pictures */
+.avatar.pic { background: #fff; overflow: hidden; padding: 0; }
+.avatar.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.xl { width: 76px; height: 76px; }
+.recovery-code { font: 700 22px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .08em; padding: 14px 10px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1.5px dashed var(--accent); user-select: all; }
+.picker { display: grid; gap: 8px; justify-items: start; }
+.faces { display: flex; flex-wrap: wrap; gap: 8px; }
+.face { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; padding: 0; border: 2.5px solid transparent; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .14); display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--text2); transition: transform .15s, border-color .15s; }
+.face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.face:hover { transform: scale(1.08); }
+.face.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.face.none { background: rgb(var(--ink) / .06); }
+
+/* the signed-in person, bottom of the sidebar */
+.me-chip { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: rgb(var(--paper) / .55); }
+.me-chip .avatar { width: 38px; height: 38px; }
+.me-chip .me-name { min-width: 0; display: grid; line-height: 1.25; }
+.me-chip b { font-size: 13px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.me-chip small { color: var(--text2); font-size: 11.5px; }
+.me-chip .me-btns { margin-inline-start: auto; display: flex; gap: 2px; }
+.me-chip .me-btns button { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--text2); }
+.me-chip .me-btns button:hover { background: rgb(var(--ink) / .07); color: var(--text); }
+.me-chip .me-btns .i { width: 16px; height: 16px; }
+
+/* Settings › Accounts */
+.user-row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-top: 1px solid var(--line); }
+.user-row:first-of-type { border-top: 0; }
+.user-row .u-main { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.user-row .u-main b { font-size: 14.5px; }
+.user-row .u-sub { color: var(--text2); font-size: 12.5px; }
+.perm-group { margin: 10px 0 2px; font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; }
+.perm-row { display: flex; align-items: center; gap: 10px; padding: 6px 2px; font-size: 13.5px; cursor: pointer; }
+.perm-row input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.perm-fixed { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: rgb(var(--ink) / .04); color: var(--text2); font-size: 12.5px; }
+.modal:has(.wide-modal-inner) { width: min(580px, 94vw); max-height: 90vh; overflow: auto; }
+.wide-modal-inner { display: grid; gap: 12px; }
