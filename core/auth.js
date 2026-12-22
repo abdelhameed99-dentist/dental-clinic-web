@@ -81,8 +81,12 @@ const Auth = (() => {
     });
   }
 
+  let setupHere = false;   // the browser version: "start a new clinic here" was chosen, so a change of language keeps that screen
   function screenSetup(here) {
-    if (!here && api.web && api.webJoin) return screenJoin();
+    if (!here && !setupHere && api.web && api.webJoin) return screenJoin();
+    if (here) setupHere = true;
+    const typed = (id) => { const f = document.getElementById(id); return f ? f.value : ''; };
+    const kept = { name: typed('a-name'), user: typed('a-user') };   // what was typed stays when the language changes (never the passwords)
     card(`<h1>${t('authCreateTitle')}</h1><p class="auth-sub">${t('authCreateSub')}</p>
       <form id="auth-form" autocomplete="off">
         <label class="field">${t('authName')}<input id="a-name" maxlength="60" required></label>
@@ -94,6 +98,8 @@ const Auth = (() => {
         <button class="btn auth-go" type="submit">${t('authCreateBtn')}</button>
       </form>`);
     wirePicker(root());
+    if (kept.name) $('#a-name').value = kept.name;
+    if (kept.user) $('#a-user').value = kept.user;
     $('#auth-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (val('a-pw') !== val('a-pw2')) return err(t('authPwMismatch'));
