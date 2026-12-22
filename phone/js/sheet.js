@@ -74,8 +74,8 @@
     return { stats: { downloaded: 0, road: 'cloud' }, status: st };
   };
   // a front-desk request is done at once on the phone, with the person's rights; its answer is in the copy (agenda.answers)
-  sendAction = async function (type, args) {
-    var uuid = crypto.randomUUID();
+  sendAction = async function (type, args, uuid) {
+    uuid = uuid || crypto.randomUUID();   // (CLN-11c: the diagnosis round names its findings' requests itself)
     A.desk.push({ uuid: uuid, type: type, args: args, at: Date.now() });
     Motion.tap(); repaintDesk();
     var r;

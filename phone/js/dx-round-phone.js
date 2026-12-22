@@ -4,10 +4,14 @@
 // survives the app being closed) until the page of that tooth is left, then goes to the computer as one request per finding, done there
 // with the rights of this phone's account (the diagnosis right), like the front desk's requests. Until the computer's new copy shows it,
 // the finding is marked as on its way.
+// CLN-11c: a finding keeps one id from the moment it is chosen ('d' + the id of the request that will add it), so it can still be taken
+// off, or given other surfaces, after its page was left, as on the computer: while its request still waits on the phone it is simply taken
+// back; once sent, the phone asks the computer to correct the finding added by that request (dx_remove / dx_surf, only its own findings).
 
 const DXR_DRAFT = 'dxr-draft';   // { pid, items: [{ id, tooth, catalog_id, surfaces }] } sealed
 const DXR_STATE = 'dxr-state';   // pid -> where the round stopped (tooth numbers), sealed too
-A.dxr = { draft: null, state: {} };
+const DXR_SENT = 'dxr-sent';     // CLN-11c: the findings sent in this round, with surface changes not sent yet, sealed too
+A.dxr = { draft: null, state: {}, sent: {} };   // sent: finding id -> { uuid, pid, tooth, catalog_id, surfaces, dirty, pendAt, gone, rm }
 
 async function dxrLoad() {
   try { const b = await Platform.kv.get(DXR_STATE); A.dxr.state = (b && A.keys ? await DCRMCrypto.openJson(A.keys, 'dxr-state', b) : null) || {}; } catch { A.dxr.state = {}; }
@@ -15,7 +19,10 @@ async function dxrLoad() {
     const b = await Platform.kv.get(DXR_DRAFT);
     A.dxr.draft = b && A.keys ? await DCRMCrypto.openJson(A.keys, 'dxr-draft', b) : null;
   } catch { A.dxr.draft = null; }
+  try { const b = await Platform.kv.get(DXR_SENT); A.dxr.sent = (b && A.keys ? await DCRMCrypto.openJson(A.keys, 'dxr-sent', b) : null) || A.dxr.sent || {}; } catch { A.dxr.sent = A.dxr.sent || {}; }
+  for (const [id, e] of Object.entries(A.dxr.sent)) if (!e.dirty && !(Date.now() - (e.at || 0) < 2 * 86400000)) delete A.dxr.sent[id];   // (only a short memory)
 }
+const dxrSaveSent = () => (A.keys ? DCRMCrypto.sealJson(A.keys, 'dxr-sent', A.dxr.sent).then((b) => Platform.kv.set(DXR_SENT, b)) : Promise.resolve()).catch(() => {});
 async function dxrSaveDraft() {
   const d = A.dxr.draft;
   if (!d || !d.items.length) { A.dxr.draft = null; await Platform.kv.del(DXR_DRAFT); return; }
@@ -26,14 +33,40 @@ const dxrSaveState = () => (A.keys ? DCRMCrypto.sealJson(A.keys, 'dxr-state', A.
 // once its request is in the outbox, so a failed send (the phone locked, storage full) loses nothing: it goes with the next round.
 async function dxrSend(tooth) {
   const d = A.dxr.draft;
-  if (!d || !A.pairing) return;
-  for (const x of d.items.filter((y) => tooth == null || y.tooth === tooth)) {
-    await sendAction('dx_add', { patient_id: d.pid, tooth: x.tooth, catalog_id: x.catalog_id, surfaces: x.surfaces || '' });
+  if (!A.pairing) return;
+  if (d) for (const x of d.items.filter((y) => tooth == null || y.tooth === tooth)) {
+    const uuid = x.id.slice(1);
+    await sendAction('dx_add', { patient_id: d.pid, tooth: x.tooth, catalog_id: x.catalog_id, surfaces: x.surfaces || '' }, uuid);
     if (A.dxr.draft !== d) return;   // (the phone was locked or erased meanwhile)
+    A.dxr.sent[x.id] = { uuid, pid: d.pid, tooth: x.tooth, catalog_id: x.catalog_id, surfaces: x.surfaces || '', at: Date.now() };
+    await dxrSaveSent();
     d.items = d.items.filter((y) => y !== x);
     await dxrSaveDraft();
   }
+  // other surfaces chosen for a finding already sent from this tooth: one request when the page is left, with the last choice
+  for (const e of Object.values(A.dxr.sent)) {
+    if (!e.dirty || dxrGone(e) || (tooth != null && e.tooth !== tooth)) continue;
+    await sendAction('dx_surf', { ref: e.uuid, surfaces: e.surfaces });
+    e.dirty = false; e.pendAt = Date.now();   // (only once it is in the outbox: a failed send is tried again)
+    await dxrSaveSent();
+  }
 }
+// a sent finding taken back: still waiting on the phone -> its request is simply dropped; already sent -> the computer is asked to take it off
+// (a surface correction still waiting for it goes too). Outbox.cancel refuses while a send is under way, so nothing taken back still arrives.
+async function dxrUnsend(e) {
+  if (await Outbox.cancel(e.uuid)) {
+    const surf = A.desk.filter((x) => x.type === 'dx_surf' && x.args.ref === e.uuid).map((x) => x.uuid);
+    for (const u of surf) await Outbox.cancel(u);
+    A.desk = A.desk.filter((x) => x.uuid !== e.uuid && !surf.includes(x.uuid)); repaintDesk(); return;
+  }
+  e.rm = crypto.randomUUID();
+  await dxrSaveSent();
+  await sendAction('dx_remove', { ref: e.uuid }, e.rm);
+}
+// taken off on the phone, unless the computer refused it (the right was taken away meanwhile): then it shows again
+const dxrGone = (e) => !!e && e.gone && !(e.rm && A.answers && A.answers[e.rm] && !A.answers[e.rm].ok);
+// the surfaces the phone chose, while they are on their way; then the computer's (the doctor may change them on the chart)
+const dxrSurf = (e, copySurf) => (e.dirty || (e.pendAt && Date.now() - e.pendAt < 120000 && (copySurf || '') !== e.surfaces) ? e.surfaces : copySurf);
 
 function phoneDxHost() {
   const pid = A.pid;
@@ -49,13 +82,16 @@ function phoneDxHost() {
   const itemsOf = (n) => {
     const P = live();
     if (!P) return { dx: [], tx: [], marks: [] };
-    const copy = P.diagnoses.filter((d) => String(d.tooth) === n && dxLive(d))
-      .map((d) => ({ id: d.id, catalog_id: d.catalog_id, name: dxName(d), color: d.color, visual: d.visual, surfaces: d.surfaces }));
-    const waiting = A.desk.filter((x) => x.type === 'dx_add' && x.args.patient_id === pid && String(x.args.tooth) === n && !copy.some((d) => d.catalog_id === x.args.catalog_id))
-      .map((x) => asItem(x.args, { id: 'w' + x.uuid, waiting: true }));
+    const sent = Object.entries(A.dxr.sent).filter(([, e]) => e.pid === pid && e.tooth === n);
+    const sentFor = (catalogId) => sent.find(([, e]) => e.catalog_id === catalogId);   // (a finding is on a tooth once: add() refuses a second)
+    const copy = P.diagnoses.filter((d) => String(d.tooth) === n && dxLive(d) && !dxrGone((sentFor(d.catalog_id) || [])[1]))
+      .map((d) => { const s = sentFor(d.catalog_id); return { id: s ? s[0] : d.id, catalog_id: d.catalog_id, name: dxName(d), color: d.color, visual: d.visual, surfaces: s ? dxrSurf(s[1], d.surfaces) : d.surfaces }; });
+    const waiting = A.desk.filter((x) => x.type === 'dx_add' && x.args.patient_id === pid && String(x.args.tooth) === n && !copy.some((d) => d.catalog_id === x.args.catalog_id) && !dxrGone(A.dxr.sent['d' + x.uuid]))
+      .map((x) => { const e = A.dxr.sent['d' + x.uuid]; return asItem({ ...x.args, surfaces: e ? e.surfaces : x.args.surfaces }, { id: 'd' + x.uuid, waiting: true }); });
     const mine = draftOf(n).map((x) => asItem(x, { id: x.id }));
     const dx = [...copy, ...waiting, ...mine];
-    const marks = [...(toothItems()[n] || []), ...[...waiting, ...mine].map((d) => ({ visual: d.visual || 'generic', color: d.color || '#8b5e34', status: 'finding', surfaces: d.surfaces }))];
+    // the tooth drawing: the treatments of the copy, and the findings as this page lists them (one taken off is no longer drawn; new surfaces at once)
+    const marks = [...(toothItems()[n] || []).filter((m) => m.status !== 'finding'), ...dx.map((d) => ({ visual: d.visual || 'generic', color: d.color || '#8b5e34', status: 'finding', surfaces: d.surfaces }))];
     return { dx, tx: P.treatments.filter((x) => String(x.tooth) === n).map((x) => ({ name: trName(x), color: x.color, status: t(txStatusKey(x.status)) })), marks };
   };
   return {
@@ -70,8 +106,17 @@ function phoneDxHost() {
       await dxrSaveDraft();
       return { id: x.id };
     },
-    remove: async (id) => { if (A.dxr.draft) { A.dxr.draft.items = A.dxr.draft.items.filter((x) => x.id !== id); await dxrSaveDraft(); } },
-    surfaces: async (id, s) => { const x = A.dxr.draft && A.dxr.draft.items.find((y) => y.id === id); if (x) { x.surfaces = s; await dxrSaveDraft(); } },
+    remove: async (id) => {
+      if (A.dxr.draft && A.dxr.draft.items.some((x) => x.id === id)) { A.dxr.draft.items = A.dxr.draft.items.filter((x) => x.id !== id); await dxrSaveDraft(); return; }
+      const e = A.dxr.sent[id];
+      if (e && !dxrGone(e)) { e.gone = true; e.rm = null; await dxrUnsend(e); }
+    },
+    surfaces: async (id, s) => {
+      const x = A.dxr.draft && A.dxr.draft.items.find((y) => y.id === id);
+      if (x) { x.surfaces = s; await dxrSaveDraft(); return; }
+      const e = A.dxr.sent[id];
+      if (e && !dxrGone(e)) { e.surfaces = s; e.dirty = true; await dxrSaveSent(); }
+    },
     leave: (n) => dxrSend(n),
     store: {
       get: () => A.dxr.state[pid] || null,
@@ -98,4 +143,4 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && DxRound.isOpen) dxrAway = setTimeout(() => { if (DxRound.isOpen && DxRound.round && DxRound.round.tooth) dxrSend(DxRound.round.tooth).catch(() => {}); }, 60000);
 });
 // the phone locks or is erased: the round closes with nothing sent and nothing left on the screen (a waiting finding stays sealed)
-function dxrForget() { clearTimeout(dxrAway); if (typeof DxRound !== 'undefined') DxRound.drop(); A.dxr = { draft: null, state: {} }; }
+function dxrForget() { clearTimeout(dxrAway); if (typeof DxRound !== 'undefined') DxRound.drop(); A.dxr = { draft: null, state: {}, sent: {} }; }

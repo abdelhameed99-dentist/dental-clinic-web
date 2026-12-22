@@ -20,7 +20,7 @@ async function loadTelegram() {
     <ul class="tg-list"><li>${t('tgDoes1')}</li><li>${t('tgDoes2')}</li><li>${t('tgDoes3')}</li><li>${t('tgDoes4')}</li></ul>
     <p class="tg-privacy">${icon('alert')} ${t('tgPrivacy')}</p>
     ${TG.token ? `<p><b>${t('tgConnected', esc(TG.username ? '@' + TG.username : ''))}</b> · ${TG.running ? `<span class="pill ok">${t('tgRunning')}</span>` : `<span class="pill gray">${t('tgStopped')}</span>`}${TG.error ? ` <span class="pill late" title="${esc(TG.error)}">${t('tgError')}</span>` : ''}</p>
-        ${web ? `${problem}<p class="muted">${t('tgDelayWeb')}${TG.last ? `<br><small>${t('tgLastCheck', esc(when(TG.last)))}</small>` : ''}</p>` : ''}
+        ${web ? `${problem}${TG.stalled ? `<p class="tg-privacy">${icon('alert')} ${t('tgStalledWeb')}</p>` : ''}${TG.slow ? `<p class="tg-privacy">${icon('alert')} ${t('tgSlowWeb')}</p>` : ''}<p class="muted">${t('tgDelayWeb')}${TG.last ? `<br><small>${t('tgLastCheck', esc(when(TG.last)))}</small>` : ''}${TG.dayMin ? `<br><small>${t('tgUsedToday', TG.usedMin || 0, TG.dayMin)}</small>` : ''}</p>` : ''}
         ${sw('enabled', t('tgSwOn'), t('tgSwOnHint'))}${sw('reminders', t('tgSwRem'), t('tgSwRemHint'))}${sw('prices', t('tgSwPrices'), t('tgSwPricesHint'))}
         <div class="form-actions"><button class="btn ghost small danger-text" data-act="tgClear">${t('tgRemove')}</button></div>`
     : `<ol class="tg-steps"><li>${t('tgStep1')}</li><li>${t('tgStep2')}</li><li>${t(web ? 'tgStep3Web' : 'tgStep3')}</li></ol>

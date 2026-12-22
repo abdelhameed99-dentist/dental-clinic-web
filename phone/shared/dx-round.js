@@ -165,7 +165,7 @@ const DxRound = (() => {
     const onIds = new Set(it.dx.map((d) => d.catalog_id));
     const chip = (c, k) => `<button type="button" class="dxr-f ${onIds.has(c.id) ? 'on' : ''}" data-x="pick" data-id="${c.id}" style="--c:${esc(c.color || '#8b5e34')}" ${H.canEdit ? '' : 'disabled'}>${k ? `<kbd>${k}</kbd>` : ''}<i></i><span>${esc(c.name)}</span></button>`;
     const here = [
-      ...it.dx.map((d) => `<span class="dxr-here" style="--c:${esc(d.color || '#8b5e34')}"><i></i>${esc(d.name)}${d.surfaces ? ` <small>${esc(surfLabel(n, d.surfaces))}</small>` : ''}${d.waiting ? ` <small class="muted">· ${esc(t('dxrWaiting'))}</small>` : ''}${mine.has(d.id) && H.canEdit ? `<button type="button" class="dxr-x" data-x="remove" data-id="${esc(d.id)}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">×</button>` : ''}</span>`),
+      ...it.dx.map((d) => `<span class="dxr-here" style="--c:${esc(d.color || '#8b5e34')}"><i></i><span class="dxr-ht">${esc(d.name)}${d.surfaces ? ` <small>${esc(surfLabel(n, d.surfaces))}</small>` : ''}${d.waiting ? ` <small class="muted">· ${esc(t('dxrWaiting'))}</small>` : ''}</span>${mine.has(d.id) && H.canEdit ? `<button type="button" class="dxr-x" data-x="remove" data-id="${esc(d.id)}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">×</button>` : ''}</span>`),
       ...it.tx.map((x) => `<span class="dxr-here tx" style="--c:${esc(x.color || '#98989d')}"><i></i>${esc(x.name)} <small>${esc(x.status)}</small></span>`),
     ];
     // the surfaces of the finding chosen last on this tooth

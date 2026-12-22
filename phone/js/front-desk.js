@@ -16,8 +16,8 @@ function deskStatus(v) {
 }
 const deskWaiting = (pred) => A.desk.some(pred);
 
-async function sendAction(type, args) {
-  const uuid = crypto.randomUUID(), name = `in-${uuid}`;
+async function sendAction(type, args, uuid = crypto.randomUUID()) {   // (CLN-11c: the round names its findings' requests itself)
+  const name = `in-${uuid}`;
   const record = { v: 1, uuid, device_id: A.pairing.deviceId, type, args, at: new Date().toISOString() };
   await Outbox.queueSealed({ name, uuid, bytes: await Sync.sealAction(A.keys, record), type });
   A.desk.push({ uuid, type, args, at: Date.now() });

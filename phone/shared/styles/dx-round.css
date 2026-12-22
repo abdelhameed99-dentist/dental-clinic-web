@@ -48,10 +48,11 @@
 
 .dxr-heres { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 30px; margin: 10px 0 12px; }
 .dxr-here { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--c) 14%, transparent); }
-.dxr-here i { width: 9px; height: 9px; border-radius: 2px; transform: rotate(45deg); background: var(--c); }
+.dxr-here i { flex: none; width: 9px; height: 9px; border-radius: 2px; transform: rotate(45deg); background: var(--c); }
 .dxr-here.tx i { border-radius: 50%; transform: none; }
 .dxr-here small { font-weight: 500; color: var(--text2); }
-.dxr-x { width: 26px; height: 26px; margin-inline-end: -6px; border-radius: 50%; font-size: 18px; line-height: 1; color: var(--text2); }
+.dxr-ht { min-width: 0; }   /* the name, surfaces and "on its way" wrap as one line of text */
+.dxr-x { flex: none; width: 26px; height: 26px; margin-inline-end: -6px; border-radius: 50%; font-size: 18px; line-height: 1; color: var(--text2); }
 .dxr-x:hover { background: rgb(var(--ink, 0 0 0) / .08); }
 .dxr-locked { text-align: center; color: var(--ink-orange, #9a5300); font-size: 13px; margin: 0 0 8px; }
 
@@ -79,7 +80,14 @@
 .dxr-foot .btn.ghost { flex: 0 1 34%; }
 .dxr-foot .btn:disabled { opacity: .45; }
 .dxr-keys { margin: 0; padding: 0 16px 10px; text-align: center; font-size: 11.5px; color: var(--text3); }
-@media (pointer: coarse) { .dxr-keys, .dxr-f kbd { display: none; } }
+@media (pointer: coarse) {
+  .dxr-keys, .dxr-f kbd { display: none; }
+  /* CLN-11c: a finger takes a wrong finding off in one tap, and reaches every surface in one row */
+  .dxr-here { padding-block: 3px; }
+  .dxr-x { width: 40px; height: 40px; margin-block: -4px; font-size: 24px; background: rgb(var(--ink, 0 0 0) / .07); }
+  .dxr-surf span { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
+  .dxr-surf button { min-width: 52px; height: 48px; font-size: 16px; }
+}
 
 .dxr-sum h2 { margin: 0 0 6px; font-size: 20px; }
 .dxr-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
