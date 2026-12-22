@@ -42,7 +42,7 @@ function paintSettingsBody(fade) {
   const scroller = $('#main'), top = scroller.scrollTop;
   body.innerHTML = { clinic: () => clinicPanel() + toothNumberingCard() + currencyCard() + recordingsCard(), appearance: () => `${tabletVersionCard()}${appearanceCards()}${can('admin.settings') ? appIconCard() : ''}`, prices: pricesPanel, medical: medicalPanel, messages: messagesPanel, layout: layoutPanel, schedule: schedulePanel, users: usersPanel, materials: materialsPanel, backup: backupPanel, phone: phonePanel, telegram: telegramPanel, whatsapp: whatsappPanel, ai: aiPanel, sheets: sheetsPanel, trash: trashPanel }[S.settingsTab]();
   if (S.settingsTab === 'trash') loadTrash();
-  if (S.settingsTab === 'backup' && !window.api.web) loadAutoBackup();   // the website keeps no backups of its own
+  if (S.settingsTab === 'backup') { if (window.api.web) loadCloudBackup(); else loadAutoBackup(); }   // BAK-01: the website's backup is the Google copy
   if (S.settingsTab === 'telegram') loadTelegram();
   if (S.settingsTab === 'whatsapp') loadWhatsApp();
   if (S.settingsTab === 'ai') loadAiSettings();
@@ -139,7 +139,8 @@ register({
 });
 
 function backupPanel() {
-  return `${window.api.web ? '' : autoBackupCard()}<div class="grid2">
+  if (window.api.web) return cloudBackupCard();   // BAK-01: saving to a folder of this computer does not work in a browser
+  return `${autoBackupCard()}<div class="grid2">
     <section class="card c-green"><h3><span class="ico" style="background:linear-gradient(135deg,var(--green),var(--teal))">${icon('download')}</span>${t('backupTitle')}</h3>
       <p class="muted">${t('backupIntro')}</p>
       <p id="backup-last"><b>${LASTBACKUP ? t('backupLast', esc(fmtDate(LASTBACKUP))) : t('backupNone')}</b></p>
