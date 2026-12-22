@@ -42,7 +42,7 @@ function paintSettingsBody(fade) {
   const scroller = $('#main'), top = scroller.scrollTop;
   body.innerHTML = { clinic: () => clinicPanel() + toothNumberingCard() + currencyCard() + recordingsCard(), appearance: () => `${appearanceCards()}${can('admin.settings') ? appIconCard() : ''}`, prices: pricesPanel, medical: medicalPanel, messages: messagesPanel, layout: layoutPanel, schedule: schedulePanel, users: usersPanel, materials: materialsPanel, backup: backupPanel, phone: phonePanel, telegram: telegramPanel, whatsapp: whatsappPanel, ai: aiPanel, sheets: sheetsPanel, trash: trashPanel }[S.settingsTab]();
   if (S.settingsTab === 'trash') loadTrash();
-  if (S.settingsTab === 'backup') { loadAutoBackup(); loadDbCrypt(); }
+  if (S.settingsTab === 'backup' && !window.api.web) loadAutoBackup();   // the website keeps no backups of its own
   if (S.settingsTab === 'telegram') loadTelegram();
   if (S.settingsTab === 'whatsapp') loadWhatsApp();
   if (S.settingsTab === 'ai') loadAiSettings();
@@ -139,7 +139,7 @@ register({
 });
 
 function backupPanel() {
-  return `${autoBackupCard()}${can('admin.backup') ? dbCryptCard() : ''}<div class="grid2">
+  return `${window.api.web ? '' : autoBackupCard()}<div class="grid2">
     <section class="card c-green"><h3><span class="ico" style="background:linear-gradient(135deg,var(--green),var(--teal))">${icon('download')}</span>${t('backupTitle')}</h3>
       <p class="muted">${t('backupIntro')}</p>
       <p id="backup-last"><b>${LASTBACKUP ? t('backupLast', esc(fmtDate(LASTBACKUP))) : t('backupNone')}</b></p>
@@ -148,9 +148,6 @@ function backupPanel() {
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('upload')}</span>${t('restoreTitle')}</h3>
       <p class="muted">${t('restoreIntro')}</p>
       <div class="form-actions"><button class="btn orange" data-act="restoreNow">${icon('upload')}${t('restoreBtn')}</button></div></section>
-    <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--blue),var(--indigo))">${icon('folder')}</span>${t('dataTitle')}</h3>
-      <p class="muted">${t('dataIntro')}</p><p class="path">${esc(APPINFO.dataDir)}</p>
-      <div class="form-actions"><button class="btn ghost" data-act="showData">${icon('folder')}${t('showData')}</button></div></section>
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--teal),var(--blue))">${icon('download')}</span>${t('exportTitle')}</h3>
       <p class="muted">${t('exportIntro')}</p><p class="muted" id="export-where"></p>
       <div class="form-actions"><button class="btn" data-act="exportData">${icon('download')}${t('exportBtn')}</button></div></section></div>`;
@@ -184,7 +181,6 @@ register({
     await api.restoreBackup(dir);
     toast(t('restored'));
   }),
-  showData: () => api.showData(),
 }, {
   setting: (el) => run(async () => {
     const k = el.dataset.k;
