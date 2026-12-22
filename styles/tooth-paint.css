@@ -1,0 +1,17 @@
+/* CLN-09 / PH-23c: how the teeth of the chart are painted (soft enamel, ivory roots, the light on the enamel, the biting surface and its five
+   surfaces). Shared by the computer (after minimal.css) and the phone app (copied by mobile/build.js): only colours and lines here, the sizes
+   stay with each app. Every shape renderer/tooth.js draws needs a rule here or in chart.css: ui-test/mobile.js fails on an unpainted one. */
+.tc-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tooth svg .base.crown { fill: url(#tc-enamel) #fff; stroke: #8e9bb0; stroke-width: .75; stroke-linejoin: round; }
+.tooth svg .base.root { fill: url(#tc-root) #f6eee0; stroke: #c2ae8b; stroke-width: .75; stroke-linejoin: round; }
+.tooth svg .shine { fill: #fff; opacity: .9; pointer-events: none; }
+.tooth.selected svg .base { stroke: var(--blue); stroke-width: 1.4; }
+.tooth.gone svg .shine { display: none; }
+.occ .oc-base { fill: url(#tc-occ) #f4f7fb; }
+.occ .sf { fill: transparent; stroke: #d3dae4; stroke-width: .55; }
+.occ .sf.on { stroke: rgba(255, 255, 255, .75); }
+.occ .oc-edge { fill: none; stroke: #8e9bb0; stroke-width: .85; }
+.tooth.selected svg.occ .oc-edge { stroke: var(--blue); stroke-width: 1.3; }
+.tooth.gone svg.occ { opacity: .3; }
+.tooth-prev .root { fill: #f6eee0; stroke: #c2ae8b; }
+html[data-mode="dark"] .occ .sf, html[data-theme="dark"] .occ .sf { stroke: #aeb9c8; }

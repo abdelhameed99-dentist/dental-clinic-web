@@ -14,6 +14,8 @@ const GROUPS = [
   { key: 'no', of: ['declined'], title: 'planGroupNo', hint: 'planGroupNoHint' },
 ];
 const sumOf = (list, k) => list.reduce((s, x) => s + (x[k] || 0), 0);
+const dxLive = (d) => d.status !== 'resolved' && !d.treated_count;
+const dxStatusKey = (d) => (d.status === 'resolved' ? 'dxResolved' : d.treated_count ? 'dxTreated' : 'dxOpen');
 const dxName = (d) => (d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description);
 const labStepKey = { to_send: 'labStepToSend', sent: 'labStepSent', received: 'labStepReceived', fitted: 'labStepFitted' };
 
@@ -61,7 +63,7 @@ function moneyHtml() {
 
 function tabsHtml() {
   const P = A.pdata;
-  const counts = { chart: P.diagnoses.filter((d) => d.status === 'open').length, plan: P.treatments.filter((x) => x.status !== 'done' && x.status !== 'declined').length,
+  const counts = { chart: P.diagnoses.filter(dxLive).length, plan: P.treatments.filter((x) => x.status !== 'done' && x.status !== 'declined').length,
     lab: P.labOrders.filter((o) => o.status !== 'fitted').length, photos: P.photos.length,
     followup: P.calls.filter((c) => c.status === 'pending').length + P.appts.filter((a) => ACTIVE_VISIT.includes(a.status)).length };
   return `<div class="tabs" role="tablist">${TABS.map(([k, ic, key]) => `<button class="tab ${A.tab === k ? 'on' : ''}" role="tab" aria-selected="${A.tab === k}" data-act="tab" data-tab="${k}">${icon(ic)}${t(key)}${counts[k] ? `<span class="count">${counts[k]}</span>` : ''}</button>`).join('')}</div>`;
@@ -77,7 +79,8 @@ const tabBody = () => ({ chart: chartTab, plan: planTab, lab: labTab, billing: b
 function toothItems() {
   const P = A.pdata, by = {};
   const add = (tooth, item) => { if (tooth) (by[tooth] = by[tooth] || []).push(item); };
-  for (const d of P.diagnoses) add(d.tooth, { visual: d.visual || 'generic', color: d.color || '#8b5e34', status: d.status === 'resolved' ? 'resolved' : 'finding', surfaces: d.status === 'resolved' ? null : d.surfaces });
+  // CLN-10 (as on the computer): a diagnosis that is resolved, or whose treatment is done, is history: the list keeps it, the tooth shows the work
+  for (const d of P.diagnoses.filter(dxLive)) add(d.tooth, { visual: d.visual || 'generic', color: d.color || '#8b5e34', status: 'finding', surfaces: d.surfaces });
   for (const x of P.treatments) {
     add(x.tooth, { visual: x.visual || 'generic', color: x.color || '#98989d', status: x.status, surfaces: x.surfaces, pontic: !!x.pontic });
     if (x.bridge_id && x.visual !== 'bridge') add(x.tooth, { visual: 'bridge', color: x.color || '#98989d', status: x.status });   // CLN-01c
@@ -90,16 +93,16 @@ function chartTab() {
   const tooth = (n, lower, baby) => {
     const r = toothMarks(n, by[n] || []);
     return `<button class="tooth ${toothKind(n)} ${lower ? 'lower' : ''} ${baby ? 'primary' : ''} ${r.gone ? 'gone' : ''} ${hasImg(n) ? 'has-img' : ''} ${A.ptool.tooth === String(n) ? 'selected' : ''}" data-act="tooth" data-t="${n}" data-sig="${esc(r.sig)}" aria-label="${esc(t('tooth'))} ${esc(TN(n))}">
-      <svg viewBox="0 0 24 40">${r.svg}</svg><span>${esc(TN(n))}</span>${(() => { const sm = surfaceMap(n, by[n] || []); return sm.svg ? `<svg class="surf" viewBox="0 0 12 12" aria-hidden="true">${sm.svg}</svg>` : ''; })()}<i class="dots">${r.dotsHtml}</i></button>`;
+      <svg viewBox="0 0 24 40">${r.svg}</svg><span>${esc(TN(n))}</span><svg class="occ" viewBox="0 0 24 24" aria-hidden="true">${occlusalView(n, by[n] || []).svg}</svg><i class="dots">${r.dotsHtml}</i></button>`;   // PH-23c: the biting surface as on the computer
   };
   const arch = ([nums, lower, baby]) => `<div class="arch ${baby ? 'primary' : ''}">${nums.slice(0, nums.length / 2).map((n) => tooth(n, lower, baby)).join('')}<i class="mid"></i>${nums.slice(nums.length / 2).map((n) => tooth(n, lower, baby)).join('')}</div>`;
   const rows = chartRows(dentitionOf(P.p, ageShown(P.p)), [...P.diagnoses, ...P.treatments].map((x) => x.tooth).filter(Boolean));   // CLN-01b
   const dentures = P.treatments.filter((x) => x.group_key === 'denture' && x.status !== 'declined').map((x) => `<span class="dent-badge ${x.status}" style="--c:${x.color || '#a2845e'}"><i></i>${x.notes && ARCH_KEYS[x.notes] ? `${t(ARCH_KEYS[x.notes])} · ` : ''}${esc(trName(x))} · ${t(txStatusKey(x.status))}</span>`).join('');
   return `<section class="card chart-card"><p class="muted center">${t('m_chartHint')}</p>
-    <div class="chart"><div class="side-labels"><span>${t('sideRight')}</span><span>${t('sideLeft')}</span></div><div class="arch-label">${t('upper')}</div>${rows.filter((r) => !r[1]).map(arch).join('')}${rows.filter((r) => r[1]).map(arch).join('')}<div class="arch-label">${t('lower')}</div></div>
+    <div class="chart">${TOOTH_DEFS}<div class="side-labels"><span>${t('sideRight')}</span><span>${t('sideLeft')}</span></div><div class="arch-label">${t('upper')}</div>${rows.filter((r) => !r[1]).map(arch).join('')}${rows.filter((r) => r[1]).map(arch).join('')}<div class="arch-label">${t('lower')}</div></div>
     ${dentures ? `<div class="denture-badges">${dentures}</div>` : ''}
-    <div class="legend"><span><i class="lg-dx"></i>${t('legendDx')}</span><span><i class="lg-planned"></i>${t('legendPlanned')}</span><span><i class="lg-done"></i>${t('legendDone')}</span></div></section>
-    <section class="card"><h3>${t('dxTitle')}</h3>${P.diagnoses.length ? P.diagnoses.map((d) => `<div class="row"><i class="dot" style="background:${d.color || '#8b5e34'}"></i><span class="grow"><b>${esc(dxName(d))}${d.tooth ? `<span class="tooth-badge">${esc(TN(d.tooth))}${d.surfaces ? ' ' + esc(surfLabel(d.tooth, d.surfaces)) : ''}</span>` : ''}</b><small class="muted">${[d.needs ? `${t('needsLbl')}: ${d.needs}` : '', d.rec_name_en ? `→ ${LANG === 'ar' ? d.rec_name_ar : d.rec_name_en}` : '', d.date ? fmtDate(d.date) : ''].filter(Boolean).map(esc).join(' · ')}</small></span>${pill(d.status === 'resolved' ? 'ok' : 'owe', t(d.status === 'resolved' ? 'dxResolved' : 'dxOpen'))}</div>`).join('') : `<p class="empty">${t('m_noDiagnoses')}</p>`}</section>`;
+    <div class="legend"><span><i class="lg-dx"></i>${t('legendDx')}</span><span><i class="lg-planned"></i>${t('legendPlanned')}</span><span><i class="lg-done"></i>${t('legendDone')}</span><small class="lg-note">${t('legendColour')}</small></div></section>
+    <section class="card"><h3>${t('dxTitle')}</h3>${P.diagnoses.length ? P.diagnoses.map((d) => `<div class="row"><i class="dot" style="background:${d.color || '#8b5e34'}"></i><span class="grow"><b>${esc(dxName(d))}${d.tooth ? `<span class="tooth-badge">${esc(TN(d.tooth))}${d.surfaces ? ' ' + esc(surfLabel(d.tooth, d.surfaces)) : ''}</span>` : ''}</b><small class="muted">${[d.needs ? `${t('needsLbl')}: ${d.needs}` : '', d.rec_name_en ? `→ ${LANG === 'ar' ? d.rec_name_ar : d.rec_name_en}` : '', d.date ? fmtDate(d.date) : ''].filter(Boolean).map(esc).join(' · ')}</small></span>${pill(dxLive(d) ? 'owe' : 'ok', t(dxStatusKey(d)))}</div>`).join('') : `<p class="empty">${t('m_noDiagnoses')}</p>`}</section>`;
 }
 ACT.tooth = (el) => {
   const n = el.dataset.t, P = A.pdata;
@@ -109,7 +112,7 @@ ACT.tooth = (el) => {
   const photos = P.photos.filter((ph) => String(ph.tooth) === n);
   openSheet(`<h3>${t('tooth')} ${esc(TN(n))}</h3>
     ${!dx.length && !tx.length && !photos.length ? `<p class="empty">${t('m_nothingOnTooth')}</p>` : ''}
-    ${dx.length ? `<h4>${t('m_findings')}</h4>${dx.map((d) => `<div class="row"><i class="dot" style="background:${d.color || '#8b5e34'}"></i><span class="grow"><b>${esc(dxName(d))}</b><small class="muted">${d.needs ? esc(d.needs) : ''}</small></span>${pill(d.status === 'resolved' ? 'ok' : 'owe', t(d.status === 'resolved' ? 'dxResolved' : 'dxOpen'))}</div>`).join('')}` : ''}
+    ${dx.length ? `<h4>${t('m_findings')}</h4>${dx.map((d) => `<div class="row"><i class="dot" style="background:${d.color || '#8b5e34'}"></i><span class="grow"><b>${esc(dxName(d))}</b><small class="muted">${d.needs ? esc(d.needs) : ''}</small></span>${pill(dxLive(d) ? 'owe' : 'ok', t(dxStatusKey(d)))}</div>`).join('')}` : ''}
     ${tx.length ? `<h4>${t('m_treatments')}</h4>${tx.map((x) => `<div class="row"><i class="dot" style="background:${x.color || '#98989d'}"></i><span class="grow"><b>${esc(trName(x))}</b><small class="muted">${esc(txDate(x))}</small></span><span class="amt">${money(x.clinic_charge)}</span>${pill(({ planned: 'owe', agreed: 'info', scheduled: 'pink', done: 'ok', declined: 'gray' })[x.status], t(txStatusKey(x.status)))}</div>`).join('')}` : ''}
     ${photos.length ? `<h4>${t('m_toothPhotos')}</h4><div class="thumbs">${photos.map(thumbHtml).join('')}</div>` : ''}
     <div class="sheet-actions"><button class="btn ghost" data-sheet="close">${t('m_close')}</button></div>`, { cls: 'tall' });

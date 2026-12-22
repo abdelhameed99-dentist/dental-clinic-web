@@ -90,6 +90,13 @@ function chartRows(dentition, recordedTeeth = []) {
 }
 if (typeof module === 'object' && module.exports) module.exports = { toothLabel, dentitionOf, chartRows, toothShapeKey, toothKind, PRIMARY_UPPER, PRIMARY_LOWER, isPrimaryTooth, get surfLabel() { return surfLabel; }, get surfaceSide() { return surfaceSide; }, get occlusalView() { return occlusalView; } };
 
+// CLN-09: the soft enamel and root colours the teeth are painted with (one set for the whole chart; the computer and the phone put it once inside .chart)
+const TOOTH_DEFS = `<svg class="tc-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="tc-enamel" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3f6fa"/><stop offset="1" stop-color="#d9e1ec"/></linearGradient>
+  <linearGradient id="tc-root" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#fcf6ea"/><stop offset=".6" stop-color="#f1e6d1"/><stop offset="1" stop-color="#e2d2b4"/></linearGradient>
+  <radialGradient id="tc-occ" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f9"/><stop offset="1" stop-color="#dde4ee"/></radialGradient>
+</defs></svg>`;
+
 // Drawing order: big areas first, small marks on top.
 const LAYER_ORDER = ['crown', 'veneer', 'bridge', 'implant', 'denture', 'filling', 'decay', 'rootcanal', 'fracture', 'braces', 'whitening', 'cleaning', 'extraction', 'generic'];
 const SPARK = (x, y, r) => `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z`;

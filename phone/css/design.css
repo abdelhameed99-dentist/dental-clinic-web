@@ -216,3 +216,13 @@ html[data-theme="dark"] .pay-pad .pad-key, html[data-theme="dark"] .chip-day:not
 @media (max-width: 400px) { .desk-acts { padding-inline-start: 0; } }
 [data-big] .item { flex-wrap: wrap; } [data-big] .item-main { flex: 1 1 calc(100% - 64px); }
 [data-big] .item-right { flex: 1 0 100%; max-width: 100%; grid-auto-flow: column; justify-content: start; padding-inline-start: 56px; }
+
+/* PH-23c: the teeth are painted as on the computer (shared/styles/tooth-paint.css); here only their size on the phone. Each tooth shows its
+   biting surface on the bite-line side, outlined and kept apart from the tooth of the other jaw. */
+.chart .tooth { height: auto; }
+.chart .tooth svg { filter: drop-shadow(0 1px 1px rgba(30, 45, 70, .12)); }
+.chart .tooth svg.occ { width: calc(100% - 3px); max-width: 30px; aspect-ratio: 1; height: auto; transform: none; filter: none; overflow: visible; }
+.chart .tooth:not(.lower) svg.occ { order: 4; margin-top: 2px; }
+.chart .tooth.lower svg.occ { order: -1; margin-bottom: 2px; }
+.chart .tooth.primary svg.occ { transform: scale(.84); }
+.chart .arch + .arch { margin-top: 4px; }
