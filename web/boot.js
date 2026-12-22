@@ -160,7 +160,7 @@ api.onHistory = (cb) => ipcRenderer.on('history', (_e, dir) => cb(dir));
 contextBridge.exposeInMainWorld('api', api);
 
 };
-  var SCRIPTS = ["core/splash.js?v=0.8.0-mxzbim82","i18n.js?v=0.8.0-mxzbim82","core/themes.js?v=0.8.0-mxzbim82","core/appearance.js?v=0.8.0-mxzbim82","core/timeline.js?v=0.8.0-mxzbim82","tooth.js?v=0.8.0-mxzbim82","core/dom.js?v=0.8.0-mxzbim82","core/digits.js?v=0.8.0-mxzbim82","core/format.js?v=0.8.0-mxzbim82","core/undo.js?v=0.8.0-mxzbim82","core/state.js?v=0.8.0-mxzbim82","core/router.js?v=0.8.0-mxzbim82","core/history.js?v=0.8.0-mxzbim82","core/choice.js?v=0.8.0-mxzbim82","core/layout.js?v=0.8.0-mxzbim82","core/slots.js?v=0.8.0-mxzbim82","core/modals.js?v=0.8.0-mxzbim82","core/logo.js?v=0.8.0-mxzbim82","core/auth.js?v=0.8.0-mxzbim82","core/smart-search.js?v=0.8.0-mxzbim82","core/finder.js?v=0.8.0-mxzbim82","core/contact.js?v=0.8.0-mxzbim82","core/dx-round.js?v=0.8.0-mxzbim82","pages/dashboard.js?v=0.8.0-mxzbim82","pages/stat.js?v=0.8.0-mxzbim82","pages/tasks.js?v=0.8.0-mxzbim82","pages/followup.js?v=0.8.0-mxzbim82","pages/quick-photo.js?v=0.8.0-mxzbim82","pages/finance.js?v=0.8.0-mxzbim82","pages/patients.js?v=0.8.0-mxzbim82","pages/schedule.js?v=0.8.0-mxzbim82","pages/waitlist.js?v=0.8.0-mxzbim82","pages/settings.js?v=0.8.0-mxzbim82","pages/settings-prices.js?v=0.8.0-mxzbim82","pages/settings-medical.js?v=0.8.0-mxzbim82","pages/settings-messages.js?v=0.8.0-mxzbim82","pages/settings-layout.js?v=0.8.0-mxzbim82","pages/settings-autobackup.js?v=0.8.0-mxzbim82","pages/settings-cloudbackup.js?v=0.8.0-mxzbim82","pages/settings-phone.js?v=0.8.0-mxzbim82","pages/settings-sheets.js?v=0.8.0-mxzbim82","pages/settings-trash.js?v=0.8.0-mxzbim82","pages/settings-users.js?v=0.8.0-mxzbim82","pages/settings-icon.js?v=0.8.0-mxzbim82","pages/settings-hours.js?v=0.8.0-mxzbim82","pages/settings-staff.js?v=0.8.0-mxzbim82","pages/telegram.js?v=0.8.0-mxzbim82","pages/whatsapp.js?v=0.8.0-mxzbim82","pages/chats.js?v=0.8.0-mxzbim82","pages/settings-ai.js?v=0.8.0-mxzbim82","pages/assistant.js?v=0.8.0-mxzbim82","pages/settings-materials.js?v=0.8.0-mxzbim82","pages/settings-audit.js?v=0.8.0-mxzbim82","pages/patient/index.js?v=0.8.0-mxzbim82","pages/patient/details.js?v=0.8.0-mxzbim82","pages/patient/chart.js?v=0.8.0-mxzbim82","pages/patient/tooth-photos.js?v=0.8.0-mxzbim82","pages/patient/treatments.js?v=0.8.0-mxzbim82","pages/patient/lab.js?v=0.8.0-mxzbim82","pages/patient/billing.js?v=0.8.0-mxzbim82","pages/patient/instalments.js?v=0.8.0-mxzbim82","pages/patient/message.js?v=0.8.0-mxzbim82","pages/patient/photos.js?v=0.8.0-mxzbim82","pages/patient/photo-drop.js?v=0.8.0-mxzbim82","pages/patient/documents.js?v=0.8.0-mxzbim82","pages/patient/consultation.js?v=0.8.0-mxzbim82","pages/patient/followup.js?v=0.8.0-mxzbim82","pages/patient/audit.js?v=0.8.0-mxzbim82","lightbox.js?v=0.8.0-mxzbim82","main.js?v=0.8.0-mxzbim82"];
+  var SCRIPTS = ["core/splash.js?v=0.8.0-mxzbvgqc","i18n.js?v=0.8.0-mxzbvgqc","core/themes.js?v=0.8.0-mxzbvgqc","core/appearance.js?v=0.8.0-mxzbvgqc","core/timeline.js?v=0.8.0-mxzbvgqc","tooth.js?v=0.8.0-mxzbvgqc","core/dom.js?v=0.8.0-mxzbvgqc","core/digits.js?v=0.8.0-mxzbvgqc","core/format.js?v=0.8.0-mxzbvgqc","core/undo.js?v=0.8.0-mxzbvgqc","core/state.js?v=0.8.0-mxzbvgqc","core/router.js?v=0.8.0-mxzbvgqc","core/history.js?v=0.8.0-mxzbvgqc","core/choice.js?v=0.8.0-mxzbvgqc","core/layout.js?v=0.8.0-mxzbvgqc","core/slots.js?v=0.8.0-mxzbvgqc","core/modals.js?v=0.8.0-mxzbvgqc","core/logo.js?v=0.8.0-mxzbvgqc","core/auth.js?v=0.8.0-mxzbvgqc","core/smart-search.js?v=0.8.0-mxzbvgqc","core/finder.js?v=0.8.0-mxzbvgqc","core/contact.js?v=0.8.0-mxzbvgqc","core/dx-round.js?v=0.8.0-mxzbvgqc","pages/dashboard.js?v=0.8.0-mxzbvgqc","pages/stat.js?v=0.8.0-mxzbvgqc","pages/tasks.js?v=0.8.0-mxzbvgqc","pages/followup.js?v=0.8.0-mxzbvgqc","pages/quick-photo.js?v=0.8.0-mxzbvgqc","pages/finance.js?v=0.8.0-mxzbvgqc","pages/patients.js?v=0.8.0-mxzbvgqc","pages/schedule.js?v=0.8.0-mxzbvgqc","pages/waitlist.js?v=0.8.0-mxzbvgqc","pages/settings.js?v=0.8.0-mxzbvgqc","pages/settings-prices.js?v=0.8.0-mxzbvgqc","pages/settings-medical.js?v=0.8.0-mxzbvgqc","pages/settings-messages.js?v=0.8.0-mxzbvgqc","pages/settings-layout.js?v=0.8.0-mxzbvgqc","pages/settings-autobackup.js?v=0.8.0-mxzbvgqc","pages/settings-cloudbackup.js?v=0.8.0-mxzbvgqc","pages/settings-phone.js?v=0.8.0-mxzbvgqc","pages/settings-sheets.js?v=0.8.0-mxzbvgqc","pages/settings-trash.js?v=0.8.0-mxzbvgqc","pages/settings-users.js?v=0.8.0-mxzbvgqc","pages/settings-icon.js?v=0.8.0-mxzbvgqc","pages/settings-hours.js?v=0.8.0-mxzbvgqc","pages/settings-staff.js?v=0.8.0-mxzbvgqc","pages/telegram.js?v=0.8.0-mxzbvgqc","pages/whatsapp.js?v=0.8.0-mxzbvgqc","pages/chats.js?v=0.8.0-mxzbvgqc","pages/settings-ai.js?v=0.8.0-mxzbvgqc","pages/assistant.js?v=0.8.0-mxzbvgqc","pages/settings-materials.js?v=0.8.0-mxzbvgqc","pages/settings-audit.js?v=0.8.0-mxzbvgqc","pages/patient/index.js?v=0.8.0-mxzbvgqc","pages/patient/details.js?v=0.8.0-mxzbvgqc","pages/patient/chart.js?v=0.8.0-mxzbvgqc","pages/patient/tooth-photos.js?v=0.8.0-mxzbvgqc","pages/patient/treatments.js?v=0.8.0-mxzbvgqc","pages/patient/lab.js?v=0.8.0-mxzbvgqc","pages/patient/billing.js?v=0.8.0-mxzbvgqc","pages/patient/instalments.js?v=0.8.0-mxzbvgqc","pages/patient/message.js?v=0.8.0-mxzbvgqc","pages/patient/photos.js?v=0.8.0-mxzbvgqc","pages/patient/photo-drop.js?v=0.8.0-mxzbvgqc","pages/patient/documents.js?v=0.8.0-mxzbvgqc","pages/patient/consultation.js?v=0.8.0-mxzbvgqc","pages/patient/followup.js?v=0.8.0-mxzbvgqc","pages/patient/audit.js?v=0.8.0-mxzbvgqc","lightbox.js?v=0.8.0-mxzbvgqc","main.js?v=0.8.0-mxzbvgqc"];
   var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // WEB-16: a phone opens the phone app, an iPad asks once which version (web/device.js); a computer starts the program at once
@@ -179,7 +179,7 @@ contextBridge.exposeInMainWorld('api', api);
       if (splash) { splash.textContent = t; splash.hidden = false; }
     }
 
-    var worker = new Worker('web/worker.js?v=0.8.0-mxzbim82', { type: 'module' });
+    var worker = new Worker('web/worker.js?v=0.8.0-mxzbvgqc', { type: 'module' });
     var next = 1, waiting = {}, listeners = {};
     function invoke(channel) {
       var args = Array.prototype.slice.call(arguments, 1);
@@ -213,12 +213,70 @@ contextBridge.exposeInMainWorld('api', api);
       });
     }
 
+    // AI-05g: speech to text runs in this page's own worker (desktop-web/speech-worker.js, started on first use), so the sound never leaves
+    // the device; the database worker keeps the rights, the stored text and the audit lines (desktop-web/backend.js: stt:status, stt:save...)
+    var STT = { 'stt:status': 1, 'stt:configure': 1, 'stt:download': 1, 'stt:remove': 1, 'stt:transcribe': 1 };
+    var stt = null, sttNext = 1, sttWaiting = {};
+    var sttCan = function () { return typeof WebAssembly === 'object' && !!window.caches && typeof OfflineAudioContext !== 'undefined' && typeof Worker !== 'undefined'; };
+    var asError = function (key) { return new Error("Error invoking remote method 'web': Error: " + key); };
+    function sttAsk(op, data, transfer) {
+      if (!stt) {
+        stt = new Worker('web/stt/speech-worker.js', { type: 'module' });
+        stt.onmessage = function (e) {
+          var m = e.data || {};
+          if (m.event === 'progress') return (listeners['stt:progress'] || []).forEach(function (cb) { cb({}, m.p); });
+          var w = sttWaiting[m.id]; if (!w) return;
+          delete sttWaiting[m.id];
+          if (m.ok) w.resolve(m.value); else w.reject(asError(m.error));
+        };
+        stt.onerror = function () { Object.keys(sttWaiting).forEach(function (k) { sttWaiting[k].reject(asError('sttUnavailable')); delete sttWaiting[k]; }); try { stt.terminate(); } catch (e) { /* gone */ } stt = null; };
+      }
+      return new Promise(function (resolve, reject) {
+        var id = sttNext++;
+        sttWaiting[id] = { resolve: resolve, reject: reject };
+        data.id = id; data.op = op;
+        stt.postMessage(data, transfer || []);
+      });
+    }
+    function sttWith(st) {   // the database worker's answer + what only this page knows: can this browser run it, and does it keep the model
+      st.available = sttCan();
+      if (!st.available) { st.downloaded = false; return Promise.resolve(st); }
+      return sttAsk('has', { model: st.models[st.model] }).then(function (h) { st.downloaded = !!h; return st; },
+        function () { st.available = false; st.downloaded = false; return st; });   // the worker could not start here: "does not work in this browser", not an error
+    }
+    function sttChannel(channel, a) {
+      if (channel === 'stt:status') return invoke('stt:status').then(sttWith);
+      if (channel === 'stt:configure') return invoke('stt:configure', a).then(sttWith);
+      return invoke('stt:status').then(function (st) {
+        if (!sttCan()) throw asError('sttUnavailable');
+        // the doctor's Settings: the right is checked by the database worker BEFORE anything is downloaded or removed
+        if (channel === 'stt:download') {
+          var m = st.models[st.model];
+          return invoke('stt:may').then(function () { return sttAsk('download', { model: { id: m.id, dtype: st.dtype, files: m.files } }); })
+            .then(function () { return invoke('stt:log', { what: 'download', model: st.model }); }).then(function () { return sttWith(st); });
+        }
+        if (channel === 'stt:remove') {
+          var key = a && st.models[a] ? a : st.model;
+          return invoke('stt:may').then(function () { return sttAsk('remove', { model: st.models[key] }); })
+            .then(function () { return invoke('stt:log', { what: 'remove', model: key }); }).then(function () { return sttWith(st); });
+        }
+        // stt:transcribe { consultation_id, samples, download } -> the text, kept with the consultation by the database worker
+        var s = a && a.samples;
+        if (!(s instanceof Float32Array) || s.length < 8000) throw asError('sttTooShort');
+        if (s.length > 3 * 60 * 60 * 16000) throw asError('sttTooLong');
+        var copy = new Float32Array(s);   // (its own buffer, handed over to the worker without copying again)
+        return sttAsk('transcribe', { model: { id: st.id, dtype: st.dtype, files: st.files }, lang: st.lang, samples: copy, download: !!a.download }, [copy.buffer])
+          .then(function (r) { return invoke('stt:save', { consultation_id: a.consultation_id, text: r.text, model: st.id, seconds: r.seconds, took_s: r.took_s }); });
+      });
+    }
+
     var electron = {
       contextBridge: { exposeInMainWorld: function (name, obj) { window[name] = obj; } },
       ipcRenderer: {
-        invoke: function (channel) { return channel === 'contact:open' ? contact(arguments[1]) : invoke.apply(null, arguments); },
+        invoke: function (channel) { return channel === 'contact:open' ? contact(arguments[1]) : STT[channel] ? sttChannel(channel, arguments[1]) : invoke.apply(null, arguments); },
         sendSync: function () { return electron.methods; },
         on: function (channel, cb) { (listeners[channel] = listeners[channel] || []).push(cb); },
+        removeListener: function (channel, cb) { listeners[channel] = (listeners[channel] || []).filter(function (x) { return x !== cb; }); },
       },
       webFrame: { setZoomFactor: function (f) { document.documentElement.style.zoom = String(f); } },
       methods: [],

@@ -1860,7 +1860,8 @@ const STR = {
   sttTitle: ["Speech to text", "تحويل الكلام إلى نص"],   // AI-05f
   sttBtn: ["Write out the recording", "حوّل التسجيل إلى كلام مكتوب"],   // AI-05f
   sttAgain: ["Write it out again", "حوّله مرة أخرى"],   // AI-05f
-  sttUnavailable: ["Speech to text does not work on this computer (it needs a Mac with an Apple chip, or Windows).", "تحويل الكلام إلى نص لا يعمل على هذا الجهاز (يحتاج ماك بشريحة Apple أو ويندوز)."],   // AI-05f
+  sttUnavailable: ["Speech to text does not work in this browser. Use Chrome, Edge or Safari on a computer or an iPad.", "تحويل الكلام إلى نص لا يعمل في هذا المتصفح. استخدم Chrome أو Edge أو Safari على كمبيوتر أو آيباد."],   // AI-05f; AI-05g: the website
+  sttOtherDevice: ["The recording was made on another device and is kept there; its written text and note are here.", "تم التسجيل على جهاز آخر وهو محفوظ عليه؛ النص المكتوب والملاحظة موجودان هنا."],   // AI-05g
   sttLocalNote: ["Written out on this computer by a free model that understands Egyptian Arabic; nothing leaves the computer.", "يتم التحويل على هذا الجهاز بنموذج مجاني يفهم اللهجة المصرية، ولا يخرج شيء من الجهاز."],   // AI-05f
   sttFirstTime: ["The first time, the free speech model (about {0} MB) is downloaded once; after that it works without internet.", "في المرة الأولى يتم تنزيل نموذج الكلام المجاني (حوالي {0} ميجابايت) مرة واحدة، وبعدها يعمل بدون إنترنت."],   // AI-05f
   sttDownloadConfirm: ["Download the free speech model now (about {0} MB, once)? The recording itself is not sent anywhere.", "تنزيل نموذج الكلام المجاني الآن (حوالي {0} ميجابايت، مرة واحدة)؟ التسجيل نفسه لا يُرسل لأي مكان."],   // AI-05f

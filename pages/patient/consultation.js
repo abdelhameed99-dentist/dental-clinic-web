@@ -172,7 +172,7 @@ async function openConsultation(id, fresh) {
   let played = false;
   const status = c.approved_at ? `<span class="pill ok">${t('consApprovedBy', esc(c.approved_by || ''), esc(fmtDate(c.approved_at.slice(0, 10))))}</span>` : `<span class="pill owe">${t('consDraft')}</span>`;
   const res = await modal(`<div class="ss-head"><b>${t('consTitleOne', esc(fmtDate(c.date)))}</b>${status}</div>
-    ${c.file_path ? `<audio controls preload="metadata" src="${esc(fileUrl(c.file_path))}" class="cons-audio"></audio>
+    ${c.file_path ? `<audio controls preload="metadata"${api.web ? '' : ` src="${esc(fileUrl(c.file_path))}"`} class="cons-audio"></audio>
       <p class="muted small-note">${t('consConsentWas', esc(c.consent_by || ''), esc(c.consent_at ? fmtDate(c.consent_at.slice(0, 10)) : ''))} · ${t('consKeptDays', setting('rec_keep_days') === '0' ? t('consKeepForever') : t('consKeepN', setting('rec_keep_days') || '30'))}</p>`
     : c.audio_gone_at ? `<p class="muted small-note">${t('consAudioGoneOn', esc(fmtDate(c.audio_gone_at.slice(0, 10))))}</p>` : ''}
     ${mine && c.file_path ? sttSection(c) : ''}
@@ -221,6 +221,10 @@ async function openConsultation(id, fresh) {
     } catch (x) { toast(errorText(x), true); }
   },
   (o) => { o.querySelector('.modal').classList.add('cons-modal'); const a = $('.cons-audio', o); if (a) a.addEventListener('play', () => { if (!played) { played = true; api.consultationPlayed(c.id).catch(() => {}); } }); if (fresh) { const f = $('#cf-complaint', o); if (f) f.focus(); }
+    if (a && api.web && mine) {   // AI-05g: on the website the recording is kept in this browser's copy (there is no file to point at)
+      api.sttAudio(c.id).then((bytes) => { const u = URL.createObjectURL(new Blob([bytes], { type: c.mime || 'audio/webm' })); a.src = u; a.addEventListener('emptied', () => URL.revokeObjectURL(u), { once: true }); })
+        .catch(() => { a.replaceWith(Object.assign(document.createElement('p'), { className: 'muted small-note', textContent: t('sttOtherDevice') })); });
+    }
     if (fresh && mine && c.file_path && STT && STT.available && STT.downloaded) writeOut(c, o);   // AI-05f: a new recording is written out at once
   });
   if (res) { toast(t(res === 'approved' ? 'consApprovedToast' : res === 'deleted' ? 'consDeletedToast' : 'saved')); await refresh(); if (res === 'deleted') await offerUndo(); }
