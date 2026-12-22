@@ -174,7 +174,7 @@
 
   async function sheetBoot() {
     var lang = 'en';
-    try { lang = localStorage.getItem('lang') || ((navigator.language || '').match(/^(ar|ru)/i) || ['en'])[0].toLowerCase(); } catch (e) { /* none */ }
+    try { lang = localStorage.getItem('lang') || ((navigator.language || '').match(/^ar/i) || ['en'])[0].toLowerCase(); } catch (e) { /* none */ }
     setLang(lang); Prefs.apply({}); A.screen = 'boot'; render();
     await Prefs.load();
     A.brand = await Platform.kv.get('brand').catch(function () { return null; });
