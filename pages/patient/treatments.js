@@ -65,7 +65,7 @@ function paintTx() {
       <td class="num c-clinic">${can('treatment.price') ? `<input class="cost-in" type="number" min="0" step="any" value="${x.cost}" data-chg="tcost" data-id="${x.id}" aria-label="${esc(t('colClinic'))}">` : fmtMoney(x.cost)}</td>
       <td class="num c-lab">${x.lab_cost ? fmtMoney(x.lab_cost) : '<span class="muted">—</span>'}</td>
       ${noTotal ? '' : `<td class="num">${fmtMoney(x.total)}</td>`}
-      ${noPaid ? '' : `<td class="num">${x.patient_paid ? fmtMoney(x.patient_paid) : '<span class="muted">—</span>'}</td>`}
+      ${noPaid ? '' : `<td class="num">${paidOn(x) ? fmtMoney(paidOn(x)) : '<span class="muted">—</span>'}</td>`}
       <td class="num ${x.remaining > 0 ? 'owed' : ''}">${x.status === 'declined' || x.status === 'planned' ? '<span class="muted">—</span>' : fmtMoney(x.remaining)}</td>
       <td class="acts">${next}${links}${can('treatment.remove') ? `<button class="icon-btn" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}" data-act="delTx" data-id="${x.id}">${icon('trash')}</button>` : ''}</td></tr>`;
   };
@@ -77,7 +77,7 @@ function paintTx() {
     <tfoot>
       ${proposed.length ? `<tr class="foot-estimate"><td colspan="${labelSpan}">${t('estimateRow')}<br><small class="muted">${t('estimateHint')}</small></td><td class="num c-clinic">${fmtMoney(sumOf(proposed, 'clinic_charge'))}</td><td class="num c-lab">${fmtMoney(sumOf(proposed, 'lab_cost'))}</td>${noTotal ? '' : `<td class="num">${fmtMoney(sumOf(proposed, 'total'))}</td>`}${noPaid ? '' : '<td></td>'}<td></td><td></td></tr>` : ''}
       <tr><td colspan="${labelSpan}">${t('billedRow')}</td><td class="num c-clinic">${fmtMoney(sumOf(billed, 'clinic_charge'))}</td><td class="num c-lab">${fmtMoney(sumOf(billed, 'lab_cost'))}</td>${noTotal ? '' : `<td class="num">${fmtMoney(sumOf(billed, 'total'))}</td>`}
-      ${noPaid ? '' : `<td class="num">${fmtMoney(sumOf(billed, 'patient_paid'))}</td>`}<td class="num">${fmtMoney(sumOf(billed, 'remaining'))}</td><td></td></tr></tfoot></table>`
+      ${noPaid ? '' : `<td class="num">${fmtMoney(billed.reduce((n, x) => n + paidOn(x), 0))}</td>`}<td class="num">${fmtMoney(sumOf(billed, 'remaining'))}</td><td></td></tr></tfoot></table>`
     : `<p class="empty">${t('noTreatments')}</p>`;
 }
 

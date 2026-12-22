@@ -24,9 +24,11 @@ const alertNote = (a) => (LANG === 'ar' && a.note_ar ? a.note_ar : a.note);
 // "Diabetes" for a ticked item that already says what the alert is, "Allergy: Penicillin" otherwise
 const alertText = (a) => {
   const label = t('alert_' + a.kind), note = alertNote(a) || '';
-  const same = a.note_ar !== undefined && (note.toLowerCase().includes(label.toLowerCase()) || label.toLowerCase().includes(note.toLowerCase()));
+  const same = !!note && a.note_ar !== undefined && (note.toLowerCase().includes(label.toLowerCase()) || label.toLowerCase().includes(note.toLowerCase()));
   return `${same ? note : label}${note && !same ? ': ' + note : ''}`;
 };
+// WEB-22: what was paid on a treatment: money tied to it plus its share of money paid without naming a treatment
+const paidOn = (x) => (x.patient_paid || 0) + (x.general_paid || 0);
 const alertBadge = (alerts) => (alerts && alerts.length ? `<i class="alert-dot" title="${esc(alerts.map(alertText).join(' · '))}" aria-label="${esc(t('alertsTitle'))}">!</i>` : '');
 const alertBanner = (alerts) => (alerts && alerts.length ? `<div class="alert-banner" role="alert"><b>${icon('alert')}${t('alertsTitle')}</b>${alerts.map((a) => `<span class="ab-chip kind-${a.kind}">${esc(alertText(a))}</span>`).join('')}</div>` : '');
 // SCH-03 appointment flow: booked -> confirmed -> arrived -> in chair -> completed, or no-show / cancelled

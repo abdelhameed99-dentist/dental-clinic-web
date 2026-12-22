@@ -23,11 +23,15 @@ async function openPatient(id, tab = 'chart') {
   const data = await A.copy.patient(id);
   if (!data) { toast(t('m_patientGone'), true); return; }
   releaseBlobs();
+  // WEB-22: another patient (or the patient page opened from elsewhere) starts at its top; on an iPad the list stays beside it,
+  // so the page was left where the last patient was scrolled to, with the name hidden under the top bar. A redraw of the same patient keeps its place.
+  const fresh = A.screen !== 'patient' || A.pid !== id;
   A.pid = id; A.pdata = data; A.tab = TABS.some((x) => x[0] === tab) ? tab : 'chart'; A.ptool = { tooth: '', cat: 'all' };   // (PH-19: the smart search opens the tab that answers)
   // the patient is a page of its own: the phone's Back button (or swipe) returns to the screen it was opened from (PH-23)
   closeSheet();
   if (A.screen !== 'patient') { A.from = A.screen; backPush('patient'); }
   A.screen = 'patient'; A.enter = true; render();
+  if (fresh) window.scrollTo(0, 0);
 }
 
 function heroHtml() {
@@ -130,11 +134,11 @@ function planTab() {
       ${pill(({ planned: 'owe', agreed: 'info', scheduled: 'pink', done: 'ok', declined: 'gray' })[x.status], t(txStatusKey(x.status)))}</div>
       ${x.diagnosis_text ? `<small class="muted">${t('colDiagnosis')}: ${esc(x.diagnosis_text)}</small>` : ''}${txDate(x) ? `<small class="muted">${esc(txDate(x))}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<small class="muted">${t('dcWhy', esc(x.declined_reason))}</small>` : ''}
       <dl class="amounts"><div><dt>${t('colClinic')}</dt><dd>${money(x.clinic_charge)}</dd></div>${x.lab_cost ? `<div class="lab"><dt>${t('colLab')}</dt><dd>${money(x.lab_cost)}</dd></div>` : ''}
-        <div><dt>${t('colTotal')}</dt><dd>${money(x.total)}</dd></div>${x.patient_paid ? `<div><dt>${t('colPaid')}</dt><dd>${money(x.patient_paid)}</dd></div>` : ''}
+        <div><dt>${t('colTotal')}</dt><dd>${money(x.total)}</dd></div>${paidOn(x) ? `<div><dt>${t('colPaid')}</dt><dd>${money(paidOn(x))}</dd></div>` : ''}
         ${x.status !== 'declined' && x.status !== 'planned' ? `<div class="${x.remaining > 0 ? 'owed' : ''}"><dt>${t('colRemaining')}</dt><dd>${money(x.remaining)}</dd></div>` : ''}</dl></div>`;
   return GROUPS.map((g) => { const list = rows.filter((x) => g.of.includes(x.status)); return list.length ? `<section class="card tx-group g-${g.key}"><h3><span class="gh-dot"></span>${t(g.title)}<span class="count">${list.length}</span></h3><p class="muted small">${t(g.hint)}</p>${list.map(card).join('')}</section>` : ''; }).join('')
     + `<section class="card totals">${proposed.length ? `<div class="row"><span class="grow">${t('estimateRow')}</span><b>${money(sumOf(proposed, 'clinic_charge'))}</b></div>` : ''}
-      <div class="row"><span class="grow">${t('billedRow')}</span><b>${money(sumOf(billed, 'total'))}</b></div><div class="row"><span class="grow">${t('colPaid')}</span><b>${money(sumOf(billed, 'patient_paid'))}</b></div>
+      <div class="row"><span class="grow">${t('billedRow')}</span><b>${money(sumOf(billed, 'total'))}</b></div><div class="row"><span class="grow">${t('colPaid')}</span><b>${money(billed.reduce((n, x) => n + paidOn(x), 0))}</b></div>
       <div class="row"><span class="grow">${t('colRemaining')}</span><b>${money(sumOf(billed, 'remaining'))}</b></div></section>`;
 }
 

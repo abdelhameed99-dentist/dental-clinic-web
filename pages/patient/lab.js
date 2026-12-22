@@ -26,7 +26,7 @@ function labCard(o) {
     </div>
     <div class="case-money">
       ${money ? `<div class="cm lab"><h4>${t('labLegend')}</h4><div><span>${t('labCostLbl')}</span><b>${fmtMoney(o.lab_cost)}</b></div><div><span>${t('labPaidLbl')}</span><b>${fmtMoney(o.lab_paid)}</b></div><div><span>${t('labRemainingLbl')}</span><b class="${o.lab_remaining > 0 ? 'owed' : ''}">${fmtMoney(o.lab_remaining)}</b></div></div>` : ''}
-      ${tx ? `<div class="cm clinic"><h4>${t('clinicLegend')}</h4><div><span>${t('colClinic')}</span><b>${fmtMoney(tx.clinic_charge)}</b></div><div><span>${t('paidByPatient')}</span><b>${fmtMoney(tx.patient_paid)}</b></div><div><span>${t('patientRemaining')}</span><b class="${tx.remaining > 0 ? 'owed' : ''}">${fmtMoney(tx.remaining)}</b></div>
+      ${tx ? `<div class="cm clinic"><h4>${t('clinicLegend')}</h4><div><span>${t('colClinic')}</span><b>${fmtMoney(tx.clinic_charge)}</b></div><div><span>${t('paidByPatient')}</span><b>${fmtMoney(paidOn(tx))}</b></div><div><span>${t('patientRemaining')}</span><b class="${tx.remaining > 0 ? 'owed' : ''}">${fmtMoney(tx.remaining)}</b></div>
         <div class="cm-total"><span>${t('totalCaseCost')}</span><b>${fmtMoney(tx.total)}</b></div></div>` : ''}
     </div>
     ${money ? `<div class="lab-pay"><div class="form-row"><label class="field narrow"><span>${t('amount')} (${cur()})</span><input id="lp-amount-${o.id}" type="number" min="0" step="any"></label>
