@@ -64,14 +64,43 @@ const Auth = (() => {
 
   // ---- the screens
   // WEB-10: the browser version first offers to join the clinic (its accounts and records come from the Google Sheet); a new clinic is the second choice
-  function screenJoin() {
+  // WEB-15: a short readable name of this device for the doctor's list of connected devices ("iPhone · Safari")
+  const deviceName = () => {
+    const ua = navigator.userAgent || '';
+    const os = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Browser';
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    return (br ? `${os} · ${br}` : os).slice(0, 60);
+  };
+  // WEB-15: the website knows the clinic's Google Sheet: the doctor signs in once on this device (no connection code)
+  function screenEnroll() {
+    card(`<h1>${t('webEnrollTitle')}</h1><p class="auth-sub">${t('webEnrollSub')}</p>
+      <form id="auth-form">
+        <label class="field">${t('webEnrollLogin')}<input id="a-user" maxlength="60" required dir="auto" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="field">${t('webEnrollPass')}<input id="a-pw" type="password" required dir="ltr" autocomplete="current-password"></label>
+        <p class="auth-err" id="auth-err" hidden></p>
+        <button class="btn auth-go" type="submit">${t('webEnrollBtn')}</button>
+      </form><button class="link" type="button" id="a-code-instead">${t('webEnrollUseCode')}</button><button class="link" type="button" id="a-new">${t('webJoinNew')}</button>`);
+    $('#a-code-instead').onclick = () => screenJoin(true);
+    $('#a-new').onclick = () => screenSetup(true);
+    $('#auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const go = $('.auth-go', root());
+      go.disabled = true; go.textContent = t('webEnrollBusy'); err('');
+      try { await api.webEnroll({ login: val('a-user').trim(), password: $('#a-pw').value, device: deviceName() }); location.reload(); }
+      catch (x) { err(errorText(x)); go.disabled = false; go.textContent = t('webEnrollBtn'); }
+    });
+  }
+
+  function screenJoin(withCode) {
+    if (!withCode && api.web && api.web.hub && api.webEnroll) return screenEnroll();
     card(`<h1>${t('webJoinTitle')}</h1><p class="auth-sub">${t('webJoinSub')}</p>
       <form id="auth-form" autocomplete="off">
         <label class="field">${t('webJoinCode')}<input id="a-code" required dir="ltr" class="mono" placeholder="DCS2.…" autocomplete="off" spellcheck="false"></label>
         <p class="auth-err" id="auth-err" hidden></p>
         <button class="btn auth-go" type="submit">${t('webJoinBtn')}</button>
-      </form><button class="link" type="button" id="a-new">${t('webJoinNew')}</button>`);
+      </form>${api.web && api.web.hub && api.webEnroll ? `<button class="link" type="button" id="a-login-instead">${t('webEnrollUseLogin')}</button>` : ''}<button class="link" type="button" id="a-new">${t('webJoinNew')}</button>`);
     $('#a-new').onclick = () => screenSetup(true);
+    if ($('#a-login-instead')) $('#a-login-instead').onclick = () => screenEnroll();
     $('#auth-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const go = $('.auth-go', root());
@@ -90,7 +119,7 @@ const Auth = (() => {
     card(`<h1>${t('authCreateTitle')}</h1><p class="auth-sub">${t('authCreateSub')}</p>
       <form id="auth-form" autocomplete="off">
         <label class="field">${t('authName')}<input id="a-name" maxlength="60" required></label>
-        <label class="field">${t('authLogin')}<input id="a-user" maxlength="32" required dir="ltr" autocapitalize="off" spellcheck="false"></label>
+        <label class="field">${t('authLogin')}<input id="a-user" maxlength="60" required dir="ltr" autocapitalize="off" spellcheck="false"></label>
         <label class="field">${t('authPassword')}<input id="a-pw" type="password" required dir="ltr"></label>
         <label class="field">${t('authPassword2')}<input id="a-pw2" type="password" required dir="ltr"></label>
         <div class="field"><span>${t('authPicture')}</span>${pickerHtml('builtin:1')}</div>

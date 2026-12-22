@@ -38,6 +38,8 @@ api.replicaTest = (a) => ipcRenderer.invoke('replica:test', a);
 api.replicaConflicts = () => ipcRenderer.invoke('replica:conflicts');
 api.replicaScript = () => ipcRenderer.invoke('replica:script');
 api.replicaCode = () => ipcRenderer.invoke('replica:code');
+api.replicaDevices = () => ipcRenderer.invoke('replica:devices');
+api.replicaForgetDevice = (id) => ipcRenderer.invoke('replica:forgetDevice', id);
 // SEC-01: accounts and sign-in
 api.authState = () => ipcRenderer.invoke('auth:state');
 api.authSetup = (a) => ipcRenderer.invoke('auth:setup', a);
@@ -155,7 +157,7 @@ api.onHistory = (cb) => ipcRenderer.on('history', (_e, dir) => cb(dir));
 contextBridge.exposeInMainWorld('api', api);
 
 };
-  var SCRIPTS = ["core/splash.js?v=0.8.0-mxz93oq8","i18n.js?v=0.8.0-mxz93oq8","core/themes.js?v=0.8.0-mxz93oq8","core/appearance.js?v=0.8.0-mxz93oq8","core/timeline.js?v=0.8.0-mxz93oq8","tooth.js?v=0.8.0-mxz93oq8","core/dom.js?v=0.8.0-mxz93oq8","core/digits.js?v=0.8.0-mxz93oq8","core/format.js?v=0.8.0-mxz93oq8","core/undo.js?v=0.8.0-mxz93oq8","core/state.js?v=0.8.0-mxz93oq8","core/router.js?v=0.8.0-mxz93oq8","core/history.js?v=0.8.0-mxz93oq8","core/choice.js?v=0.8.0-mxz93oq8","core/layout.js?v=0.8.0-mxz93oq8","core/slots.js?v=0.8.0-mxz93oq8","core/modals.js?v=0.8.0-mxz93oq8","core/logo.js?v=0.8.0-mxz93oq8","core/auth.js?v=0.8.0-mxz93oq8","core/smart-search.js?v=0.8.0-mxz93oq8","core/finder.js?v=0.8.0-mxz93oq8","core/contact.js?v=0.8.0-mxz93oq8","pages/dashboard.js?v=0.8.0-mxz93oq8","pages/stat.js?v=0.8.0-mxz93oq8","pages/tasks.js?v=0.8.0-mxz93oq8","pages/followup.js?v=0.8.0-mxz93oq8","pages/quick-photo.js?v=0.8.0-mxz93oq8","pages/finance.js?v=0.8.0-mxz93oq8","pages/patients.js?v=0.8.0-mxz93oq8","pages/schedule.js?v=0.8.0-mxz93oq8","pages/waitlist.js?v=0.8.0-mxz93oq8","pages/settings.js?v=0.8.0-mxz93oq8","pages/settings-prices.js?v=0.8.0-mxz93oq8","pages/settings-medical.js?v=0.8.0-mxz93oq8","pages/settings-messages.js?v=0.8.0-mxz93oq8","pages/settings-layout.js?v=0.8.0-mxz93oq8","pages/settings-autobackup.js?v=0.8.0-mxz93oq8","pages/settings-phone.js?v=0.8.0-mxz93oq8","pages/settings-sheets.js?v=0.8.0-mxz93oq8","pages/settings-trash.js?v=0.8.0-mxz93oq8","pages/settings-users.js?v=0.8.0-mxz93oq8","pages/settings-icon.js?v=0.8.0-mxz93oq8","pages/settings-hours.js?v=0.8.0-mxz93oq8","pages/settings-staff.js?v=0.8.0-mxz93oq8","pages/telegram.js?v=0.8.0-mxz93oq8","pages/whatsapp.js?v=0.8.0-mxz93oq8","pages/chats.js?v=0.8.0-mxz93oq8","pages/settings-ai.js?v=0.8.0-mxz93oq8","pages/assistant.js?v=0.8.0-mxz93oq8","pages/settings-materials.js?v=0.8.0-mxz93oq8","pages/settings-audit.js?v=0.8.0-mxz93oq8","pages/patient/index.js?v=0.8.0-mxz93oq8","pages/patient/details.js?v=0.8.0-mxz93oq8","pages/patient/chart.js?v=0.8.0-mxz93oq8","pages/patient/tooth-photos.js?v=0.8.0-mxz93oq8","pages/patient/treatments.js?v=0.8.0-mxz93oq8","pages/patient/lab.js?v=0.8.0-mxz93oq8","pages/patient/billing.js?v=0.8.0-mxz93oq8","pages/patient/instalments.js?v=0.8.0-mxz93oq8","pages/patient/message.js?v=0.8.0-mxz93oq8","pages/patient/photos.js?v=0.8.0-mxz93oq8","pages/patient/photo-drop.js?v=0.8.0-mxz93oq8","pages/patient/documents.js?v=0.8.0-mxz93oq8","pages/patient/consultation.js?v=0.8.0-mxz93oq8","pages/patient/followup.js?v=0.8.0-mxz93oq8","pages/patient/audit.js?v=0.8.0-mxz93oq8","lightbox.js?v=0.8.0-mxz93oq8","main.js?v=0.8.0-mxz93oq8"];
+  var SCRIPTS = ["core/splash.js?v=0.8.0-mxz9a29b","i18n.js?v=0.8.0-mxz9a29b","core/themes.js?v=0.8.0-mxz9a29b","core/appearance.js?v=0.8.0-mxz9a29b","core/timeline.js?v=0.8.0-mxz9a29b","tooth.js?v=0.8.0-mxz9a29b","core/dom.js?v=0.8.0-mxz9a29b","core/digits.js?v=0.8.0-mxz9a29b","core/format.js?v=0.8.0-mxz9a29b","core/undo.js?v=0.8.0-mxz9a29b","core/state.js?v=0.8.0-mxz9a29b","core/router.js?v=0.8.0-mxz9a29b","core/history.js?v=0.8.0-mxz9a29b","core/choice.js?v=0.8.0-mxz9a29b","core/layout.js?v=0.8.0-mxz9a29b","core/slots.js?v=0.8.0-mxz9a29b","core/modals.js?v=0.8.0-mxz9a29b","core/logo.js?v=0.8.0-mxz9a29b","core/auth.js?v=0.8.0-mxz9a29b","core/smart-search.js?v=0.8.0-mxz9a29b","core/finder.js?v=0.8.0-mxz9a29b","core/contact.js?v=0.8.0-mxz9a29b","pages/dashboard.js?v=0.8.0-mxz9a29b","pages/stat.js?v=0.8.0-mxz9a29b","pages/tasks.js?v=0.8.0-mxz9a29b","pages/followup.js?v=0.8.0-mxz9a29b","pages/quick-photo.js?v=0.8.0-mxz9a29b","pages/finance.js?v=0.8.0-mxz9a29b","pages/patients.js?v=0.8.0-mxz9a29b","pages/schedule.js?v=0.8.0-mxz9a29b","pages/waitlist.js?v=0.8.0-mxz9a29b","pages/settings.js?v=0.8.0-mxz9a29b","pages/settings-prices.js?v=0.8.0-mxz9a29b","pages/settings-medical.js?v=0.8.0-mxz9a29b","pages/settings-messages.js?v=0.8.0-mxz9a29b","pages/settings-layout.js?v=0.8.0-mxz9a29b","pages/settings-autobackup.js?v=0.8.0-mxz9a29b","pages/settings-phone.js?v=0.8.0-mxz9a29b","pages/settings-sheets.js?v=0.8.0-mxz9a29b","pages/settings-trash.js?v=0.8.0-mxz9a29b","pages/settings-users.js?v=0.8.0-mxz9a29b","pages/settings-icon.js?v=0.8.0-mxz9a29b","pages/settings-hours.js?v=0.8.0-mxz9a29b","pages/settings-staff.js?v=0.8.0-mxz9a29b","pages/telegram.js?v=0.8.0-mxz9a29b","pages/whatsapp.js?v=0.8.0-mxz9a29b","pages/chats.js?v=0.8.0-mxz9a29b","pages/settings-ai.js?v=0.8.0-mxz9a29b","pages/assistant.js?v=0.8.0-mxz9a29b","pages/settings-materials.js?v=0.8.0-mxz9a29b","pages/settings-audit.js?v=0.8.0-mxz9a29b","pages/patient/index.js?v=0.8.0-mxz9a29b","pages/patient/details.js?v=0.8.0-mxz9a29b","pages/patient/chart.js?v=0.8.0-mxz9a29b","pages/patient/tooth-photos.js?v=0.8.0-mxz9a29b","pages/patient/treatments.js?v=0.8.0-mxz9a29b","pages/patient/lab.js?v=0.8.0-mxz9a29b","pages/patient/billing.js?v=0.8.0-mxz9a29b","pages/patient/instalments.js?v=0.8.0-mxz9a29b","pages/patient/message.js?v=0.8.0-mxz9a29b","pages/patient/photos.js?v=0.8.0-mxz9a29b","pages/patient/photo-drop.js?v=0.8.0-mxz9a29b","pages/patient/documents.js?v=0.8.0-mxz9a29b","pages/patient/consultation.js?v=0.8.0-mxz9a29b","pages/patient/followup.js?v=0.8.0-mxz9a29b","pages/patient/audit.js?v=0.8.0-mxz9a29b","lightbox.js?v=0.8.0-mxz9a29b","main.js?v=0.8.0-mxz9a29b"];
   var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // a phone opens the phone app (the computer program is made for a big screen); "?computer" keeps the program on a phone
@@ -178,7 +180,7 @@ contextBridge.exposeInMainWorld('api', api);
     if (splash) { splash.textContent = t; splash.hidden = false; }
   }
 
-  var worker = new Worker('web/worker.js?v=0.8.0-mxz93oq8', { type: 'module' });
+  var worker = new Worker('web/worker.js?v=0.8.0-mxz9a29b', { type: 'module' });
   var next = 1, waiting = {}, listeners = {};
   function invoke(channel) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -190,7 +192,7 @@ contextBridge.exposeInMainWorld('api', api);
   }
   worker.onmessage = function (e) {
     var m = e.data || {};
-    if (m.event === 'ready') return start(m.methods, m.kept);
+    if (m.event === 'ready') return start(m.methods, m.kept, m.hub);
     if (m.event === 'failed') { if (m.detail && window.console) console.error(m.detail); return say(m.reason); }
     if (m.event === 'data-changed') return (listeners['data-changed'] || []).forEach(function (cb) { cb({}, m.change); });
     var w = waiting[m.id];
@@ -211,11 +213,12 @@ contextBridge.exposeInMainWorld('api', api);
     methods: [],
   };
 
-  function start(methods, kept) {
+  function start(methods, kept, hub) {
     electron.methods = methods;
     PRELOAD(function (name) { if (name === 'electron') return electron; throw new Error('not in the browser: ' + name); }, { platform: mac ? 'darwin' : 'web' });
-    window.api.web = { kept: kept };
+    window.api.web = { kept: kept, hub: !!hub };
     window.api.webJoin = function (code) { return invoke('web:join', code); };
+    window.api.webEnroll = function (a) { return invoke('web:enroll', a); };   // WEB-15: the doctor's login once, instead of a code
     document.documentElement.classList.add('web');
     // the program's screens, one after the other in their order (as the <script> tags of renderer/index.html)
     (function load(i) {

@@ -28,7 +28,7 @@
       worker = new Worker('../web/worker.js', { type: 'module' });
       worker.onmessage = function (e) {
         var m = e.data || {};
-        if (m.event === 'ready') return ok();
+        if (m.event === 'ready') { S.hub = !!m.hub; return ok(); }
         if (m.event === 'failed') return fail(new Error(m.reason || 'webNoStorage'));
         if (m.event === 'data-changed') return changed();
         var w = waiting[m.id]; if (!w) return;
@@ -43,7 +43,7 @@
   }
 
   // ---- what the computer's copy would hold for this person, read from the phone's own database
-  var S = { setup: false, users: [], pick: null, err: '', busy: false };
+  var S = { setup: false, hub: false, withCode: false, users: [], pick: null, err: '', busy: false };
   function fromObjects(o) {
     var shards = o.shards || {};
     return {
@@ -124,10 +124,18 @@
   var picked = function () { return S.users.filter(function (u) { return u.id === S.pick; })[0] || null; };
   screenLogin = function () {
     var head = '<section class="start">' + langSwitch() + '<img class="logo-img" src="' + esc(brandSrc()) + '" alt="">';
+    if (S.setup && S.hub && !S.withCode) {     // WEB-15: the site knows the clinic's Sheet: the doctor signs in once on this phone
+      return head + '<h1>' + t('webEnrollTitle') + '</h1><p class="muted">' + t('webEnrollSub') + '</p>' + banner(S.err, 'warn') +
+        '<form id="sheet-enroll" novalidate><label class="field"><span>' + t('webEnrollLogin') + '</span><input id="sheet-user" dir="auto" value="' + esc(S.login || '') + '" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60"></label>' +
+        '<label class="field"><span>' + t('webEnrollPass') + '</span><input id="sheet-pass" type="password" dir="ltr" autocomplete="current-password"></label>' +
+        '<button class="btn big" type="submit" ' + (S.busy ? 'disabled' : '') + '>' + t(S.busy ? 'webEnrollBusy' : 'webEnrollBtn') + '</button></form>' +
+        '<button class="btn ghost" type="button" data-sheet-mode="code">' + t('webEnrollUseCode') + '</button>' + signature() + '</section>';
+    }
     if (S.setup) {
       return head + '<h1>' + t('webJoinTitle') + '</h1><p class="muted">' + t('webJoinSub') + '</p>' + banner(S.err, 'warn') +
         '<form id="sheet-join" novalidate><label class="field"><span>' + t('webJoinCode') + '</span><input id="sheet-code" dir="ltr" class="mono" placeholder="DCS2.…" autocomplete="off" autocapitalize="none" spellcheck="false"></label>' +
-        '<button class="btn big" type="submit" ' + (S.busy ? 'disabled' : '') + '>' + t(S.busy ? 'webJoinBusy' : 'webJoinBtn') + '</button></form>' + signature() + '</section>';
+        '<button class="btn big" type="submit" ' + (S.busy ? 'disabled' : '') + '>' + t(S.busy ? 'webJoinBusy' : 'webJoinBtn') + '</button></form>' +
+        (S.hub ? '<button class="btn ghost" type="button" data-sheet-mode="login">' + t('webEnrollUseLogin') + '</button>' : '') + signature() + '</section>';
     }
     var u = picked(), open = !!(u && u.open);
     return head + '<h1>' + t('authWhoTitle') + '</h1>' + banner(S.err, 'warn') +
@@ -141,8 +149,30 @@
   document.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'sheet-who') { S.pick = Number(e.target.value); S.err = ''; render(); }
   });
+  // WEB-15: a short readable name of this phone for the doctor's list of connected devices ("iPhone · Safari")
+  function deviceName() {
+    var ua = navigator.userAgent || '';
+    var os = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Browser';
+    var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    return (br ? os + ' · ' + br : os).slice(0, 60);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-sheet-mode]');
+    if (!b) return;
+    S.withCode = b.getAttribute('data-sheet-mode') === 'code'; S.err = ''; render();
+  });
   document.addEventListener('submit', async function (e) {
     var f = e.target;
+    if (f.id === 'sheet-enroll') {
+      e.preventDefault();
+      var login = (($('#sheet-user') || {}).value || '').trim(), pw = ($('#sheet-pass') || {}).value || '';
+      S.login = login;   // kept on the screen after a wrong try
+      if (!login || !pw) { S.err = t('authWrongLogin'); return render(); }
+      S.busy = true; S.err = ''; render();
+      try { await call('web:enroll', { login: login, password: pw, device: deviceName() }); await loadState(); }
+      catch (x) { S.err = STR[x.message] ? t(x.message) : x.message; }
+      S.busy = false; render();
+    }
     if (f.id === 'sheet-join') {
       e.preventDefault();
       var code = ($('#sheet-code') || {}).value || '';

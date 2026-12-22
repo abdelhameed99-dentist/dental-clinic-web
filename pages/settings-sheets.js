@@ -68,8 +68,24 @@ async function loadSheets() {
       <ul class="phone-devices">${conflicts.map((c) => `<li><span><b>${esc(c.table)}</b><small class="muted">${sheetsReason(c.why)}</small><small class="muted">${esc(fmtDateTime(c.at))}</small></span></li>`).join('')}</ul></div>` : ''}
     ${s.sealed ? '' : `<p class="muted small-note">${t('sheetsNotSealed')}</p>`}
     ${s.role === 'join' ? '' : `<p class="muted small-note">${t('sheetsCodeHint')}</p><div class="form-actions wrap"><button class="btn ghost small" data-act="sheetsCopyCode">${t('sheetsCopyCode')}</button></div>`}
+    ${can('admin.phone') && api.replicaDevices ? `<div class="phone-road" id="sheets-devices"><h4>${t('sheetsDevicesTitle')}</h4><p class="muted small-note">${t('sheetsDevicesHint')}</p><div id="sheets-devices-list"><p class="muted">…</p></div></div>` : ''}
     <div class="form-actions wrap"><button class="btn small" data-act="sheetsSyncNow">${icon('upload')}${t('sheetsSyncNow')}</button>
       <button class="btn ghost small" data-act="sheetsOff">${icon('x')}${t('sheetsTurnOff')}</button></div>`;
+  if ($('#sheets-devices-list')) loadSheetDevices();
+}
+
+// WEB-15: the devices the doctor connected with his login (phones, tablets, browsers); the doctor removes one that is lost or not used any more
+let SHEET_DEVICES = [];
+async function loadSheetDevices() {
+  const el = $('#sheets-devices-list');
+  if (!el) return;
+  let list;
+  try { list = await api.replicaDevices(); } catch { el.innerHTML = `<p class="muted small-note">${t('sheetsDevicesNone')}</p>`; return; }
+  SHEET_DEVICES = Array.isArray(list) ? list : [];
+  el.innerHTML = SHEET_DEVICES.length
+    ? `<ul class="phone-devices">${SHEET_DEVICES.map((d) => `<li><span><b>${esc(d.name || '?')}</b>${d.me ? ` <small class="muted">${t('sheetsDeviceMe')}</small>` : ''}<small class="muted">${t('sheetsDeviceAdded', esc(fmtDateTime(d.at)), esc(d.by || ''))}</small></span>
+        <button class="btn ghost small" data-act="sheetsForgetDevice" data-id="${esc(d.id)}">${icon('x')}${t('sheetsDeviceRemove')}</button></li>`).join('')}</ul>`
+    : `<p class="muted small-note">${t('sheetsDevicesEmpty')}</p>`;
 }
 
 register({
@@ -99,6 +115,13 @@ register({
     toast(t('sheetsOnDone')); await loadSheets();
   }),
   sheetsSyncNow: () => run(async () => { toast(t('sheetsSyncing')); await api.replicaSyncNow(); toast(t('sheetsSynced')); await loadSheets(); }),
+  sheetsForgetDevice: (el) => run(async () => {
+    const id = el && el.dataset ? el.dataset.id : '';
+    const d = SHEET_DEVICES.find((x) => x.id === id);
+    if (!id || !(await confirmDialog(t(d && d.me ? 'sheetsDeviceRemoveMe' : 'sheetsDeviceRemoveConfirm'), t('sheetsDeviceRemove')))) return;
+    try { await api.replicaForgetDevice(id); } catch (e) { toast(errorText(e), true); return; }
+    toast(t('sheetsDeviceRemoved')); await loadSheetDevices();
+  }),
   sheetsOff: () => run(async () => {
     if (!(await confirmDialog(t('sheetsOffConfirm'), t('sheetsTurnOff')))) return;
     await api.replicaDisable(); toast(t('sheetsOffDone')); await loadSheets();

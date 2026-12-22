@@ -1,6 +1,6 @@
 // WEB-10: lets the website open fast and without the internet, and be installed as an app. Every file of the site is kept by the browser;
 // a new version of the site (a new build) replaces them all. The clinic's records are never here: they live in the browser's database.
-const VERSION = '0.8.0-mxz93oq8';
+const VERSION = '0.8.0-mxz9a29b';
 const CACHE = `dental-crm-${VERSION}`;
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'].map((p) => new Request(p, { cache: 'no-cache' }))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
