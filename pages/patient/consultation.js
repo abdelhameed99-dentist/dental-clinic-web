@@ -102,7 +102,7 @@ const aiSection = (c) => `<details class="cons-ai"><summary>${icon('activity')} 
 let STT = null, ASK_READY = false;
 const sttNote = () => (!STT || !STT.available ? t('sttUnavailable') : STT.downloaded ? t('sttLocalNote') : t('sttFirstTime', STT.mb));
 const sttSection = (c) => `<details class="cons-ai cons-stt"${c.transcript ? '' : ' open'}><summary>${icon('mic')} ${t('sttTitle')}</summary>
-    <textarea id="stt-text" class="stt-text" dir="auto" rows="5" maxlength="60000" aria-label="${esc(t('sttTitle'))}" ${c.transcript ? '' : 'hidden'}>${esc(c.transcript || '')}</textarea>
+    <textarea id="stt-text" class="stt-text" dir="auto" rows="5" maxlength="48000" aria-label="${esc(t('sttTitle'))}" ${c.transcript ? '' : 'hidden'}>${esc(c.transcript || '')}</textarea>
     <p class="muted small-note" id="stt-edit-note" ${c.transcript ? '' : 'hidden'}>${t('sttEditNote')}</p>
     <div class="form-actions"><button class="btn${c.transcript ? ' ghost' : ''}" type="button" data-v="stt" ${STT && STT.available ? '' : 'disabled'}>${icon('mic')}${t(c.transcript ? 'sttAgain' : 'sttBtn')}</button>
       <button class="btn${c.transcript ? '' : ' ghost'}" type="button" data-v="sttsum" ${c.transcript ? '' : 'hidden'}>${icon('activity')}${t('sttSumBtn')}</button>

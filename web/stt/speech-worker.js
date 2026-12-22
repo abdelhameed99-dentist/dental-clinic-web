@@ -92,7 +92,7 @@ const ops = {
       post({ event: 'progress', p: { stage: 'listen', seconds } });
       const started = Date.now();
       const out = await pipe(s, { task: 'transcribe', ...(LANGS[lang] ? { language: LANGS[lang] } : {}), chunk_length_s: 30, stride_length_s: 5 });
-      const text = String((out && out.text) || '').replace(/\s+/g, ' ').trim().slice(0, 60000);
+      const text = String((out && out.text) || '').replace(/\s+/g, ' ').trim().slice(0, 48000);
       if (!text) throw new Error('sttNothingHeard');
       return { text, seconds, took_s: Math.round((Date.now() - started) / 1000) };
     });
