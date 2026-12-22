@@ -160,14 +160,28 @@ api.onHistory = (cb) => ipcRenderer.on('history', (_e, dir) => cb(dir));
 contextBridge.exposeInMainWorld('api', api);
 
 };
-  var SCRIPTS = ["core/splash.js?v=0.8.0-mxzbvgqc","i18n.js?v=0.8.0-mxzbvgqc","core/themes.js?v=0.8.0-mxzbvgqc","core/appearance.js?v=0.8.0-mxzbvgqc","core/timeline.js?v=0.8.0-mxzbvgqc","tooth.js?v=0.8.0-mxzbvgqc","core/dom.js?v=0.8.0-mxzbvgqc","core/digits.js?v=0.8.0-mxzbvgqc","core/format.js?v=0.8.0-mxzbvgqc","core/undo.js?v=0.8.0-mxzbvgqc","core/state.js?v=0.8.0-mxzbvgqc","core/router.js?v=0.8.0-mxzbvgqc","core/history.js?v=0.8.0-mxzbvgqc","core/choice.js?v=0.8.0-mxzbvgqc","core/layout.js?v=0.8.0-mxzbvgqc","core/slots.js?v=0.8.0-mxzbvgqc","core/modals.js?v=0.8.0-mxzbvgqc","core/logo.js?v=0.8.0-mxzbvgqc","core/auth.js?v=0.8.0-mxzbvgqc","core/smart-search.js?v=0.8.0-mxzbvgqc","core/finder.js?v=0.8.0-mxzbvgqc","core/contact.js?v=0.8.0-mxzbvgqc","core/dx-round.js?v=0.8.0-mxzbvgqc","pages/dashboard.js?v=0.8.0-mxzbvgqc","pages/stat.js?v=0.8.0-mxzbvgqc","pages/tasks.js?v=0.8.0-mxzbvgqc","pages/followup.js?v=0.8.0-mxzbvgqc","pages/quick-photo.js?v=0.8.0-mxzbvgqc","pages/finance.js?v=0.8.0-mxzbvgqc","pages/patients.js?v=0.8.0-mxzbvgqc","pages/schedule.js?v=0.8.0-mxzbvgqc","pages/waitlist.js?v=0.8.0-mxzbvgqc","pages/settings.js?v=0.8.0-mxzbvgqc","pages/settings-prices.js?v=0.8.0-mxzbvgqc","pages/settings-medical.js?v=0.8.0-mxzbvgqc","pages/settings-messages.js?v=0.8.0-mxzbvgqc","pages/settings-layout.js?v=0.8.0-mxzbvgqc","pages/settings-autobackup.js?v=0.8.0-mxzbvgqc","pages/settings-cloudbackup.js?v=0.8.0-mxzbvgqc","pages/settings-phone.js?v=0.8.0-mxzbvgqc","pages/settings-sheets.js?v=0.8.0-mxzbvgqc","pages/settings-trash.js?v=0.8.0-mxzbvgqc","pages/settings-users.js?v=0.8.0-mxzbvgqc","pages/settings-icon.js?v=0.8.0-mxzbvgqc","pages/settings-hours.js?v=0.8.0-mxzbvgqc","pages/settings-staff.js?v=0.8.0-mxzbvgqc","pages/telegram.js?v=0.8.0-mxzbvgqc","pages/whatsapp.js?v=0.8.0-mxzbvgqc","pages/chats.js?v=0.8.0-mxzbvgqc","pages/settings-ai.js?v=0.8.0-mxzbvgqc","pages/assistant.js?v=0.8.0-mxzbvgqc","pages/settings-materials.js?v=0.8.0-mxzbvgqc","pages/settings-audit.js?v=0.8.0-mxzbvgqc","pages/patient/index.js?v=0.8.0-mxzbvgqc","pages/patient/details.js?v=0.8.0-mxzbvgqc","pages/patient/chart.js?v=0.8.0-mxzbvgqc","pages/patient/tooth-photos.js?v=0.8.0-mxzbvgqc","pages/patient/treatments.js?v=0.8.0-mxzbvgqc","pages/patient/lab.js?v=0.8.0-mxzbvgqc","pages/patient/billing.js?v=0.8.0-mxzbvgqc","pages/patient/instalments.js?v=0.8.0-mxzbvgqc","pages/patient/message.js?v=0.8.0-mxzbvgqc","pages/patient/photos.js?v=0.8.0-mxzbvgqc","pages/patient/photo-drop.js?v=0.8.0-mxzbvgqc","pages/patient/documents.js?v=0.8.0-mxzbvgqc","pages/patient/consultation.js?v=0.8.0-mxzbvgqc","pages/patient/followup.js?v=0.8.0-mxzbvgqc","pages/patient/audit.js?v=0.8.0-mxzbvgqc","lightbox.js?v=0.8.0-mxzbvgqc","main.js?v=0.8.0-mxzbvgqc"];
+  var SCRIPTS = ["core/splash.js?v=0.8.0-mxzceqg0","i18n.js?v=0.8.0-mxzceqg0","core/themes.js?v=0.8.0-mxzceqg0","core/appearance.js?v=0.8.0-mxzceqg0","core/timeline.js?v=0.8.0-mxzceqg0","tooth.js?v=0.8.0-mxzceqg0","core/dom.js?v=0.8.0-mxzceqg0","core/digits.js?v=0.8.0-mxzceqg0","core/format.js?v=0.8.0-mxzceqg0","core/undo.js?v=0.8.0-mxzceqg0","core/state.js?v=0.8.0-mxzceqg0","core/router.js?v=0.8.0-mxzceqg0","core/history.js?v=0.8.0-mxzceqg0","core/choice.js?v=0.8.0-mxzceqg0","core/layout.js?v=0.8.0-mxzceqg0","core/slots.js?v=0.8.0-mxzceqg0","core/modals.js?v=0.8.0-mxzceqg0","core/logo.js?v=0.8.0-mxzceqg0","core/auth.js?v=0.8.0-mxzceqg0","core/smart-search.js?v=0.8.0-mxzceqg0","core/finder.js?v=0.8.0-mxzceqg0","core/contact.js?v=0.8.0-mxzceqg0","core/dx-round.js?v=0.8.0-mxzceqg0","pages/dashboard.js?v=0.8.0-mxzceqg0","pages/stat.js?v=0.8.0-mxzceqg0","pages/tasks.js?v=0.8.0-mxzceqg0","pages/followup.js?v=0.8.0-mxzceqg0","pages/quick-photo.js?v=0.8.0-mxzceqg0","pages/finance.js?v=0.8.0-mxzceqg0","pages/patients.js?v=0.8.0-mxzceqg0","pages/schedule.js?v=0.8.0-mxzceqg0","pages/waitlist.js?v=0.8.0-mxzceqg0","pages/settings.js?v=0.8.0-mxzceqg0","pages/settings-prices.js?v=0.8.0-mxzceqg0","pages/settings-medical.js?v=0.8.0-mxzceqg0","pages/settings-messages.js?v=0.8.0-mxzceqg0","pages/settings-layout.js?v=0.8.0-mxzceqg0","pages/settings-autobackup.js?v=0.8.0-mxzceqg0","pages/settings-cloudbackup.js?v=0.8.0-mxzceqg0","pages/settings-phone.js?v=0.8.0-mxzceqg0","pages/settings-sheets.js?v=0.8.0-mxzceqg0","pages/settings-trash.js?v=0.8.0-mxzceqg0","pages/settings-users.js?v=0.8.0-mxzceqg0","pages/settings-icon.js?v=0.8.0-mxzceqg0","pages/settings-hours.js?v=0.8.0-mxzceqg0","pages/settings-staff.js?v=0.8.0-mxzceqg0","pages/telegram.js?v=0.8.0-mxzceqg0","pages/whatsapp.js?v=0.8.0-mxzceqg0","pages/chats.js?v=0.8.0-mxzceqg0","pages/settings-ai.js?v=0.8.0-mxzceqg0","pages/assistant.js?v=0.8.0-mxzceqg0","pages/settings-materials.js?v=0.8.0-mxzceqg0","pages/settings-audit.js?v=0.8.0-mxzceqg0","pages/patient/index.js?v=0.8.0-mxzceqg0","pages/patient/details.js?v=0.8.0-mxzceqg0","pages/patient/chart.js?v=0.8.0-mxzceqg0","pages/patient/tooth-photos.js?v=0.8.0-mxzceqg0","pages/patient/treatments.js?v=0.8.0-mxzceqg0","pages/patient/lab.js?v=0.8.0-mxzceqg0","pages/patient/billing.js?v=0.8.0-mxzceqg0","pages/patient/instalments.js?v=0.8.0-mxzceqg0","pages/patient/message.js?v=0.8.0-mxzceqg0","pages/patient/photos.js?v=0.8.0-mxzceqg0","pages/patient/photo-drop.js?v=0.8.0-mxzceqg0","pages/patient/documents.js?v=0.8.0-mxzceqg0","pages/patient/consultation.js?v=0.8.0-mxzceqg0","pages/patient/followup.js?v=0.8.0-mxzceqg0","pages/patient/audit.js?v=0.8.0-mxzceqg0","lightbox.js?v=0.8.0-mxzceqg0","main.js?v=0.8.0-mxzceqg0"];
   var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // WEB-16: a phone opens the phone app, an iPad asks once which version (web/device.js); a computer starts the program at once
   if (window.DCRM_DEVICE) window.DCRM_DEVICE.route(begin); else begin();
   function begin() {
     // installed as an app, and opens without the internet
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* the site still works, only not offline */ });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // AI-05g: a new version of the helper can stay "waiting" behind the old one; it is told to take over at once, because only the new one
+        // gives the page the headers for every processor core (speech to text). The page is reloaded for it only while nobody is signed in
+        // (the sign-in screen), so no typing is ever lost; otherwise the next open of the site has it.
+        var nudge = function (w) { if (w) w.postMessage('skipWaiting'); };
+        nudge(reg.waiting);
+        reg.addEventListener('updatefound', function () { var w = reg.installing; if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') nudge(w); }); });
+      }).catch(function () { /* the site still works, only not offline */ });
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        var auth = document.getElementById('auth'), signedOut = !window.api || (auth && !auth.hidden);
+        var once = false; try { once = sessionStorage.getItem('dcrm-isolate') === '1'; sessionStorage.setItem('dcrm-isolate', '1'); } catch (e) { once = true; }
+        if (!self.crossOriginIsolated && signedOut && !once) location.reload();
+      });
+    }
 
     function say(key) {
       var ar = /^ar/.test(navigator.language || '');
@@ -179,7 +193,7 @@ contextBridge.exposeInMainWorld('api', api);
       if (splash) { splash.textContent = t; splash.hidden = false; }
     }
 
-    var worker = new Worker('web/worker.js?v=0.8.0-mxzbvgqc', { type: 'module' });
+    var worker = new Worker('web/worker.js?v=0.8.0-mxzceqg0', { type: 'module' });
     var next = 1, waiting = {}, listeners = {};
     function invoke(channel) {
       var args = Array.prototype.slice.call(arguments, 1);
@@ -221,7 +235,7 @@ contextBridge.exposeInMainWorld('api', api);
     var asError = function (key) { return new Error("Error invoking remote method 'web': Error: " + key); };
     function sttAsk(op, data, transfer) {
       if (!stt) {
-        stt = new Worker('web/stt/speech-worker.js', { type: 'module' });
+        stt = new Worker('web/stt/speech-worker.js?v=0.8.0-mxzceqg0', { type: 'module' });
         stt.onmessage = function (e) {
           var m = e.data || {};
           if (m.event === 'progress') return (listeners['stt:progress'] || []).forEach(function (cb) { cb({}, m.p); });
