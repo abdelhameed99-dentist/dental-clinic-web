@@ -33,7 +33,8 @@ function render() {
   watchTitle(); Motion.enter();
   if (A.celebrate && s === 'today') { A.celebrate = false; setTimeout(Motion.confetti, 350); }
 }
-const asOfText = () => (A.meta && A.meta.generated_at ? t('m_dataAsOf', esc(fmtDateTime(A.meta.generated_at))) : '');
+// WEB-23: the person signed in on this phone, then how fresh the data is ("Nada Hassan · Data as of ...")
+const asOfText = () => { const me = A.clinic && A.clinic.me, who = me && me.name ? `${esc(me.name)} · ` : ''; return A.meta && A.meta.generated_at ? who + t('m_dataAsOf', esc(fmtDateTime(A.meta.generated_at))) : who.replace(/ · $/, ''); };
 function bannersHtml() {
   const out = [];
   if (A.sync.offline) out.push(banner(t('m_offlineBanner'), 'warn'));

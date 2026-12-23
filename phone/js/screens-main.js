@@ -76,7 +76,7 @@ function filtersHtml() {
 const repaintFilters = () => { const f = filtersHtml(); $('#pfilters').innerHTML = f.chips; $('#psort').innerHTML = f.sort; };
 function screenPatients() {
  const f = filtersHtml();
-  return `<div class="list-tools"><div class="searchbar">${icon('search')}<input id="q" type="search" value="${esc(A.q)}" placeholder="${esc(t('m_searchPlaceholder'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+  return `<div class="list-tools"><div class="searchbar">${icon('search')}<input id="q" type="search" value="${esc(A.q)}" placeholder="${esc(t('m_searchPlaceholder'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div><button class="btn small np-btn" data-act="newPatient">${icon('plus')}${t('m_newPatient')}</button>
     <div id="pfilters">${f.chips}</div></div><div id="psort">${f.sort}</div><div id="psmart">${smartHtml()}</div><div id="plist">${listRowsHtml()}</div>`;
 }
 

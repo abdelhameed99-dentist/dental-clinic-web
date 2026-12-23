@@ -10,7 +10,9 @@
 (function () {
   'use strict';
   window.removeEventListener('DOMContentLoaded', boot);   // the phone app's own start (pairing, PIN, the clinic server) is not used here
-  if (STR.m_chatHintSheet) STR.m_chatHintTelegram = STR.m_chatHintSheet;   // TG-01: answers go out from the clinic's Google script, no computer needed
+  if (STR.m_chatHintSheet) STR.m_chatHintTelegram = STR.m_chatHintSheet;
+  // WEB-23: here what the phone does is saved at once, with no clinic computer: the texts say so
+  [['m_deskPaySent', 'm_deskPaySaved'], ['m_deskBookSent', 'm_deskBookSaved'], ['m_deskRefused', 'm_deskRefusedSheet'], ['m_npSent', 'm_npAdded']].forEach(function (x) { if (STR[x[1]]) STR[x[0]] = STR[x[1]]; });   // TG-01: answers go out from the clinic's Google script, no computer needed
 
   // ---- the worker
   var worker = null, next = 1, waiting = {}, ready = null;
@@ -26,7 +28,7 @@
   }
   function startWorker() {
     ready = new Promise(function (ok, fail) {
-      worker = new Worker('../web/worker.js?v=0.8.0-mxzcym53', { type: 'module' });
+      worker = new Worker('../web/worker.js?v=0.8.0-mxzdb67e', { type: 'module' });
       worker.onmessage = function (e) {
         var m = e.data || {};
         if (m.event === 'ready') { S.hub = !!m.hub; return ok(); }
@@ -96,7 +98,8 @@
   // signing out keeps the phone's database (what has not reached the Sheet yet must not be lost)
   eraseEverything = async function () {
     try { await call('auth:signOut'); } catch (e) { /* signed out already */ }
-    A.pairing = A.keys = A.copy = A.pdata = A.pending = null; A.index = []; A.agenda = { visits: [], calls: [] }; A.clinic = {}; A.meta = null; A.desk = []; A.answers = {};
+    A.pairing = A.keys = A.copy = A.pdata = A.pending = A.pid = A.from = A.chatKey = A.smart = null; A.tab = 'chart'; A.q = ''; A.index = [];   // WEB-23: nothing of the last person stays
+    try { clearSheet(); backReset(); } catch (e) { /* none */ } A.agenda = { visits: [], calls: [] }; A.clinic = {}; A.meta = null; A.desk = []; A.answers = {};
     await loadState();
   };
   ACT.disconnect = async function () { await eraseEverything(); A.screen = 'login'; render(); };

@@ -338,3 +338,7 @@ body.typing .chat-screen { height: calc(var(--dvh) - var(--head-h) - 30px); }
 .chat-send { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; }
 .chat-send:active { transform: scale(.94); }
 .chat-hint { font-size: 11.5px; }
+/* WEB-23: the phone's New patient form and its button on the Patients screen */
+.np-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.warn-line { color: var(--orange, #c25e00); font-size: 13px; margin: 6px 0; }
+.list-tools .np-btn { justify-self: start; margin-top: 8px; }

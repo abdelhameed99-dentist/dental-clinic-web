@@ -186,3 +186,44 @@ function deskPickHtml(qs) {
   const rows = (String(qs || '').trim() ? Search.find(A.index, qs) : A.index.slice().sort((a, b) => a.name.localeCompare(b.name))).slice(0, 30);
   return rows.map((e) => `<button type="button" class="item" data-pick="${e.id}" data-name="${esc(e.name)}">${avatar(e.name)}<span class="item-main"><b><span class="nm">${esc(e.name)}</span></b><small>${esc(e.phone || '')}</small></span></button>`).join('') || `<p class="empty">${t('m_noMatches')}</p>`;
 }
+
+// ---- WEB-23: a new patient, added on the phone with the same small form as the computer (name, phone, birth date or age, address).
+// A phone number another patient already has is shown first, and a second press saves anyway (as the computer asks).
+const lastDigits = (s) => Search.toEnglishDigits(s).replace(/\D/g, '').slice(-9);
+ACT.newPatient = () => {
+  let confirmed = false;
+  const sameAs = (phone) => { const d = lastDigits(phone); return d.length >= 7 ? A.index.filter((e) => e.ph && lastDigits(e.ph) === d) : []; };
+  openSheet(`<h3>${icon('plus')}${t('m_newPatient')}</h3>
+    <label class="field"><span>${t('m_npName')}</span><input id="np-name" maxlength="120" autocomplete="off" dir="auto"></label>
+    <p class="error-line" id="np-err" hidden>${t('m_npNeedName')}</p>
+    <label class="field"><span>${t('m_npPhone')}</span><input id="np-phone" type="tel" inputmode="tel" maxlength="40" autocomplete="off" dir="ltr"></label>
+    <div class="np-row"><label class="field"><span>${t('m_npBirthday')}</span><input id="np-birthday" type="date" max="${isoToday()}"></label>
+      <label class="field"><span>${t('m_npAge')}</span><input id="np-age" type="number" inputmode="numeric" min="0" max="130" step="1"></label></div>
+    <label class="field"><span>${t('m_npAddress')}</span><input id="np-address" maxlength="200" autocomplete="off" dir="auto"></label>
+    <p class="warn-line" id="np-same" hidden></p>
+    <div class="sheet-actions"><button class="btn ghost" data-sheet="close">${t('m_cancel')}</button><button class="btn" id="np-send" data-send="1">${icon('check')}${t('m_npSave')}</button></div>`, {
+    cls: 'tall',
+    onClick: async (ev) => {
+      if (!ev.target.closest('[data-send]')) return;
+      const val = (id) => ($(id) || {}).value || '';
+      const name = val('#np-name').trim();
+      if (!name) { $('#np-err').hidden = false; $('#np-name').focus(); return; }
+      const phone = val('#np-phone').trim(), same = confirmed ? [] : sameAs(phone);
+      if (same.length) {
+        confirmed = true;
+        const w = $('#np-same'); w.hidden = false; w.textContent = t('m_npSamePhone', same.map((e) => e.name).join(', '));
+        $('#np-send').innerHTML = `${icon('check')}${esc(t('m_npSaveAnyway'))}`;
+        return;
+      }
+      const birthday = val('#np-birthday');
+      const args = { name, phone, birthday, age: birthday ? '' : val('#np-age'), address: val('#np-address').trim(), confirmDuplicate: confirmed };
+      closeSheet();
+      const before = new Set(A.index.map((e) => e.id));
+      await sendAction('patient_add', args);
+      // done at once (the website's phone app): open the new patient; otherwise it comes with the next copy from the computer
+      const added = A.index.filter((e) => !before.has(e.id) && e.name === name).sort((a, b) => b.id - a.id)[0];
+      if (added) { toast(t('m_npAdded', name)); openPatient(added.id); } else toast(t('m_npSent', name));
+    },
+  });
+  setTimeout(() => { const n = $('#np-name'); if (n) n.focus(); }, 50);
+};

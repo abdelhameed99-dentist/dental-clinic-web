@@ -26,6 +26,7 @@ const dxrSaveSent = () => (A.keys ? DCRMCrypto.sealJson(A.keys, 'dxr-sent', A.dx
 async function dxrSaveDraft() {
   const d = A.dxr.draft;
   if (!d || !d.items.length) { A.dxr.draft = null; await Platform.kv.del(DXR_DRAFT); return; }
+  if (!A.keys) return;   // WEB-23: the website's phone app has no phone key: the draft stays in memory (each finding is saved at once there anyway)
   await Platform.kv.set(DXR_DRAFT, await DCRMCrypto.sealJson(A.keys, 'dxr-draft', d));
 }
 const dxrSaveState = () => (A.keys ? DCRMCrypto.sealJson(A.keys, 'dxr-state', A.dxr.state).then((b) => Platform.kv.set(DXR_STATE, b)) : Promise.resolve()).catch(() => {});
