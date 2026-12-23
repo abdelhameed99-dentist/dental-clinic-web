@@ -216,7 +216,7 @@ const DxRound = (() => {
       return `<button type="button" class="dxr-cell ${cls}" data-x="jump" data-t="${n}" aria-label="${esc(t('tooth'))} ${esc(TN(n))}" ${n === R.tooth ? 'aria-current="true"' : ''}>${esc(TN(n))}${dx ? `<i style="background:${esc(it.dx[0].color || '#8b5e34')}"></i>` : ''}</button>`;
     };
     const sets = `<span class="choice dxr-sets" role="group" aria-label="${esc(t('dxrTeethSet'))}">${dxrSets().map((k) => `<button type="button" class="choice-btn ${R.set === k ? 'on' : ''}" data-x="set" data-v="${k}" aria-pressed="${R.set === k}">${esc(t('dxrSet_' + k))}</button>`).join('')}</span>`;
-    return `<div class="dxr-map" dir="ltr">${sets}${mapRows().map(([a, b]) => `<div class="dxr-row"><span class="half r">${a.map(cell).join('')}</span><i class="mid"></i><span class="half l">${b.map(cell).join('')}</span></div>`).join('')}</div>`;
+    return `<div class="dxr-map" dir="ltr">${sets}<div class="dxr-rows">${mapRows().map(([a, b]) => `<div class="dxr-row"><span class="half r">${a.map(cell).join('')}</span><i class="mid"></i><span class="half l">${b.map(cell).join('')}</span></div>`).join('')}</div></div>`;
   }
   function toothHtml(n, it) {
     const lower = [3, 4, 7, 8].includes(Math.floor(Number(n) / 10)), m = toothMarks(n, it.marks || []);
@@ -228,6 +228,8 @@ const DxRound = (() => {
     const missing = all.find((c) => c.visual === 'missing');
     const list = all.filter((c) => c !== missing);
     const onIds = new Set(it.dx.map((d) => d.catalog_id));
+    // CLN-12b: the missing tooth sits beside the tooth itself, always in sight (never in the list that may scroll)
+    const missBtn = missing ? `<button type="button" class="dxr-f miss ${onIds.has(missing.id) ? 'on' : ''}" data-x="pick" data-id="${missing.id}" style="--c:${esc(missing.color || '#8e8e93')}" ${H.canEdit ? '' : 'disabled'}><kbd>M</kbd><i></i><span>${esc(missing.name)}</span></button>` : '';
     const chip = (c, k) => `<button type="button" class="dxr-f ${onIds.has(c.id) ? 'on' : ''}" data-x="pick" data-id="${c.id}" style="--c:${esc(c.color || '#8b5e34')}" ${H.canEdit ? '' : 'disabled'}>${k ? `<kbd>${k}</kbd>` : ''}<i></i><span>${esc(c.name)}</span></button>`;
     const here = [
       ...it.dx.map((d) => `<span class="dxr-here" style="--c:${esc(d.color || '#8b5e34')}"><i></i><span class="dxr-ht">${esc(d.name)}${d.surfaces ? ` <small>${esc(surfLabel(n, d.surfaces))}</small>` : ''}${d.waiting ? ` <small class="muted">· ${esc(t('dxrWaiting'))}</small>` : ''}</span>${mine.has(d.id) && H.canEdit ? `<button type="button" class="dxr-x" data-x="remove" data-id="${esc(d.id)}" aria-label="${esc(t('remove'))}" title="${esc(t('remove'))}">×</button>` : ''}</span>`),
@@ -245,11 +247,11 @@ const DxRound = (() => {
     // CLN-12: a steady page. The tooth and what it has sit in a box of fixed height, the surfaces keep their place, and every finding is
     // always in the same spot (the list scrolls inside its own box when it is long), so the pointer can stay where it is from tooth to tooth
     return [`<div class="dxr-page steady" data-t="${n}">
-      <div class="dxr-head"><div class="dxr-top"><div class="dxr-num" aria-live="polite"><small>${esc(t('tooth'))}</small><b>${esc(TN(n))}</b><span>${esc(t(quadName(n)))}</span></div>${toothHtml(n, it)}</div>
+      <div class="dxr-head"><div class="dxr-top"><div class="dxr-num" aria-live="polite"><small>${esc(t('tooth'))}</small><b>${esc(TN(n))}</b><span>${esc(t(quadName(n)))}</span></div>${toothHtml(n, it)}${missBtn}</div>
       <div class="dxr-heres">${here.join('') || `<span class="muted">${esc(t('dxrNothingYet'))}</span>`}</div></div>
       ${H.canEdit ? '' : `<p class="dxr-locked">${esc(t('dxrLocked'))}</p>`}
       ${surf}
-      <div class="dxr-fs-box"><div class="dxr-fs">${list.map((c, k) => chip(c, k < 8 ? k + 1 : '')).join('')}${missing ? `<button type="button" class="dxr-f miss ${onIds.has(missing.id) ? 'on' : ''}" data-x="pick" data-id="${missing.id}" style="--c:${esc(missing.color || '#8e8e93')}" ${H.canEdit ? '' : 'disabled'}><kbd>M</kbd><i></i><span>${esc(missing.name)}</span></button>` : ''}</div></div>
+      <div class="dxr-fs-box"><div class="dxr-fs">${list.map((c, k) => chip(c, k < 8 ? k + 1 : '')).join('')}</div></div>
     </div>`, `<div class="dxr-foot"><button type="button" class="btn ghost dxr-back" data-x="back" ${R.index === 0 ? 'disabled' : ''}>${esc(t('dxrBack'))}</button>
       <button type="button" class="btn dxr-next ${has ? '' : 'green'}" data-x="next">${esc(nextLbl)}</button></div>
     <p class="dxr-keys">${esc(t('dxrKeys'))}</p>`];

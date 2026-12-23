@@ -5,7 +5,7 @@
 // site first, and the kept copy is used only without the internet. So a page never gets old and new files mixed, whichever copy of this
 // helper runs it. The page itself is always asked from the site first; a new version of this helper takes over at once (the page's own
 // files never change under it, see above) and removes the old versions' files.
-const VERSION = '0.8.0-my0fwsst';
+const VERSION = '0.8.0-my0gmig7';
 const CACHE = `dental-crm-${VERSION}`;
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'].map((p) => new Request(p, { cache: 'no-cache' }))))); });
 // a new version that stays "waiting" behind the old one is told by the page to take over now (desktop-web/boot.js)
