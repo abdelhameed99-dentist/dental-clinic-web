@@ -54,7 +54,7 @@ function actLine(p) {
     default: return esc(p.kind);
   }
 }
-const actCards = (m, i) => `<div class="act-list">${m.proposals.map((p, j) => `<div class="act-card ${p.state || ''}"><div>${actLine(p)}</div>
+const actCards = (m, i) => `<div class="act-list">${m.proposals.map((p, j) => `<div class="act-card ${p.state || ''}"><div>${actLine(p)}${p.err && !p.state ? `<p class="error-line" role="alert">${esc(p.err)}</p>` : ''}</div>
   <div class="brief-btns">${p.state === 'done' ? `<span class="pill ok">${icon('check')}${t('actDone')}</span>` : p.state === 'dropped' ? `<span class="pill">${t('actDropped')}</span>`
     : `${p.kind === 'restock_material' || p.kind === 'add_material' ? `<label class="act-qty">${t('actQty')} <input type="number" min="0" step="any" id="aq-${i}-${j}" value="${esc(String(p.view.quantity))}"></label>` : ''}<button class="btn small" type="button" data-v="actDo" data-i="${i}" data-j="${j}">${icon('check')}${t(p.kind === 'message_patient' ? 'actOpenWa' : 'actDo')}</button><button class="btn ghost small" type="button" data-v="actDrop" data-i="${i}" data-j="${j}">${t('cancel')}</button>`}</div></div>`).join('')}</div>`;
 const askBubble = (m, i) => `<div class="tg-msg ${m.role === 'user' ? 'out' : ''}"><div class="tg-bubble" dir="auto">${m.thumb ? `<img class="ask-thumb" src="${m.thumb}" alt="">` : ''}${m.brief ? `<b>${t('briefTitle')}</b>\n` : ''}${m.brief && Array.isArray(m.items) ? briefItems(m, i) : esc(m.content)}${Array.isArray(m.proposals) && m.proposals.length ? actCards(m, i) : ''}${m.brief ? `<small>${t('briefNote')}</small>` : ''}${m.used && m.used.length ? `<small>${t('askRead', esc(m.used.map((u) => t('askTool_' + u)).join(' · ')))}</small>` : ''}${m.model ? `<small class="ask-by" dir="ltr">${esc(m.model)}</small>` : ''}</div></div>`;
@@ -173,8 +173,10 @@ async function openAssistant() {
       run(async () => {
         if (b.dataset.v === 'actDrop') { await api.aiDrop(p.id); p.state = 'dropped'; } else {
           const qb = $(`#aq-${b.dataset.i}-${b.dataset.j}`, o);   // AI-09e: the quantity as corrected by the person
-          const r = await api.aiDo(p.id, qb ? { quantity: qb.value } : {});
-          p.state = 'done';
+          let r;
+          try { r = await api.aiDo(p.id, qb ? { quantity: qb.value } : {}); }
+          catch (x) { p.err = errorText(x); askPaint(o); $('#ask-thread', o).scrollTop = top; return; }   // AI-14: the reason stays on the card; it can be pressed again
+          p.state = 'done'; p.err = '';
           if (r && r.whatsapp) await api.contact({ action: 'whatsapp', phone: r.whatsapp.phone, text: r.whatsapp.text });
           else toast(t('actDoneToast'));
         }
