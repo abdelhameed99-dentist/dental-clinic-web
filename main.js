@@ -21,6 +21,9 @@ if (api.onNavigate) api.onNavigate(handleNav);
 // A photo arrived from a phone: the patient's page, the photo count on the dashboard and the patient list show it without anybody refreshing.
 if (api.onDataChanged) api.onDataChanged((c) => {
   if (!APP_READY || !c) return;
+  // CLN-12: the list of findings changed (from a phone, or another device): the open round and the chart offer the new list
+  if (['cat_add', 'cat_hide', 'replica'].includes(c.entity)) reloadCatalogs().then(() => { if (typeof DxRound !== 'undefined' && DxRound.isOpen) DxRound.repaint(); }).catch(() => {});
+  if (c.entity === 'cat_add' || c.entity === 'cat_hide') return;
   if (c.entity === 'replica') {   // SHEETS-02b: records came from another device: the page shows them (not while a window is open or somebody is typing)
     if (document.querySelector('.modal-back') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
     if (S.page === 'patient') return refreshQuiet();

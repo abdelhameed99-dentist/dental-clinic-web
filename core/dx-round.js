@@ -18,15 +18,42 @@ const DXR_QUADS = {
 function dxrOrder(set) {
   const quads = (k) => DXR_QUADS[k].map(([q, a, b]) => DXR_RANGE(q, a, b));
   if (set === 'primary') return quads('primary').flat();
-  if (set === 'mixed') { const a = quads('permanent'), b = quads('primary'); return a.flatMap((x, i) => [...x, ...b[i]]); }
+  if (set === 'mixed' || set === 'both') { const a = quads('permanent'), b = quads('primary'); return a.flatMap((x, i) => [...x, ...b[i]]); }
   return quads('permanent').flat();
 }
-const dxrSets = () => ['permanent', 'primary', 'mixed'];
+const dxrSets = () => ['permanent', 'primary', 'mixed', 'both'];   // (CLN-12: 'both' = both whole sets, for a tooth that came early or late)
+// CLN-12: the teeth of a round by the patient's age. In a mixed mouth (6 to 12 years) each place in the mouth shows the one tooth that is
+// usually there at that age: the adult tooth once it has usually come through, else the baby tooth (a place with no baby tooth and no adult
+// tooth yet, such as the second molar of an 8 year old, is left out). The ages are the usual ones, by place 1 to 8, upper and lower.
+const DXR_ERUPT = { upper: [7, 8, 11, 10, 11, 6, 12, 17], lower: [6, 7, 10, 10, 11, 6, 12, 17] };
+const dxrIsTooth = (n) => { const v = Number(n), q = Math.floor(v / 10), p = v % 10; return Number.isInteger(v) && q >= 1 && q <= 8 && p >= 1 && p <= (q >= 5 ? 5 : 8); };
+// where a tooth is in the round: its quadrant in the doctor's order, then its place from where the quadrant starts (a baby tooth right after
+// the adult tooth of the same place)
+const dxrKey = (n) => {
+  const v = Number(n), q = Math.floor(v / 10), p = v % 10, aq = q > 4 ? q - 4 : q, qi = [2, 1, 3, 4].indexOf(aq);
+  return qi * 20 + (aq === 2 || aq === 3 ? 8 - p : p - 1) * 2 + (q > 4 ? 1 : 0);
+};
+function dxrTeeth(set, age = null, recorded = []) {
+  let order;
+  if (set === 'mixed' && age != null && Number.isFinite(Number(age)) && Number(age) >= 0) {
+    const a = Number(age);
+    order = DXR_QUADS.permanent.flatMap(([q, from, to]) => DXR_RANGE(q, from, to).map((n) => {
+      const pl = Number(n) % 10, e = DXR_ERUPT[q <= 2 ? 'upper' : 'lower'][pl - 1];
+      return a >= e ? n : pl <= 5 ? String((q + 4) * 10 + pl) : null;
+    }).filter(Boolean));
+  } else order = dxrOrder(dxrSets().includes(set) ? set : 'permanent');
+  // a tooth that already has something recorded is never left out of the round
+  for (const n of [...new Set(recorded.map(String))].filter((x) => dxrIsTooth(x) && !order.includes(x))) {
+    const k = order.findIndex((m) => dxrKey(m) > dxrKey(n));
+    order.splice(k < 0 ? order.length : k, 0, n);
+  }
+  return order;
+}
 
 // Where a round stands: which tooth is on the screen, and which teeth were already gone through. `add` saves a finding and is always
 // given the tooth that was on the screen when the finding was chosen, even if the page moves on before the saving has finished.
-function createDxRound({ set = 'permanent', start = null, seen = [], add = async () => null }) {
-  const order = dxrOrder(set);
+function createDxRound({ set = 'permanent', order: given = null, start = null, seen = [], add = async () => null }) {
+  const order = Array.isArray(given) && given.length ? given.map(String) : dxrOrder(set);
   const seenSet = new Set(seen.map(String).filter((n) => order.includes(n)));
   let i = start == null ? 0 : start === 'summary' ? order.length : Math.max(0, order.indexOf(String(start)));
   const r = {
@@ -48,27 +75,53 @@ function createDxRound({ set = 'permanent', start = null, seen = [], add = async
       return Promise.resolve().then(() => add(tooth, catalogId, extra));
     },
     // what is kept so the round can be continued: the tooth it stopped on and the teeth already done
-    state: () => ({ v: 1, set, tooth: i >= order.length ? 'summary' : order[i], seen: r.seen, at: Date.now() }),
+    state: () => ({ v: 1, set, order, tooth: i >= order.length ? 'summary' : order[i], seen: r.seen, at: Date.now() }),
   };
   return r;
 }
+// CLN-12: findings a first examination often needs, offered in the round's list editor (added only when the doctor asks, never twice)
+const DXR_SUGGESTED = [
+  { name_en: 'Existing filling', name_ar: 'حشو موجود', visual: 'filling', color: '#5e5ce6' },
+  { name_en: 'Existing crown', name_ar: 'تاج موجود', visual: 'crown', color: '#bf8f00' },
+  { name_en: 'Root canal treated', name_ar: 'علاج عصب سابق', visual: 'rootcanal', color: '#ff375f' },
+  { name_en: 'Root remnant', name_ar: 'بقايا جذر', visual: 'generic', color: '#a2845e' },
+  { name_en: 'Periapical lesion', name_ar: 'التهاب حول الجذر', visual: 'generic', color: '#ff453a' },
+  { name_en: 'Mobility', name_ar: 'حركة في السن', visual: 'generic', color: '#ff9f0a' },
+  { name_en: 'Calculus or gingivitis', name_ar: 'جير أو التهاب لثة', visual: 'cleaning', color: '#30b0c7' },
+  { name_en: 'Impacted tooth', name_ar: 'سن مدفون', visual: 'generic', color: '#64d2ff' },
+  { name_en: 'Attrition or abrasion', name_ar: 'تآكل', visual: 'generic', color: '#98989d' },
+  { name_en: 'Sensitivity', name_ar: 'حساسية', visual: 'generic', color: '#32d74b' },
+  { name_en: 'Discoloration', name_ar: 'تغير لون', visual: 'generic', color: '#ac8e68' },
+];
+const dxrNameKey = (s) => String(s || '').trim().toLowerCase();
+// the suggestions not in the list yet (by their English or Arabic name)
+const dxrSuggestedMissing = (list) => {
+  const have = new Set(list.flatMap((c) => [dxrNameKey(c.name_en), dxrNameKey(c.name_ar)]).filter(Boolean));
+  return DXR_SUGGESTED.filter((x) => !have.has(dxrNameKey(x.name_en)) && !have.has(dxrNameKey(x.name_ar)));
+};
 // a kept round is offered again for a week; after that a new round starts from the first tooth
 const DXR_KEEP_MS = 7 * 86400000;
 function dxrSaved(raw, now = Date.now()) {
   let s = raw;
   if (typeof raw === 'string') { try { s = JSON.parse(raw); } catch { return null; } }
   if (!s || s.v !== 1 || !dxrSets().includes(s.set) || !(now - Number(s.at) < DXR_KEEP_MS)) return null;
-  const order = dxrOrder(s.set);
+  const order = Array.isArray(s.order) && s.order.length && s.order.length <= 52 && s.order.every(dxrIsTooth) ? s.order.map(String) : dxrOrder(s.set);
   if (s.tooth !== 'summary' && !order.includes(String(s.tooth))) return null;
-  return { set: s.set, tooth: String(s.tooth), seen: (Array.isArray(s.seen) ? s.seen : []).map(String).filter((n) => order.includes(n)), at: Number(s.at) };
+  return { set: s.set, order, tooth: String(s.tooth), seen: (Array.isArray(s.seen) ? s.seen : []).map(String).filter((n) => order.includes(n)), at: Number(s.at) };
 }
 
-if (typeof module === 'object' && module.exports) module.exports = { dxrOrder, createDxRound, dxrSaved, DXR_KEEP_MS };
+if (typeof module === 'object' && module.exports) module.exports = { dxrOrder, dxrTeeth, createDxRound, dxrSaved, DXR_KEEP_MS, DXR_SUGGESTED, dxrSuggestedMissing };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The screen. A host gives:
 //   name                  the patient's name (title)
 //   set                   'permanent' | 'primary' | 'mixed' (what the chart shows)
+//   age                   the patient's age in years, or null (CLN-12: a mixed mouth shows the teeth of that age)
+//   recorded()            the teeth that already have something recorded (always in the round)
+//   canEditList           may this account change the clinic's list of findings (the price list right)
+//   listAdd(item)         adds a finding to the list: { name_en, name_ar, color, visual }; resolves when done
+//   listHide(id)          takes a finding off the list (past records keep it)
+//   listWaiting()         (optional) [{ name }] added on this device and not in the list yet
 //   findings()            [{ id, name, color, visual }] in the order to offer them (the usual ones first)
 //   itemsOf(tooth)        { dx: [{ id, catalog_id, name, color, visual, surfaces, waiting }], tx: [{ name, color, status }], marks: [...] }
 //   canEdit               may this account record diagnoses
@@ -81,7 +134,7 @@ if (typeof module === 'object' && module.exports) module.exports = { dxrOrder, c
 //   onClose()             the round was closed (repaint the chart)
 
 const DxRound = (() => {
-  let H = null, R = null, root = null, more = false, lastAdded = {}, busy = 0, touch = null;
+  let H = null, R = null, root = null, lastAdded = {}, busy = 0, touch = null, editing = false, askHide = null;
   let mine = new Set();   // the findings added in this round: only these can be taken off here (earlier ones are changed on the chart)
   const inflight = new Set();   // a finding being saved: a second tap on it does not save it twice
   const q = (s) => root && root.querySelector(s);
@@ -96,9 +149,10 @@ const DxRound = (() => {
     if (saved) return askResume(saved);
     begin({ set: H.set });
   }
-  function begin({ set, tooth = null, seen = [] }) {
-    R = createDxRound({ set, start: tooth, seen, add: (n, id) => H.add(n, id) });
-    more = false; lastAdded = {}; mine = new Set();
+  const teethFor = (set) => dxrTeeth(set, H.age, H.recorded ? H.recorded() : []);
+  function begin({ set, order = null, tooth = null, seen = [] }) {
+    R = createDxRound({ set, order: order || teethFor(set), start: tooth, seen, add: (n, id) => H.add(n, id) });
+    lastAdded = {}; mine = new Set(); editing = false;
     mount();
     keep();
     paint();
@@ -113,6 +167,7 @@ const DxRound = (() => {
     document.body.appendChild(root);
     document.body.classList.add('overlay-open', 'dxr-open');
     root.addEventListener('click', onClick);
+    root.addEventListener('submit', onSubmit);
     root.addEventListener('touchstart', onTouchStart, { passive: true });
     root.addEventListener('touchend', onTouchEnd);
     window.addEventListener('keydown', onKey, true);   // (before the app's own shortcuts, which listen on the document)
@@ -143,14 +198,25 @@ const DxRound = (() => {
   }
 
   // ---- painting
+  // the small mouth map: the teeth of this round, upper row and lower row, the patient's right on the left. When a place has both its adult
+  // and its baby tooth in the round, the baby teeth get rows of their own (as on the chart)
+  function mapRows() {
+    const place = (n) => Number(n) % 10, quad = (n) => Math.floor(Number(n) / 10), right = (n) => [1, 4, 5, 8].includes(quad(n)), upper = (n) => [1, 2, 5, 6].includes(quad(n));
+    const both = R.order.some((n) => quad(n) > 4 && R.order.includes(String((quad(n) - 4) * 10 + place(n))));
+    const side = (list) => [list.filter(right).sort((a, b) => place(b) - place(a) || quad(a) - quad(b)), list.filter((n) => !right(n)).sort((a, b) => place(a) - place(b) || quad(a) - quad(b))];
+    const groups = both
+      ? [(n) => upper(n) && quad(n) <= 4, (n) => upper(n) && quad(n) > 4, (n) => !upper(n) && quad(n) > 4, (n) => !upper(n) && quad(n) <= 4]
+      : [upper, (n) => !upper(n)];
+    return groups.map((g) => side(R.order.filter(g))).filter(([a, b]) => a.length + b.length);
+  }
   function mapHtml() {
-    const rows = chartRows(R.set).map(([nums]) => nums.map(String).filter((n) => R.order.includes(n))).filter((r) => r.length);
     const cell = (n) => {
       const it = H.itemsOf(n), dx = it.dx.length, gone = it.dx.some((d) => d.visual === 'missing');
       const cls = [n === R.tooth ? 'cur' : '', R.isSeen(n) ? 'seen' : '', dx ? 'has' : '', gone ? 'gone' : ''].join(' ');
       return `<button type="button" class="dxr-cell ${cls}" data-x="jump" data-t="${n}" aria-label="${esc(t('tooth'))} ${esc(TN(n))}" ${n === R.tooth ? 'aria-current="true"' : ''}>${esc(TN(n))}${dx ? `<i style="background:${esc(it.dx[0].color || '#8b5e34')}"></i>` : ''}</button>`;
     };
-    return `<div class="dxr-map" dir="ltr">${rows.map((r) => `<div class="dxr-row">${r.slice(0, r.length / 2).map(cell).join('')}<i class="mid"></i>${r.slice(r.length / 2).map(cell).join('')}</div>`).join('')}</div>`;
+    const sets = `<span class="choice dxr-sets" role="group" aria-label="${esc(t('dxrTeethSet'))}">${dxrSets().map((k) => `<button type="button" class="choice-btn ${R.set === k ? 'on' : ''}" data-x="set" data-v="${k}" aria-pressed="${R.set === k}">${esc(t('dxrSet_' + k))}</button>`).join('')}</span>`;
+    return `<div class="dxr-map" dir="ltr">${sets}${mapRows().map(([a, b]) => `<div class="dxr-row"><span class="half r">${a.map(cell).join('')}</span><i class="mid"></i><span class="half l">${b.map(cell).join('')}</span></div>`).join('')}</div>`;
   }
   function toothHtml(n, it) {
     const lower = [3, 4, 7, 8].includes(Math.floor(Number(n) / 10)), m = toothMarks(n, it.marks || []);
@@ -161,7 +227,6 @@ const DxRound = (() => {
     const n = R.tooth, it = H.itemsOf(n), all = H.findings();
     const missing = all.find((c) => c.visual === 'missing');
     const list = all.filter((c) => c !== missing);
-    const big = list.slice(0, 8), rest = list.slice(8);
     const onIds = new Set(it.dx.map((d) => d.catalog_id));
     const chip = (c, k) => `<button type="button" class="dxr-f ${onIds.has(c.id) ? 'on' : ''}" data-x="pick" data-id="${c.id}" style="--c:${esc(c.color || '#8b5e34')}" ${H.canEdit ? '' : 'disabled'}>${k ? `<kbd>${k}</kbd>` : ''}<i></i><span>${esc(c.name)}</span></button>`;
     const here = [
@@ -170,21 +235,40 @@ const DxRound = (() => {
     ];
     // the surfaces of the finding chosen last on this tooth
     const last = it.dx.find((d) => d.id === lastAdded[n]);
-    const surf = last && H.surfaces && H.canEdit && last.visual !== 'missing' ? `<div class="dxr-surf" role="group" aria-label="${esc(t('surfacesLbl'))}"><span>${esc(t('dxrSurfFor', last.name))}</span>${['M', 'O', 'D', 'B', 'L'].map((k) => {
-      const on = String(last.surfaces || '').includes(k);
-      return `<button type="button" class="${on ? 'on' : ''}" data-x="surf" data-id="${esc(last.id)}" data-s="${k}" aria-pressed="${on}" title="${esc(t('surf_' + k))}">${esc(surfLabel(n, k))}</button>`; }).join('')}</div>` : '';
+    // CLN-12: its place is kept on every tooth (empty when there is nothing to choose), so the findings below never move
+    const surfOn = !!(last && H.surfaces && H.canEdit && last.visual !== 'missing');
+    const surf = `<div class="dxr-surf ${surfOn ? '' : 'off'}" role="group" aria-label="${esc(t('surfacesLbl'))}" ${surfOn ? '' : 'aria-hidden="true"'}><span>${esc(surfOn ? t('dxrSurfFor', last.name) : t('surfacesLbl'))}</span>${['M', 'O', 'D', 'B', 'L'].map((k) => {
+      const on = surfOn && String(last.surfaces || '').includes(k);
+      return surfOn ? `<button type="button" class="${on ? 'on' : ''}" data-x="surf" data-id="${esc(last.id)}" data-s="${k}" aria-pressed="${on}" title="${esc(t('surf_' + k))}">${esc(surfLabel(n, k))}</button>` : `<button type="button" tabindex="-1" disabled>${esc(surfLabel(n, k))}</button>`; }).join('')}</div>`;
     const has = it.dx.length > 0;
     const nextLbl = R.index === R.order.length - 1 ? t('dxrToSummary') : has ? t('dxrNext') : t('dxrHealthy');
-    return [`<div class="dxr-page" data-t="${n}">
-      <div class="dxr-top"><div class="dxr-num" aria-live="polite"><small>${esc(t('tooth'))}</small><b>${esc(TN(n))}</b><span>${esc(t(quadName(n)))}</span></div>${toothHtml(n, it)}</div>
-      <div class="dxr-heres">${here.join('') || `<span class="muted">${esc(t('dxrNothingYet'))}</span>`}</div>
+    // CLN-12: a steady page. The tooth and what it has sit in a box of fixed height, the surfaces keep their place, and every finding is
+    // always in the same spot (the list scrolls inside its own box when it is long), so the pointer can stay where it is from tooth to tooth
+    return [`<div class="dxr-page steady" data-t="${n}">
+      <div class="dxr-head"><div class="dxr-top"><div class="dxr-num" aria-live="polite"><small>${esc(t('tooth'))}</small><b>${esc(TN(n))}</b><span>${esc(t(quadName(n)))}</span></div>${toothHtml(n, it)}</div>
+      <div class="dxr-heres">${here.join('') || `<span class="muted">${esc(t('dxrNothingYet'))}</span>`}</div></div>
       ${H.canEdit ? '' : `<p class="dxr-locked">${esc(t('dxrLocked'))}</p>`}
-      <div class="dxr-fs">${big.map((c, k) => chip(c, k + 1)).join('')}${missing ? `<button type="button" class="dxr-f miss ${onIds.has(missing.id) ? 'on' : ''}" data-x="pick" data-id="${missing.id}" style="--c:${esc(missing.color || '#8e8e93')}" ${H.canEdit ? '' : 'disabled'}><kbd>M</kbd><i></i><span>${esc(missing.name)}</span></button>` : ''}</div>
-      ${rest.length ? `<button type="button" class="dxr-more" data-x="more" aria-expanded="${more}">${esc(more ? t('dxrLess') : t('dxrMore', rest.length))}</button>${more ? `<div class="dxr-fs small">${rest.map((c) => chip(c, '')).join('')}</div>` : ''}` : ''}
       ${surf}
+      <div class="dxr-fs-box"><div class="dxr-fs">${list.map((c, k) => chip(c, k < 8 ? k + 1 : '')).join('')}${missing ? `<button type="button" class="dxr-f miss ${onIds.has(missing.id) ? 'on' : ''}" data-x="pick" data-id="${missing.id}" style="--c:${esc(missing.color || '#8e8e93')}" ${H.canEdit ? '' : 'disabled'}><kbd>M</kbd><i></i><span>${esc(missing.name)}</span></button>` : ''}</div></div>
     </div>`, `<div class="dxr-foot"><button type="button" class="btn ghost dxr-back" data-x="back" ${R.index === 0 ? 'disabled' : ''}>${esc(t('dxrBack'))}</button>
       <button type="button" class="btn dxr-next ${has ? '' : 'green'}" data-x="next">${esc(nextLbl)}</button></div>
     <p class="dxr-keys">${esc(t('dxrKeys'))}</p>`];
+  }
+  // CLN-12: the list of findings, changed from the round (the bin button): take one off (past records keep it), add one, or add the usual ones
+  function editHtml() {
+    const all = H.findings(), waiting = H.listWaiting ? H.listWaiting() : [], sugg = dxrSuggestedMissing([...all, ...waiting]);
+    // the missing tooth stays (the round's own button and the M key); taking one off asks once more on the same spot (a second tap)
+    const row = (c) => `<li class="dxr-ed-row" style="--c:${esc(c.color || '#8b5e34')}"><i></i><span>${esc(c.name)}</span>${c.visual === 'missing' ? '' : String(askHide) === String(c.id)
+      ? `<button type="button" class="btn small danger dxr-ed-yes" data-x="hide" data-id="${esc(c.id)}">${esc(t('dxrListHideYes'))}</button>`
+      : `<button type="button" class="dxr-ed-hide" data-x="hide" data-id="${esc(c.id)}" aria-label="${esc(t('dxrListHide', c.name))}" title="${esc(t('dxrListHide', c.name))}">${typeof icon === 'function' ? icon('trash') : '×'}</button>`}</li>`;
+    const sname = (x) => (typeof LANG !== 'undefined' && LANG === 'ar' ? x.name_ar : x.name_en);
+    return [`<div class="dxr-page dxr-edit">
+      <h2>${esc(t('dxrListTitle'))}</h2><p class="muted small-note">${esc(t('dxrListHint'))}</p>
+      <ul class="dxr-ed-list">${all.map(row).join('')}${waiting.map((w) => `<li class="dxr-ed-row wait"><i></i><span>${esc(w.name)}</span><small class="muted">${esc(t('dxrWaiting'))}</small></li>`).join('')}</ul>
+      <form class="dxr-ed-add" data-x="addform"><label>${esc(t('dxrListNameEn'))}<input name="en" maxlength="60" autocomplete="off" dir="auto"></label><label>${esc(t('dxrListNameAr'))}<input name="ar" maxlength="60" autocomplete="off" dir="auto"></label><button type="submit" class="btn">${esc(t('dxrListAdd'))}</button></form>
+      ${sugg.length ? `<div class="dxr-ed-sh"><h3>${esc(t('dxrListSugg'))}</h3><button type="button" class="btn small dxr-ed-all" data-x="suggall">${esc(t('dxrListAddAll', sugg.length))}</button></div>
+      <div class="dxr-ed-sugg">${sugg.map((x) => `<button type="button" class="dxr-ed-s" data-x="sugg" data-k="${esc(x.name_en)}" style="--c:${esc(x.color)}"><i></i>+ ${esc(sname(x))}</button>`).join('')}</div>` : ''}
+    </div>`, `<div class="dxr-foot"><button type="button" class="btn" data-x="editdone">${esc(t('dxrListDone'))}</button></div>`];
   }
   function summaryHtml() {
     const withDx = R.order.filter((n) => H.itemsOf(n).dx.length), healthy = R.order.filter((n) => R.isSeen(n) && !H.itemsOf(n).dx.length);
@@ -200,21 +284,29 @@ const DxRound = (() => {
   function paint() {
     if (!root || !R) return;
     const pos = R.atSummary ? t('dxrSummary') : t('dxrProgress', R.index + 1, R.order.length);
-    const sets = H.set !== 'permanent' ? `<span class="choice dxr-sets">${dxrSets().map((k) => `<button type="button" class="choice-btn ${R.set === k ? 'on' : ''}" data-x="set" data-v="${k}" aria-pressed="${R.set === k}">${esc(t('dent_' + k))}</button>`).join('')}</span>` : '';
-    const parts = R.atSummary ? summaryHtml() : pageHtml();
+    const parts = editing ? editHtml() : R.atSummary ? summaryHtml() : pageHtml();
     const hadFocus = root.contains(document.activeElement) ? (document.activeElement.dataset || {}).x : null;
-    const scrollY = q('.dxr-body') ? q('.dxr-body').scrollTop : 0, same = q('.dxr-page') && q('.dxr-page').dataset.t === String(R.tooth);
+    const box = q('.dxr-fs-box') || q('.dxr-body'), scrollY = box ? box.scrollTop : 0, same = q('.dxr-page') && q('.dxr-page').dataset.t === String(R.tooth);
+    const edScroll = editing && q('.dxr-edit') ? q('.dxr-body').scrollTop : null;
+    const typed = editing && q('form[data-x="addform"]') ? { en: q('form[data-x="addform"]').elements.en.value, ar: q('form[data-x="addform"]').elements.ar.value, focus: (document.activeElement || {}).name } : null;
     root.innerHTML = `<div class="dxr-card">
       <div class="dxr-bar"><div class="dxr-title"><b>${esc(t('dxrTitle'))}</b><small>${esc(H.name || '')}</small></div>
-        <span class="dxr-pos">${esc(pos)}</span>${sets}
-        ${R.atSummary ? '' : `<button type="button" class="btn ghost small" data-x="summary">${esc(t('dxrSummary'))}</button>`}
+        <span class="dxr-pos">${esc(pos)}</span>
+        ${R.atSummary || editing ? '' : `<button type="button" class="btn ghost small" data-x="summary">${esc(t('dxrSummary'))}</button>`}
+        ${H.canEditList && !editing ? `<button type="button" class="icon-btn dxr-bin" data-x="edit" aria-label="${esc(t('dxrListEdit'))}" title="${esc(t('dxrListEdit'))}">${typeof icon === 'function' ? icon('trash') : '🗑'}</button>` : ''}
         <button type="button" class="icon-btn dxr-close" data-x="close" aria-label="${esc(t('dxrClose'))}" title="${esc(t('dxrClose'))}">×</button></div>
       <div class="dxr-prog"><i style="width:${Math.round((R.seen.length / R.order.length) * 100)}%"></i></div>
-      ${mapHtml()}
-      <div class="dxr-body">${parts[0]}</div>${parts[1]}</div>`;
+      ${editing ? '' : mapHtml()}
+      <div class="dxr-body ${editing || R.atSummary ? '' : 'fixed'}">${parts[0]}</div>${parts[1]}</div>`;
     // the keyboard focus stays in the round (on the same kind of button, else on Next) so Tab and the screen reader keep their place
     if (hadFocus) { const f = q(`[data-x="${hadFocus}"]:not(:disabled)`) || q('[data-x="next"]') || q('[data-x="finish"]'); if (f) f.focus({ preventScroll: true }); }
-    if (same) q('.dxr-body').scrollTop = scrollY;
+    if (typed && q('form[data-x="addform"]')) {   // (a repaint while typing a new finding keeps what was typed, and the cursor)
+      const f = q('form[data-x="addform"]'); f.elements.en.value = typed.en; f.elements.ar.value = typed.ar;
+      if (typed.focus === 'en' || typed.focus === 'ar') f.elements[typed.focus].focus({ preventScroll: true });
+    }
+    if (edScroll != null) q('.dxr-body').scrollTop = edScroll;
+    else if (same && q('.dxr-fs-box')) q('.dxr-fs-box').scrollTop = scrollY;
+    else if (same) q('.dxr-body').scrollTop = scrollY;
     else { const p = q('.dxr-page'); if (p) { p.classList.add('in'); } }
   }
 
@@ -222,7 +314,6 @@ const DxRound = (() => {
   async function leaveThen(fn) {
     const n = R.tooth;
     fn();
-    more = false;
     keep(); paint();
     if (n && n !== R.tooth && H.leave) { try { await H.leave(n); } catch (e) { H.toast(errorOf(e), true); } }
   }
@@ -276,7 +367,7 @@ const DxRound = (() => {
     const b = e.target.closest('[data-x]');
     if (!b || b.disabled) return;
     const x = b.dataset.x;
-    if (x === 'resume') { const s = root._saved; root.innerHTML = ''; return begin({ set: s.set, tooth: s.tooth, seen: s.seen }); }
+    if (x === 'resume') { const s = root._saved; root.innerHTML = ''; return begin({ set: s.set, order: s.order, tooth: s.tooth, seen: s.seen }); }
     if (x === 'restart') { root.innerHTML = ''; return begin({ set: H.set }); }
     if (x === 'close') return close(false);
     if (!R) return;
@@ -288,17 +379,41 @@ const DxRound = (() => {
     if (x === 'pick') return pick(Number(b.dataset.id));
     if (x === 'remove') return remove(isNaN(Number(b.dataset.id)) ? b.dataset.id : Number(b.dataset.id));
     if (x === 'surf') return surf(b.dataset.id, b.dataset.s);
-    if (x === 'more') { more = !more; return paint(); }
+    if (x === 'edit') { editing = true; askHide = null; return paint(); }
+    if (x === 'editdone') { editing = false; askHide = null; return paint(); }
+    if (x === 'hide') {
+      const id = isNaN(Number(b.dataset.id)) ? b.dataset.id : Number(b.dataset.id);
+      if (String(askHide) !== String(id)) { askHide = id; paint(); const y = q('[data-x="hide"].dxr-ed-yes'); if (y) y.focus({ preventScroll: true }); return; }
+      askHide = null;
+      return listDo(() => H.listHide(id));
+    }
+    if (x === 'sugg') { const it = DXR_SUGGESTED.find((y) => y.name_en === b.dataset.k); return it && listDo(() => H.listAdd({ ...it })); }
+    if (x === 'suggall') return listDo(async () => { for (const it of dxrSuggestedMissing([...H.findings(), ...(H.listWaiting ? H.listWaiting() : [])])) await H.listAdd({ ...it }); });
     if (x === 'set' && b.dataset.v !== R.set) {   // another set of teeth: the round goes on from the same tooth when it is in the new set
-      const n = R.tooth, seen = R.seen;
-      R = createDxRound({ set: b.dataset.v, start: n && dxrOrder(b.dataset.v).includes(n) ? n : null, seen, add: (m, id) => H.add(m, id) });
+      const n = R.tooth, seen = R.seen, order = teethFor(b.dataset.v);
+      R = createDxRound({ set: b.dataset.v, order, start: n && order.includes(n) ? n : null, seen, add: (m, id) => H.add(m, id) });
       keep(); return paint();
     }
   }
   // keys: Enter or Space = healthy / next, Backspace = back, the arrows follow the reading direction (as the swipe), 1-8 the findings,
   // M a missing tooth, Escape closes (the round is kept)
+  let listBusy = false;
+  async function listDo(fn) {
+    if (listBusy || !H.canEditList) return;
+    listBusy = true;
+    try { await fn(); } catch (e) { H.toast(errorOf(e), true); } finally { listBusy = false; if (root && R) paint(); }
+  }
+  function onSubmit(e) {
+    const f = e.target.closest('form[data-x="addform"]');
+    if (!f) return;
+    e.preventDefault();
+    const en = f.elements.en.value.trim().slice(0, 60), ar = f.elements.ar.value.trim().slice(0, 60);
+    if (!en && !ar) { f.elements.en.focus(); return; }
+    listDo(async () => { await H.listAdd({ name_en: en || ar, name_ar: ar || en, visual: 'generic', color: '#8b5e34' }); }).then(() => { const g = q('form[data-x="addform"] input'); if (g) g.focus(); });
+  }
   function onKey(e) {
     if (!root) return;
+    if (editing) { if (e.key === 'Escape') { if (askHide != null) askHide = null; else editing = false; paint(); e.preventDefault(); e.stopPropagation(); } else if (e.ctrlKey || e.metaKey) e.stopPropagation(); return; }
     // the app's own shortcuts (Ctrl/Cmd+K finds a patient...) would work behind the round: they wait until it is closed
     if (e.ctrlKey || e.metaKey) { e.stopPropagation(); return; }
     if (e.altKey) return;
@@ -321,7 +436,7 @@ const DxRound = (() => {
   }
   // a swipe turns the page like a book in the screen's language: towards the start of the line for the next tooth
   function onTouchStart(e) {
-    if (e.touches.length !== 1 || e.target.closest('.dxr-map')) { touch = null; return; }
+    if (e.touches.length !== 1 || editing || e.target.closest('.dxr-map')) { touch = null; return; }
     touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() };
   }
   function onTouchEnd(e) {

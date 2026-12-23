@@ -196,8 +196,9 @@ function paintDx() {
 function dxRoundHost() {
   const pid = S.pid;
   const dxName = (d) => (d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description);
-  const rows = chartRows(patientDentition(), [...P.diagnoses, ...P.treatments].map((x) => x.tooth).filter(Boolean));
-  const set = rows.length > 2 ? 'mixed' : rows[0][2] ? 'primary' : 'permanent';
+  // CLN-12: the teeth of the patient's age (not both whole sets); a tooth with something recorded is added by the round itself
+  const set = patientDentition(), age = ageShown(P.p);
+  const recorded = () => (S.pid === pid ? [...P.diagnoses, ...P.treatments].map((x) => x.tooth).filter(Boolean) : []);
   const reload = async () => {
     const list = await api.listDiagnoses(pid);
     if (S.pid !== pid) return;
@@ -206,8 +207,12 @@ function dxRoundHost() {
   };
   const key = 'dxround_' + pid;
   return {
-    name: P.p.name, set, canEdit: can('diagnosis.edit'),
-    findings: () => findings().map((c) => ({ id: c.id, name: cname(c), color: c.color, visual: c.visual })),
+    name: P.p.name, set, age, recorded, canEdit: can('diagnosis.edit'),
+    // CLN-12: the list of findings changed from the round, with the same right as Settings > Prices (taken off = hidden; records keep it)
+    canEditList: can('price.edit'),
+    listAdd: async (c) => { await api.saveCatalogItem({ name_en: c.name_en, name_ar: c.name_ar, kind: 'finding', section: 'clinic', price: 0, color: c.color, visual: c.visual }); await reloadCatalogs(); },
+    listHide: async (id) => { await api.deleteCatalogItem(id); await reloadCatalogs(); },
+    findings: () => findings().map((c) => ({ id: c.id, name: cname(c), name_en: c.name_en, name_ar: c.name_ar, color: c.color, visual: c.visual })),
     itemsOf: (n) => (S.pid !== pid ? { dx: [], tx: [], marks: [] } : {
       dx: P.diagnoses.filter((d) => d.tooth === n && dxLive(d)).map((d) => ({ id: d.id, catalog_id: d.catalog_id, name: dxName(d), color: d.color, visual: d.visual, surfaces: d.surfaces })),
       tx: P.treatments.filter((x) => x.tooth === n).map((x) => ({ name: trName(x), color: x.color, status: t(txStatusKey(x.status)) })),

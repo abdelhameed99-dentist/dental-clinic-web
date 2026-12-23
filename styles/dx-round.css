@@ -1,8 +1,8 @@
 /* CLN-11: the diagnosis round, one tooth per page. Shared by the computer, the website and the phone app (copied by mobile/build.js).
    Fills the window; on a laptop the page sits in a centred card, on a tablet or phone it takes the whole screen. */
 .dxr { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.dxr-card { display: flex; flex-direction: column; width: min(860px, 100%); max-height: min(860px, 100%); background: var(--surface-strong, #fff); color: var(--text); border-radius: 22px; box-shadow: var(--shadow-lift); overflow: hidden; }
-.dxr-ask { height: auto; max-width: 480px; padding: 24px; gap: 10px; }
+.dxr-card { display: flex; flex-direction: column; width: min(860px, 100%); height: min(860px, 100%); max-height: min(860px, 100%); background: var(--surface-strong, #fff); color: var(--text); border-radius: 22px; box-shadow: var(--shadow-lift); overflow: hidden; }
+.dxr-card.dxr-ask { height: auto; max-width: 480px; padding: 24px; gap: 10px; }
 .dxr-ask h2 { margin: 0; font-size: 20px; }
 .dxr-ask-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .dxr-ask-acts .btn { width: 100%; padding: 12px 16px; font-size: 15px; }
@@ -20,6 +20,9 @@
 /* the small mouth map: always the chart's own sides (patient's right on the left), in Arabic too */
 .dxr-map { direction: ltr; display: grid; gap: 3px; justify-items: center; padding: 8px 10px 6px; border-bottom: 1px solid var(--line); }
 .dxr-row { display: flex; gap: 2px; max-width: 100%; }
+.dxr-row .half { display: flex; gap: 2px; flex: 1 1 0; min-width: 0; }
+.dxr-row .half.r { justify-content: flex-end; }
+.dxr-map .dxr-sets { margin-bottom: 4px; }
 .dxr-row .mid { width: 2px; margin: 0 3px; background: var(--line); border-radius: 1px; }
 .dxr-cell { position: relative; min-width: 30px; height: 30px; padding: 0 2px; border-radius: 8px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text2); background: rgb(var(--ink, 0 0 0) / .04); }
 .dxr-cell.seen { color: var(--ink-green, #1f9d42); background: rgba(48, 209, 88, .12); }
@@ -30,9 +33,39 @@
 .dxr-cell.cur { outline: 3px solid var(--blue); outline-offset: 1px; color: var(--blue); background: rgba(10, 132, 255, .14); }
 .dxr-cell.has.cur { color: #fff; background: #8b5e34; }
 
+/* CLN-12: the steady page: nothing in it moves from tooth to tooth; only the list of findings scrolls, inside its own box */
+.dxr-body.fixed { display: flex; flex-direction: column; overflow: clip; min-height: 0; }
+.dxr-page.steady { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.dxr-head { flex: none; }
+.dxr-head .dxr-top { height: 116px; }
+.dxr-head .dxr-heres { height: 64px; min-height: 0; margin: 8px 0 6px; align-content: flex-start; overflow-y: auto; }
+.dxr-surf.off { visibility: hidden; }
+.dxr-fs-box { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; margin: 10px -4px 0; padding: 2px 4px 6px; }
+.dxr-bin { width: 40px; height: 40px; display: grid; place-items: center; }
+.dxr-bin svg { width: 20px; height: 20px; }
+.dxr-edit h2 { margin: 0 0 4px; font-size: 19px; }
+.dxr-edit h3 { margin: 16px 0 8px; font-size: 15px; }
+.dxr-ed-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.dxr-ed-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 6px 4px 12px; border-radius: 12px; background: rgb(var(--ink, 0 0 0) / .04); }
+.dxr-ed-row i { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+.dxr-ed-row span { flex: 1; min-width: 0; font-weight: 600; }
+.dxr-ed-row.wait { opacity: .7; }
+.dxr-ed-hide { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--red, #ff3b30); }
+.dxr-ed-hide:hover { background: rgba(255, 59, 48, .1); }
+.dxr-ed-hide svg { width: 20px; height: 20px; }
+.dxr-ed-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 14px; }
+.dxr-ed-add label { display: grid; gap: 4px; flex: 1 1 180px; font-size: 13px; color: var(--text2); }
+.dxr-ed-add input { min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface, transparent); color: var(--text); font-size: 15px; }
+.dxr-ed-add .btn { min-height: 44px; padding: 8px 18px; }
+.dxr-ed-sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+.dxr-ed-s { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 999px; font-weight: 600; background: color-mix(in srgb, var(--c) 14%, transparent); }
+.dxr-ed-s i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.dxr-ed-sh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 8px; }
+.dxr-ed-sh h3 { margin: 0; }
+.dxr-ed-all { min-height: 40px; padding: 6px 14px; }
 .dxr-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 8px; touch-action: pan-y; }
 .dxr-page.in { animation: dxr-in .22s var(--ease); }
-@keyframes dxr-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes dxr-in { from { opacity: .4; } to { opacity: 1; } }   /* (CLN-12: no sliding: nothing moves under the pointer) */
 @media (prefers-reduced-motion: reduce) { .dxr-page.in { animation: none; } .dxr-prog i { transition: none; } }
 .dxr-top { display: flex; align-items: center; justify-content: center; gap: 22px; }
 .dxr-num { display: grid; justify-items: center; line-height: 1.05; }
@@ -57,7 +90,7 @@
 .dxr-locked { text-align: center; color: var(--ink-orange, #9a5300); font-size: 13px; margin: 0 0 8px; }
 
 /* the findings: big buttons, the usual ones first, numbered for the keyboard */
-.dxr-fs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.dxr-fs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .dxr-fs.small { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-top: 8px; }
 .dxr-f { position: relative; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 12px; border-radius: 14px; text-align: start; font-size: 14.5px; font-weight: 600; color: var(--text); background: rgb(var(--ink, 0 0 0) / .04); border: 2px solid transparent; transition: background-color .15s, border-color .15s, transform .1s; }
 .dxr-fs.small .dxr-f { min-height: 44px; font-size: 13px; }
@@ -70,7 +103,9 @@
 .dxr-f.miss { background: rgba(142, 142, 147, .12); }
 .dxr-f:disabled { opacity: .5; }
 .dxr-more { display: block; margin: 10px auto 0; padding: 8px 14px; border-radius: 10px; font-weight: 600; color: var(--blue); }
-.dxr-surf { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; }
+.dxr-surf { flex: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; height: 44px; margin-top: 6px; }
+.dxr-surf span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dxr-surf button { flex: none; }
 .dxr-surf span { font-size: 13px; color: var(--text2); margin-inline-end: 4px; }
 .dxr-surf button { min-width: 44px; height: 40px; border-radius: 10px; font-weight: 700; background: rgb(var(--ink, 0 0 0) / .05); }
 .dxr-surf button.on { color: #fff; background: var(--blue); }
@@ -85,7 +120,8 @@
   /* CLN-11c: a finger takes a wrong finding off in one tap, and reaches every surface in one row */
   .dxr-here { padding-block: 3px; }
   .dxr-x { width: 40px; height: 40px; margin-block: -4px; font-size: 24px; background: rgb(var(--ink, 0 0 0) / .07); }
-  .dxr-surf span { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
+  .dxr-surf { flex-wrap: wrap; height: 74px; align-content: center; row-gap: 4px; }
+  .dxr-surf span { flex-basis: 100%; text-align: center; margin: 0; }
   .dxr-surf button { min-width: 52px; height: 48px; font-size: 16px; }
 }
 
@@ -111,6 +147,12 @@ body.dxr-open .toasts, body.dxr-open #toasts { z-index: 950; }
 .dxr-start-row .btn { min-height: 48px; padding: 10px 22px; font-size: 15px; }   /* the round's messages (saved, already there, an error) show above it */
 
 /* tablet and phone: the whole screen, bigger targets */
+/* a short screen (a phone on its side, a small window): the page scrolls as a whole so no finding is ever out of reach */
+@media (max-height: 640px) {
+  .dxr-body.fixed { overflow-y: auto; }
+  .dxr-body.fixed .dxr-fs-box { flex: none; min-height: 0; overflow: visible; }
+}
+.dxr-ed-yes { min-height: 40px; padding: 6px 14px; }
 @media (max-width: 760px), (max-height: 620px) {
   .dxr { padding: 0; place-items: stretch; }
   .dxr-card { width: 100%; height: 100%; max-height: none; border-radius: 0; }
@@ -124,6 +166,16 @@ body.dxr-open .toasts, body.dxr-open #toasts { z-index: 950; }
   .dxr-row .mid { margin: 0 2px; }
   .dxr-map { padding: 6px; }
   .dxr-num b { font-size: 52px; }
+  .dxr-head .dxr-top { height: 84px; }
+  .dxr-head .dxr-heres { height: 48px; margin: 4px -12px; padding: 0 12px; flex-wrap: nowrap; justify-content: flex-start; align-items: center; overflow-x: auto; overflow-y: hidden; }
+  .dxr-head .dxr-heres > * { flex: none; }
+  .dxr-head .dxr-heres .dxr-ht { white-space: nowrap; }
+  .dxr-fs-box { margin-top: 6px; }
+  .dxr-surf { flex-wrap: wrap; height: 74px; align-content: center; row-gap: 4px; }
+  .dxr-surf span { flex-basis: 100%; text-align: center; margin: 0; }
+  .dxr-num { min-width: 92px; }
+  .dxr-num span { white-space: nowrap; font-size: 12.5px; }
+  .dxr-map .dxr-sets .choice-btn { padding: 4px 10px; font-size: 12.5px; }
   .dxr .dxr-tooth .tooth svg { width: 48px; height: 80px; }
   .dxr .dxr-tooth .tooth svg.occ { width: 46px; height: 46px; }
   .dxr-body { padding: 10px 12px 6px; }

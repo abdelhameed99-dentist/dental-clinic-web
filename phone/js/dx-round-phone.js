@@ -78,7 +78,6 @@ function phoneDxHost() {
   const cname = (c) => (LANG === 'ar' ? c.name_ar || c.name_en : c.name_en || c.name_ar) || '';
   const draftOf = (n) => (A.dxr.draft && A.dxr.draft.pid === pid ? A.dxr.draft.items.filter((x) => x.tooth === n) : []);
   const P0 = A.pdata;
-  const rows = chartRows(dentitionOf(P0.p, ageShown(P0.p)), [...P0.diagnoses, ...P0.treatments].map((x) => x.tooth).filter(Boolean));
   const asItem = (x, extra = {}) => { const c = cat(x.catalog_id); return { catalog_id: x.catalog_id, name: cname(c), color: c.color, visual: c.visual, surfaces: x.surfaces || '', ...extra }; };
   const itemsOf = (n) => {
     const P = live();
@@ -96,8 +95,16 @@ function phoneDxHost() {
     return { dx, tx: P.treatments.filter((x) => String(x.tooth) === n).map((x) => ({ name: trName(x), color: x.color, status: t(txStatusKey(x.status)) })), marks };
   };
   return {
-    name: P0.p.name, set: rows.length > 2 ? 'mixed' : rows[0][2] ? 'primary' : 'permanent', canEdit: mayDo('diagnosis.edit'),
-    findings: () => findings().map((c) => ({ id: c.id, name: cname(c), color: c.color, visual: c.visual })),
+    // CLN-12: the teeth of the patient's age (the round adds any tooth that already has something recorded)
+    name: P0.p.name, set: dentitionOf(P0.p, ageShown(P0.p)), age: ageShown(P0.p), canEdit: mayDo('diagnosis.edit'),
+    recorded: () => { const P = live(); return P ? [...P.diagnoses, ...P.treatments].map((x) => x.tooth).filter(Boolean) : []; },
+    findings: () => { const hid = new Set(A.desk.filter((x) => x.type === 'cat_hide').map((x) => x.args.id)); return findings().filter((c) => !hid.has(c.id)).map((c) => ({ id: c.id, name: cname(c), name_en: c.name_en, name_ar: c.name_ar, color: c.color, visual: c.visual })); },
+    // CLN-12: the list of findings changed from the round: requests to the clinic, with the price list right (as on the computer)
+    canEditList: mayDo('price.edit'),
+    listAdd: (c) => sendAction('cat_add', { name_en: c.name_en, name_ar: c.name_ar, color: c.color, visual: c.visual }),
+    listHide: (id) => sendAction('cat_hide', { id }),
+    listWaiting: () => A.desk.filter((x) => x.type === 'cat_add' && !findings().some((c) => c.name_en === x.args.name_en || c.name_ar === x.args.name_ar))
+      .map((x) => ({ name: LANG === 'ar' ? x.args.name_ar || x.args.name_en : x.args.name_en || x.args.name_ar, name_en: x.args.name_en, name_ar: x.args.name_ar })),
     itemsOf,
     add: async (n, id) => {
       if (itemsOf(n).dx.some((d) => d.catalog_id === id)) return null;
