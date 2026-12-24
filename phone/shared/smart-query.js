@@ -110,7 +110,7 @@
     'me', 'list', 'find', 'search', 'and', 'or', 'of', 'for', 'in', 'on', 'at', 'to', 'from', 'people', 'any', 'that', 'still', 'their', 'his', 'her', 'them', 'they',
     'there', 'some', 'which', 'yet', 'but', 'also', 'please', 'get', 'give', 'need', 'treatment', 'case', 'money', 'visit', 'appointment', 'than', 'more', 'over',
     'مرضى', 'مريض', 'اللي', 'الذين', 'الذي', 'الي', 'عنده', 'عندهم', 'عندها', 'لديه', 'لديهم', 'له', 'لهم', 'كل', 'اظهر', 'اعرض', 'ورني', 'هات', 'من', 'في', 'و',
-    'او', 'على', 'عن', 'مع', 'الى', 'ده', 'دي', 'دول', 'هو', 'هي', 'هم', 'حالات', 'حاله', 'علاج', 'علاجات', 'لسه', 'بس', 'مين', 'فيه', 'فلوس', 'موعد', 'زياره'].map((w) => norm(w).trim()));
+    'او', 'على', 'عن', 'مع', 'الى', 'ده', 'دي', 'دول', 'هو', 'هي', 'هم', 'حالات', 'حاله', 'علاج', 'علاجات', 'لسه', 'بس', 'مين', 'فيه', 'فلوس', 'مبلغ', 'مبالغ', 'موعد', 'زياره'].map((w) => norm(w).trim()));
 
   // a phrase -> a regular expression on normalised text (whole words, '#' a number, '@' a unit)
   function phraseRe(p) {

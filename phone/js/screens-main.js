@@ -154,7 +154,9 @@ function screenSettings() {
   // the phone copy of the website (Google Sheet): signing out only changes who is using the phone, nothing is erased, so it is offered first, plainly
   const sheet = !!(A.pairing && A.pairing.sheet), me = (A.clinic && A.clinic.me) || {};
   const switchCard = sheet ? `<section class="card"><h3>${t('m_switchTitle')}</h3><p class="muted">${me.name ? t('m_switchNow', esc(me.name)) + ' ' : ''}${t('m_switchText')}</p><button class="btn big" data-act="disconnect">${icon('refresh')}${t('m_switchBtn')}</button></section>` : '';
-  return `${switchCard}<section class="card"><h3>${t('m_langTitle')}</h3>${langSwitch()}</section>
+  // WEB-34: changes set aside after a sync clash on this phone (desktop-web/phone-sheet.js)
+  const aside = sheet ? `<div id="sheet-aside" style="display:contents">${sheetAsideHtml()}</div>` : '';
+  return `${switchCard}${aside}<section class="card"><h3>${t('m_langTitle')}</h3>${langSwitch()}</section>
     ${tabletCard()}
     <section class="card"><h3>${t('m_appearance')}</h3><h4>${t('m_textSize')}</h4><p class="muted small">${t('m_sizeHint')}</p>
       <div class="size-ctl" dir="ltr"><button class="icon-btn" data-act="sizeStep" data-d="-1" aria-label="${esc(t('m_sizeSmaller'))}" ${P.scale <= Prefs.MIN ? 'disabled' : ''}><b>A−</b></button><output class="size-val" aria-live="polite">${fmtNum(P.scale)}%</output><button class="icon-btn" data-act="sizeStep" data-d="1" aria-label="${esc(t('m_sizeBigger'))}" ${P.scale >= Prefs.MAX ? 'disabled' : ''}><b>A+</b></button></div>

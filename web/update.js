@@ -49,9 +49,9 @@
 
   function ar() { var d = document.documentElement; return (d.lang || '').indexOf('ar') === 0 || d.dir === 'rtl'; }
   var T = {
-    ready: ['A new version is ready.', 'فيه نسخة جديدة من البرنامج.'],
+    ready: ['A new version is ready.', 'توجد نسخة جديدة من البرنامج.'],
     update: ['Update', 'حدّث'],
-    finish: ['Finish or close what is open first, then press Update.', 'خلّص أو اقفل اللي مفتوح الأول، وبعدين دوس حدّث.'],
+    finish: ['Finish or close what is open first, then press Update.', 'أنهِ أو أغلق ما هو مفتوح أولًا، ثم اضغط «حدّث».'],
   };
   function say(k) { return T[k][ar() ? 1 : 0]; }
 

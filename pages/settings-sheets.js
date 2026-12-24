@@ -15,9 +15,12 @@ function sheetsPanel() {
 const SHEETS_WHY = { 'delete-kept-local-edit': 'sheetsWhyKept', 'delete-blocked-by-newer-records': 'sheetsWhyBlocked', 'too-big': 'sheetsWhyTooBig', too_big: 'sheetsWhyTooBig', 'bad-field': 'sheetsWhyBadField', bad_field: 'sheetsWhyBadField' };
 // the failures after which the doctor may need the script again (it is replaced in the Sheet and deployed as a new version)
 const SHEETS_SCRIPT_CODES = ['auth', 'old_script', 'not_set_up', 'script'];
-const sheetsReason = (why) => (SHEETS_WHY[why] ? t(SHEETS_WHY[why]) : t('sheetsWhyOther', esc(errorText(why))));
+// WEB-34: never the database's own words: a name or date that is taken, else who could not take it (this device's Sheet, or this device)
+const sheetsReason = ({ why, mine }) => (SHEETS_WHY[why] ? t(SHEETS_WHY[why]) : /UNIQUE constraint/i.test(why) ? t('sheetsWhyTaken') : STR[why] ? t('sheetsWhyOther', esc(errorText(why))) : t(mine ? 'sheetsWhyNotTaken' : 'sheetsWhyNotAdded'));
 // WEB-31: a set-aside change names its kind of record in plain words; a table with no name of its own keeps its raw one
 const sheetsTableName = (table) => (STR['tbl_' + table] ? t('tbl_' + table) : esc(table));
+// WEB-34: one set-aside change: its kind of record, whose it is when that is known, why, and when
+const sheetsAsideList = (list) => `<ul class="phone-devices">${list.map((c) => `<li><span><b>${sheetsTableName(c.table)}${c.patient ? ` · <bdi>${esc(c.patient)}</bdi>` : ''}</b><small class="muted">${sheetsReason(c)}</small><small class="muted">${esc(fmtDateTime(c.at))}</small></span></li>`).join('')}</ul>`;
 // what went wrong, in plain words (the code comes from the connection to the Sheet)
 const sheetsErrText = (e) => (e && STR['sheetsErr_' + e.code] ? t('sheetsErr_' + e.code) : e && e.message ? esc(errorText(e)) : '');
 
@@ -61,13 +64,15 @@ async function loadSheets() {
       ${s.sealed ? '' : `<p class="muted small-note">${t('sheetsNotSealed')}</p>`}`;
     return;
   }
-  const conflicts = s.conflicts ? await api.replicaConflicts() : [];
+  const conflicts = await api.replicaConflicts().catch(() => []);
+  const aside = conflicts.filter((c) => !c.seen), earlier = conflicts.filter((c) => c.seen);   // WEB-34: nothing is deleted; the seen ones are folded away
   el.innerHTML = `<p><b>${t('sheetsOn')}</b> · ${t(s.role === 'join' ? 'sheetsRoleIsJoin' : 'sheetsRoleIsMain')}<br>
       <span class="muted">${s.last ? t('sheetsLast', esc(fmtDateTime(s.last))) : t('sheetsNever')}</span><br>
       <span class="muted">${s.pending ? t('sheetsPending', fmtNum(s.pending)) : t('sheetsAllSent')}</span>${s.waiting ? `<br><span class="muted">${t('sheetsWaiting', fmtNum(s.waiting))}</span>` : ''}</p>
     ${s.error ? `<p class="error-line">${sheetsErrText(s.error)}${s.nextTry ? `<br>${t('sheetsRetry', esc(fmtDateTime(s.nextTry)))}` : ''}</p>${SHEETS_SCRIPT_CODES.includes(s.error.code) ? `<div class="form-actions wrap"><button class="btn ghost small" data-act="sheetsCopyScript">${t('sheetsCopyScript')}</button></div>` : ''}` : ''}
-    ${conflicts.length ? `<div class="phone-road"><h4>${t('sheetsConflicts', conflicts.length)}</h4><p class="muted small-note">${t('sheetsConflictsHint')}</p>
-      <ul class="phone-devices">${conflicts.map((c) => `<li><span><b>${sheetsTableName(c.table)}</b><small class="muted">${sheetsReason(c.why)}</small><small class="muted">${esc(fmtDateTime(c.at))}</small></span></li>`).join('')}</ul></div>` : ''}
+    ${aside.length ? `<div class="phone-road"><h4>${t('sheetsConflicts', fmtNum(aside.length))}</h4><p class="muted small-note">${t('sheetsConflictsHint')}</p>
+      ${sheetsAsideList(aside)}<div class="form-actions wrap"><button class="btn ghost small" data-act="sheetsConflictsSeen" data-upto="${aside[aside.length - 1].n}">${icon('check')}${t('sheetsConflictsSeen')}</button></div></div>` : ''}
+    ${earlier.length ? `<details class="phone-road"><summary>${t('sheetsConflictsEarlier', fmtNum(earlier.length))}</summary>${sheetsAsideList(earlier)}</details>` : ''}
     ${s.sealed ? '' : `<p class="muted small-note">${t('sheetsNotSealed')}</p>`}
     ${s.role === 'join' ? '' : `<p class="muted small-note">${t('sheetsCodeHint')}</p><div class="form-actions wrap"><button class="btn ghost small" data-act="sheetsCopyCode">${t('sheetsCopyCode')}</button></div>`}
     ${can('admin.phone') && api.replicaDevices ? `<div class="phone-road" id="sheets-devices"><h4>${t('sheetsDevicesTitle')}</h4><p class="muted small-note">${t('sheetsDevicesHint')}</p><div id="sheets-devices-list"><p class="muted">…</p></div></div>` : ''}
@@ -117,6 +122,7 @@ register({
     toast(t('sheetsOnDone')); await loadSheets();
   }),
   sheetsSyncNow: () => run(async () => { toast(t('sheetsSyncing')); await api.replicaSyncNow(); toast(t('sheetsSynced')); await loadSheets(); }),
+  sheetsConflictsSeen: (el) => run(async () => { await api.replicaConflictsSeen(Number(el.dataset.upto)); await loadSheets(); }),
   sheetsForgetDevice: (el) => run(async () => {
     const id = el && el.dataset ? el.dataset.id : '';
     const d = SHEET_DEVICES.find((x) => x.id === id);

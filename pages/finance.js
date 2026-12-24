@@ -78,6 +78,7 @@ async function renderFinance(animate) {
       <button type="button" class="stat s-orange ${FIN.open === 'out' ? 'open' : ''}" data-act="finOpen" data-kind="out" title="${esc(t('finClickHint'))}"><div class="stat-icon">${icon('dollar')}</div><div class="stat-num">${fmtMoney(d.money_out)}</div><div class="stat-label">${t('finOut')}</div></button>
       <button type="button" class="stat ${d.profit < 0 ? 's-red' : 's-blue'} ${FIN.open === 'profit' ? 'open' : ''}" data-act="finOpen" data-kind="profit" title="${esc(t('finClickHint'))}"><div class="stat-icon">${icon('activity')}</div><div class="stat-num">${signed(d.profit)}</div><div class="stat-label">${t('finProfit')}</div></button>
     </section>
+    <p class="muted small-note" style="margin:-8px 4px 14px">${t('finInNote')}</p>
     ${FIN.open && FIN.detail ? finDetailHtml(FIN.detail) : ''}
     <div class="fin-grid">
       <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('dollar')}</span>${t('finWhere')}</h3>
@@ -180,7 +181,8 @@ function profitTab() {
       <p class="muted small-note">${t('profExpectedHint', fmtMoney(Math.max(r.remaining, 0)))}</p></section></div>
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('check')}</span>${t('profByTreatment')}</h3>
       ${r.treatments.length ? `<table class="table"><thead><tr><th>${t('tooth')}</th><th>${t('colProcedure')}</th><th>${t('colClinic')}</th><th>${t('colLab')}</th><th>${t('profMaterials')}</th><th>${t('profMargin')}</th></tr></thead><tbody>
-        ${r.treatments.map((x) => `<tr><td>${x.tooth ? `<span class="tooth-badge">${esc(x.tooth)}</span>` : `<span class="muted">${t('general')}</span>`}</td><td>${esc(x.description)}</td><td class="num">${fmtMoney(x.cost)}</td><td class="num">${x.lab_cost ? fmtMoney(x.lab_cost) : '<span class="muted">—</span>'}</td>
-          <td class="num">${x.materials ? fmtMoney(x.materials) : '<span class="muted">—</span>'}</td><td class="num ${x.margin < 0 ? 'owed' : ''}"><b>${signed(x.margin)}</b></td></tr>`).join('')}</tbody></table>`
+        ${r.treatments.map((x) => `<tr><td>${x.tooth ? `<span class="tooth-badge">${esc(x.tooth)}</span>` : `<span class="muted">${t('general')}</span>`}</td><td>${esc(x.description)}</td><td class="num">${fmtMoney(x.cost)}${x.discount_share ? `<br><small class="muted">${t('mDiscount')} ${signed(-x.discount_share)}</small>` : ''}</td><td class="num">${x.lab_cost ? fmtMoney(x.lab_cost) : '<span class="muted">—</span>'}</td>
+          <td class="num">${x.materials ? fmtMoney(x.materials) : '<span class="muted">—</span>'}</td><td class="num ${x.margin < 0 ? 'owed' : ''}"><b>${signed(x.margin)}</b></td></tr>`).join('')}</tbody></table>
+        <p class="muted small-note">${t('profDiscountNote')}</p>`
         : `<p class="empty">${t('profNone')}</p>`}</section>`;
 }

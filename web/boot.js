@@ -36,6 +36,7 @@ api.replicaDisable = () => ipcRenderer.invoke('replica:disable');
 api.replicaSyncNow = () => ipcRenderer.invoke('replica:syncNow');
 api.replicaTest = (a) => ipcRenderer.invoke('replica:test', a);
 api.replicaConflicts = () => ipcRenderer.invoke('replica:conflicts');
+api.replicaConflictsSeen = (upTo) => ipcRenderer.invoke('replica:conflictsSeen', upTo);
 api.replicaScript = () => ipcRenderer.invoke('replica:script');
 api.replicaCode = () => ipcRenderer.invoke('replica:code');
 api.cloudBackupInfo = () => ipcRenderer.invoke('cloudBackup:info');
@@ -160,7 +161,7 @@ api.onHistory = (cb) => ipcRenderer.on('history', (_e, dir) => cb(dir));
 contextBridge.exposeInMainWorld('api', api);
 
 };
-  var SCRIPTS = ["core/splash.js?v=0.8.0-my0ug2c1","i18n.js?v=0.8.0-my0ug2c1","core/themes.js?v=0.8.0-my0ug2c1","core/appearance.js?v=0.8.0-my0ug2c1","core/timeline.js?v=0.8.0-my0ug2c1","tooth.js?v=0.8.0-my0ug2c1","core/dom.js?v=0.8.0-my0ug2c1","core/digits.js?v=0.8.0-my0ug2c1","core/format.js?v=0.8.0-my0ug2c1","core/undo.js?v=0.8.0-my0ug2c1","core/state.js?v=0.8.0-my0ug2c1","core/router.js?v=0.8.0-my0ug2c1","core/history.js?v=0.8.0-my0ug2c1","core/choice.js?v=0.8.0-my0ug2c1","core/layout.js?v=0.8.0-my0ug2c1","core/slots.js?v=0.8.0-my0ug2c1","core/modals.js?v=0.8.0-my0ug2c1","core/logo.js?v=0.8.0-my0ug2c1","core/auth.js?v=0.8.0-my0ug2c1","core/smart-search.js?v=0.8.0-my0ug2c1","core/finder.js?v=0.8.0-my0ug2c1","core/contact.js?v=0.8.0-my0ug2c1","core/dx-round.js?v=0.8.0-my0ug2c1","core/sync-status.js?v=0.8.0-my0ug2c1","pages/dashboard.js?v=0.8.0-my0ug2c1","pages/stat.js?v=0.8.0-my0ug2c1","pages/tasks.js?v=0.8.0-my0ug2c1","pages/followup.js?v=0.8.0-my0ug2c1","pages/quick-photo.js?v=0.8.0-my0ug2c1","pages/finance.js?v=0.8.0-my0ug2c1","pages/patients.js?v=0.8.0-my0ug2c1","pages/schedule.js?v=0.8.0-my0ug2c1","pages/waitlist.js?v=0.8.0-my0ug2c1","pages/settings.js?v=0.8.0-my0ug2c1","pages/settings-prices.js?v=0.8.0-my0ug2c1","pages/settings-medical.js?v=0.8.0-my0ug2c1","pages/settings-messages.js?v=0.8.0-my0ug2c1","pages/settings-layout.js?v=0.8.0-my0ug2c1","pages/settings-autobackup.js?v=0.8.0-my0ug2c1","pages/settings-cloudbackup.js?v=0.8.0-my0ug2c1","pages/settings-phone.js?v=0.8.0-my0ug2c1","pages/settings-sheets.js?v=0.8.0-my0ug2c1","pages/settings-trash.js?v=0.8.0-my0ug2c1","pages/settings-users.js?v=0.8.0-my0ug2c1","pages/settings-icon.js?v=0.8.0-my0ug2c1","pages/settings-hours.js?v=0.8.0-my0ug2c1","pages/settings-staff.js?v=0.8.0-my0ug2c1","pages/telegram.js?v=0.8.0-my0ug2c1","pages/whatsapp.js?v=0.8.0-my0ug2c1","pages/chats.js?v=0.8.0-my0ug2c1","pages/settings-ai.js?v=0.8.0-my0ug2c1","pages/assistant.js?v=0.8.0-my0ug2c1","pages/settings-materials.js?v=0.8.0-my0ug2c1","pages/settings-audit.js?v=0.8.0-my0ug2c1","pages/patient/index.js?v=0.8.0-my0ug2c1","pages/patient/details.js?v=0.8.0-my0ug2c1","pages/patient/chart.js?v=0.8.0-my0ug2c1","pages/patient/tooth-photos.js?v=0.8.0-my0ug2c1","pages/patient/treatments.js?v=0.8.0-my0ug2c1","pages/patient/lab.js?v=0.8.0-my0ug2c1","pages/patient/billing.js?v=0.8.0-my0ug2c1","pages/patient/instalments.js?v=0.8.0-my0ug2c1","pages/patient/message.js?v=0.8.0-my0ug2c1","pages/patient/photos.js?v=0.8.0-my0ug2c1","pages/patient/photo-drop.js?v=0.8.0-my0ug2c1","pages/patient/documents.js?v=0.8.0-my0ug2c1","pages/patient/consultation.js?v=0.8.0-my0ug2c1","pages/patient/followup.js?v=0.8.0-my0ug2c1","pages/patient/audit.js?v=0.8.0-my0ug2c1","lightbox.js?v=0.8.0-my0ug2c1","main.js?v=0.8.0-my0ug2c1"];
+  var SCRIPTS = ["core/splash.js?v=0.8.0-my0vnw15","i18n.js?v=0.8.0-my0vnw15","core/themes.js?v=0.8.0-my0vnw15","core/appearance.js?v=0.8.0-my0vnw15","core/timeline.js?v=0.8.0-my0vnw15","tooth.js?v=0.8.0-my0vnw15","core/dom.js?v=0.8.0-my0vnw15","core/digits.js?v=0.8.0-my0vnw15","core/format.js?v=0.8.0-my0vnw15","core/undo.js?v=0.8.0-my0vnw15","core/state.js?v=0.8.0-my0vnw15","core/router.js?v=0.8.0-my0vnw15","core/history.js?v=0.8.0-my0vnw15","core/choice.js?v=0.8.0-my0vnw15","core/layout.js?v=0.8.0-my0vnw15","core/slots.js?v=0.8.0-my0vnw15","core/modals.js?v=0.8.0-my0vnw15","core/logo.js?v=0.8.0-my0vnw15","core/auth.js?v=0.8.0-my0vnw15","core/smart-search.js?v=0.8.0-my0vnw15","core/finder.js?v=0.8.0-my0vnw15","core/contact.js?v=0.8.0-my0vnw15","core/dx-round.js?v=0.8.0-my0vnw15","core/sync-status.js?v=0.8.0-my0vnw15","pages/dashboard.js?v=0.8.0-my0vnw15","pages/stat.js?v=0.8.0-my0vnw15","pages/tasks.js?v=0.8.0-my0vnw15","pages/followup.js?v=0.8.0-my0vnw15","pages/quick-photo.js?v=0.8.0-my0vnw15","pages/finance.js?v=0.8.0-my0vnw15","pages/patients.js?v=0.8.0-my0vnw15","pages/schedule.js?v=0.8.0-my0vnw15","pages/waitlist.js?v=0.8.0-my0vnw15","pages/settings.js?v=0.8.0-my0vnw15","pages/settings-prices.js?v=0.8.0-my0vnw15","pages/settings-medical.js?v=0.8.0-my0vnw15","pages/settings-messages.js?v=0.8.0-my0vnw15","pages/settings-layout.js?v=0.8.0-my0vnw15","pages/settings-autobackup.js?v=0.8.0-my0vnw15","pages/settings-cloudbackup.js?v=0.8.0-my0vnw15","pages/settings-phone.js?v=0.8.0-my0vnw15","pages/settings-sheets.js?v=0.8.0-my0vnw15","pages/settings-trash.js?v=0.8.0-my0vnw15","pages/settings-users.js?v=0.8.0-my0vnw15","pages/settings-icon.js?v=0.8.0-my0vnw15","pages/settings-hours.js?v=0.8.0-my0vnw15","pages/settings-staff.js?v=0.8.0-my0vnw15","pages/telegram.js?v=0.8.0-my0vnw15","pages/whatsapp.js?v=0.8.0-my0vnw15","pages/chats.js?v=0.8.0-my0vnw15","pages/settings-ai.js?v=0.8.0-my0vnw15","pages/assistant.js?v=0.8.0-my0vnw15","pages/settings-materials.js?v=0.8.0-my0vnw15","pages/settings-audit.js?v=0.8.0-my0vnw15","pages/patient/index.js?v=0.8.0-my0vnw15","pages/patient/details.js?v=0.8.0-my0vnw15","pages/patient/chart.js?v=0.8.0-my0vnw15","pages/patient/tooth-photos.js?v=0.8.0-my0vnw15","pages/patient/treatments.js?v=0.8.0-my0vnw15","pages/patient/lab.js?v=0.8.0-my0vnw15","pages/patient/billing.js?v=0.8.0-my0vnw15","pages/patient/instalments.js?v=0.8.0-my0vnw15","pages/patient/message.js?v=0.8.0-my0vnw15","pages/patient/photos.js?v=0.8.0-my0vnw15","pages/patient/photo-drop.js?v=0.8.0-my0vnw15","pages/patient/documents.js?v=0.8.0-my0vnw15","pages/patient/consultation.js?v=0.8.0-my0vnw15","pages/patient/followup.js?v=0.8.0-my0vnw15","pages/patient/audit.js?v=0.8.0-my0vnw15","lightbox.js?v=0.8.0-my0vnw15","main.js?v=0.8.0-my0vnw15"];
   var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // WEB-16: a phone opens the phone app, an iPad asks once which version (web/device.js); a computer starts the program at once
@@ -186,14 +187,14 @@ contextBridge.exposeInMainWorld('api', api);
     function say(key) {
       var ar = /^ar/.test(navigator.language || '');
       var t = {
-        webOtherTab: ar ? 'البرنامج مفتوح في صفحة تانية في المتصفح ده. اقفلها وحدّث الصفحة دي.' : 'The program is already open in another tab of this browser. Close it, then reload this page.',
-        webNoStorage: ar ? 'المتصفح ده مش بيسمح للموقع يحفظ البيانات. افتحه في Chrome أو Edge أو Safari عادي (مش نافذة خاصة).' : 'This browser does not let the site keep data. Open it in Chrome, Edge or Safari (not a private window).',
+        webOtherTab: ar ? 'البرنامج مفتوح في صفحة أخرى في هذا المتصفح. أغلقها ثم حدّث هذه الصفحة.' : 'The program is already open in another tab of this browser. Close it, then reload this page.',
+        webNoStorage: ar ? 'هذا المتصفح لا يسمح للموقع بحفظ البيانات. افتحه في Chrome أو Edge أو Safari العادي (وليس في نافذة خاصة).' : 'This browser does not let the site keep data. Open it in Chrome, Edge or Safari (not a private window).',
       }[key] || key;
       var splash = document.getElementById('webBootMessage');
       if (splash) { splash.textContent = t; splash.hidden = false; }
     }
 
-    var worker = new Worker('web/worker.js?v=0.8.0-my0ug2c1', { type: 'module' });
+    var worker = new Worker('web/worker.js?v=0.8.0-my0vnw15', { type: 'module' });
     var next = 1, waiting = {}, listeners = {};
     function invoke(channel) {
       var args = Array.prototype.slice.call(arguments, 1);
@@ -235,7 +236,7 @@ contextBridge.exposeInMainWorld('api', api);
     var asError = function (key) { return new Error("Error invoking remote method 'web': Error: " + key); };
     function sttAsk(op, data, transfer) {
       if (!stt) {
-        stt = new Worker('web/stt/speech-worker.js?v=0.8.0-my0ug2c1', { type: 'module' });
+        stt = new Worker('web/stt/speech-worker.js?v=0.8.0-my0vnw15', { type: 'module' });
         stt.onmessage = function (e) {
           var m = e.data || {};
           if (m.event === 'progress') return (listeners['stt:progress'] || []).forEach(function (cb) { cb({}, m.p); });

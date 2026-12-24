@@ -32,7 +32,7 @@
   }
   function startWorker() {
     ready = new Promise(function (ok, fail) {
-      worker = new Worker('../web/worker.js?v=0.8.0-my0ug2c1', { type: 'module' });
+      worker = new Worker('../web/worker.js?v=0.8.0-my0vnw15', { type: 'module' });
       worker.onmessage = function (e) {
         var m = e.data || {};
         if (m.event === 'ready') { S.hub = !!m.hub; return ok(); }
@@ -92,14 +92,47 @@
     return '<p>' + when + '</p><p class="muted">' + t('m_patientsCount', fmtNum(A.index.length)) + '</p>' +
       (st.pending > 0 ? '<p class="muted">' + t('m_sheetPending', fmtNum(st.pending)) + '</p>' : '');
   };
+  // ---- WEB-34: changes set aside after a sync clash are seen where they happened: on this phone. The doctor sees each one and puts them away as
+  // "seen" (nothing is deleted or tried again); the assistant sees how many there are and tells the doctor.
+  var isDoctor = function () { return !!(A.clinic && A.clinic.me && A.clinic.me.role === 'doctor'); };
+  async function loadAside() { S.aside = isDoctor() ? await call('replica:conflicts') : []; }
+  var ASIDE_WHY = { 'delete-kept-local-edit': 'm_asideKept', 'delete-blocked-by-newer-records': 'm_asideBlocked', 'too-big': 'm_asideTooBig', too_big: 'm_asideTooBig', 'bad-field': 'm_asideBadField', bad_field: 'm_asideBadField' };
+  var asideRow = function (c) {
+    var why = ASIDE_WHY[c.why] || (/UNIQUE constraint/i.test(c.why) ? 'm_asideTaken' : 'm_asideOther');
+    // what to do about it: a delete that was not done, a change the Sheet did not take, or one from another device that is not on this phone
+    var todo = /^delete-/.test(c.why) ? 'm_asideDeleteAgain' : c.mine ? 'm_asideHere' : 'm_asideNotAdded';
+    return '<div class="g-row"><span class="g-txt"><b>' + (STR['tbl_' + c.table] ? t('tbl_' + c.table) : esc(c.table)) + (c.patient ? ' · <bdi>' + esc(c.patient) + '</bdi>' : '') + '</b>' +
+      '<small>' + t(why) + '</small><small>' + t(todo) + '</small><small>' + esc(fmtDateTime(c.at)) + '</small></span></div>';
+  };
+  // Settings, under "Change user" (screens-main.js)
+  window.sheetAsideHtml = function () {
+    var card = function (n, body) { return '<section class="card"><h3>' + t('m_asideTitle', fmtNum(n)) + '</h3>' + body + '</section>'; };
+    if (!isDoctor()) { var n = (S.st && S.st.conflicts) || 0; return n ? card(n, '<p class="muted">' + t('m_sheetTellDoctor') + '</p>') : ''; }
+    var all = S.aside || [], fresh = all.filter(function (c) { return !c.seen; }), earlier = all.filter(function (c) { return c.seen; });
+    if (!all.length) return '';
+    var list = function (rows) { return '<div class="group">' + rows.map(asideRow).join('') + '</div>'; };
+    return card(fresh.length, (fresh.length ? list(fresh) + '<button class="btn wide" data-act="sheetAsideSeen" data-upto="' + fresh[fresh.length - 1].n + '">' + icon('check') + t('m_asideSeen') + '</button>' : '') +
+      (earlier.length ? '<details class="forgot"><summary>' + t('m_asideEarlier', fmtNum(earlier.length)) + '</summary>' + list(earlier) + '</details>' : ''));
+  };
+  ACT.sheetAsideSeen = async function (el) {
+    try { note(await call('replica:conflictsSeen', Number(el.dataset.upto))); await loadAside(); } catch (e) { toast(deskWhy(e.message), true); }
+    repaintStatus();
+  };
   function repaintStatus() {
-    var now = bannersHtml() + '|' + window.sheetDataHtml() + '|' + lastAt();
+    var now = bannersHtml() + '|' + window.sheetDataHtml() + '|' + window.sheetAsideHtml() + '|' + lastAt();
     if (now === shown) return;
     shown = now;
     renderHeader();
     var box = $('#sheet-data'); if (box) box.innerHTML = window.sheetDataHtml();
+    var aside = $('#sheet-aside'); if (aside) aside.innerHTML = window.sheetAsideHtml();
   }
-  function takeStatus(st) { if (!A.pairing) return; note(st); repaintStatus(); }
+  async function takeStatus(st) {
+    if (!A.pairing) return;
+    var before = S.st && S.st.conflicts;
+    note(st);
+    if (st && st.conflicts !== before) await loadAside().catch(function () {});
+    repaintStatus();
+  }
   function exchange() { return call('phone:sync').then(takeStatus).catch(function () {}); }
   // the database sends and receives by itself too (every minute, and a few seconds after a save): the screen asks how that went
   setInterval(function () { if (A.pairing && !document.hidden) call('replica:status').then(takeStatus).catch(function () {}); }, 5000);
@@ -116,6 +149,7 @@
     TOOTH_SYSTEM = ['universal', 'palmer'].indexOf(A.clinic.tooth_numbering) >= 0 ? A.clinic.tooth_numbering : 'fdi';
     A.meta = { snapshot_id: 'load-' + (++loads) };   // (the smart search reads the patients again after each load)
     note(st);
+    await loadAside().catch(function () {});
     A.byId = null;
   };
   // "refresh": an exchange with the Google Sheet, then the copy again. No problem stops the work (it waits on the phone), but each is said:
@@ -157,7 +191,7 @@
   eraseEverything = async function () {
     try { await call('auth:signOut'); } catch (e) { /* signed out already */ }
     A.pairing = A.keys = A.copy = A.pdata = A.pending = A.pid = A.from = A.chatKey = A.smart = null; A.tab = 'chart'; A.q = ''; A.index = [];   // WEB-23: nothing of the last person stays
-    S.st = null; shown = '';
+    S.st = null; S.aside = []; shown = '';
     try { clearSheet(); backReset(); } catch (e) { /* none */ } A.agenda = { visits: [], calls: [] }; A.clinic = {}; A.meta = null; A.desk = []; A.answers = {};
     await loadState();
   };
