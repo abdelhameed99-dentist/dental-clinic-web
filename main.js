@@ -43,6 +43,7 @@ Auth.gate().then(() => Promise.all([loadSettings(), reloadMedical(), Appearance.
   // the main process shows reminders in the clinic's language
   api.setSetting('lang', LANG).catch(() => {});
   paintMe();
+  startNav();   // WEB-36: the sidebar, the page and "New patient" answer from here on
   histArrive();
   render(true);
   APP_READY = true;

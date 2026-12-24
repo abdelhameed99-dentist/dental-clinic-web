@@ -32,7 +32,7 @@
   }
   function startWorker() {
     ready = new Promise(function (ok, fail) {
-      worker = new Worker('../web/worker.js?v=0.8.0-my0vnw15', { type: 'module' });
+      worker = new Worker('../web/worker.js?v=0.8.0-my1f94b3', { type: 'module' });
       worker.onmessage = function (e) {
         var m = e.data || {};
         if (m.event === 'ready') { S.hub = !!m.hub; return ok(); }
@@ -148,6 +148,9 @@
     setCurrency(A.clinic.currency);
     TOOTH_SYSTEM = ['universal', 'palmer'].indexOf(A.clinic.tooth_numbering) >= 0 ? A.clinic.tooth_numbering : 'fdi';
     A.meta = { snapshot_id: 'load-' + (++loads) };   // (the smart search reads the patients again after each load)
+    // WEB-38: the patient on the screen is read again with the copy, so what was just done here (money collected, a visit, a finding) shows at once
+    var pid = A.pid, open = pid ? await A.copy.patient(pid) : null;
+    if (pid && A.pid === pid) A.pdata = open;
     note(st);
     await loadAside().catch(function () {});
     A.byId = null;
@@ -204,7 +207,6 @@
     clearTimeout(repaintTimer);
     repaintTimer = setTimeout(async function () {
       try { await loadCopy(); } catch (e) { return; }
-      if (A.pid) { A.pdata = await A.copy.patient(A.pid); }
       var typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(document.activeElement.tagName) >= 0;
       if (!typing) render(); else renderHeader();
     }, 300);

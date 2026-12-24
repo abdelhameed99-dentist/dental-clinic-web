@@ -18,6 +18,11 @@ const dxLive = (d) => d.status !== 'resolved' && !d.treated_count;
 const dxStatusKey = (d) => (d.status === 'resolved' ? 'dxResolved' : d.treated_count ? 'dxTreated' : 'dxOpen');
 const dxName = (d) => (d.name_en ? (LANG === 'ar' ? d.name_ar : d.name_en) : d.description);
 const labStepKey = { to_send: 'labStepToSend', sent: 'labStepSent', received: 'labStepReceived', fitted: 'labStepFitted' };
+// WEB-38: what the program itself wrote in English is said in the screen's language; what somebody typed stays as typed. A declined option's
+// reason is written by db/plan-options.js; the Arabic name of a lab work named from a list comes in the copy (main/phone-sync/exporter.js).
+const declinedWhy = (x) => (x.declined_reason === 'Another option was chosen' ? t('otherOptionChosen') : x.declined_reason);
+const labName = (o) => (LANG === 'ar' && o.description_ar) || o.description;
+const inWords = (P) => ({ ...P, treatments: P.treatments.map((x) => ({ ...x, declined_reason: declinedWhy(x) })), labOrders: P.labOrders.map((o) => ({ ...o, description: labName(o) })) });
 
 async function openPatient(id, tab = 'chart') {
   const data = await A.copy.patient(id);
@@ -77,7 +82,7 @@ function screenPatient() {
   if (!A.pdata) return `<p class="empty">${t('m_pickPatient')}</p>`;
   return `${heroHtml()}${moneyHtml()}${tabsHtml()}<div class="tab-body" id="tab-body">${tabBody()}</div>`;
 }
-const tabBody = () => ({ chart: chartTab, plan: planTab, lab: labTab, billing: billingTab, photos: photosTab, followup: followTab, timeline: () => `<section class="card">${timelineHtml(timelineOf(A.pdata), A.tlf || 'all')}</section>`, details: detailsTab }[A.tab])();   // PAT-02: the timeline
+const tabBody = () => ({ chart: chartTab, plan: planTab, lab: labTab, billing: billingTab, photos: photosTab, followup: followTab, timeline: () => `<section class="card">${timelineHtml(timelineOf(inWords(A.pdata)), A.tlf || 'all')}</section>`, details: detailsTab }[A.tab])();   // PAT-02: the timeline
 
 // ---- chart
 function toothItems() {
@@ -138,7 +143,7 @@ function planTab() {
   const card = (x) => `<div class="tx ${x.status === 'declined' ? 'dim' : ''}"><div class="tx-head">${x.tooth ? `<span class="tooth-badge">${esc(TN(x.tooth))}${x.surfaces ? ' ' + esc(surfLabel(x.tooth, x.surfaces)) : ''}${x.bridge_id ? ' · ' + esc(t(x.pontic ? 'ponticShort' : 'bridgeShort')) : ''}</span>` : `<span class="muted">${t('general')}</span>`}${x.phase ? ` <span class="pill">${esc(t('phase_' + x.phase))}</span>` : ''}${x.option_of ? ` <span class="pill">${esc(t('optionN', 'ABCD'[(x.option_rank || 1) - 1]))}</span>` : ''}
       <b><i class="dot" style="background:${x.color || '#98989d'}"></i>${esc(trName(x))}${x.group_key === 'denture' && x.notes && ARCH_KEYS[x.notes] ? ` · ${t(ARCH_KEYS[x.notes])}` : ''}</b>
       ${pill(({ planned: 'owe', agreed: 'info', scheduled: 'pink', done: 'ok', declined: 'gray' })[x.status], t(txStatusKey(x.status)))}</div>
-      ${x.diagnosis_text ? `<small class="muted">${t('colDiagnosis')}: ${esc(diagnosisOf(x))}</small>` : ''}${txDate(x) ? `<small class="muted">${esc(txDate(x))}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<small class="muted">${t('dcWhy', esc(x.declined_reason))}</small>` : ''}
+      ${x.diagnosis_text ? `<small class="muted">${t('colDiagnosis')}: ${esc(diagnosisOf(x))}</small>` : ''}${txDate(x) ? `<small class="muted">${esc(txDate(x))}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<small class="muted">${t('dcWhy', esc(declinedWhy(x)))}</small>` : ''}
       <dl class="amounts"><div><dt>${t('colClinic')}</dt><dd>${money(x.clinic_charge)}</dd></div>${x.discount_share > 0 ? discRow(x.discount_share) : ''}${x.lab_cost ? `<div class="lab"><dt>${t('colLab')}</dt><dd>${money(x.lab_cost)}</dd></div>` : ''}
         <div><dt>${t('colTotal')}</dt><dd>${money(x.total)}</dd></div>${paidOn(x) ? `<div><dt>${t('colPaid')}</dt><dd>${money(paidOn(x))}</dd></div>` : ''}
         ${x.status !== 'declined' && x.status !== 'planned' ? `<div class="${x.remaining > 0 ? 'owed' : ''}"><dt>${t('colRemaining')}</dt><dd>${money(x.remaining)}</dd></div>` : ''}</dl></div>`;
@@ -156,8 +161,10 @@ function labTab() {
   const p = A.pdata.p, waiting = orders.filter((o) => o.status === 'to_send' || o.status === 'sent').length, ready = orders.filter((o) => o.status === 'received').length;
   const tile = (lbl, val) => `<div class="m-tile lab" style="--c:var(--lab)"><div class="lbl">${lbl}</div><div class="val">${val}</div></div>`;
   const summary = !mayDo('lab.money') ? `<p class="count-line">${t('labChip', waiting, ready)}</p>` : `<section class="money money-lab">${tile(t('labTotalTile'), money(p.lab_total))}${tile(t('labPaidTile'), money(p.lab_paid))}${tile(t('labOutstandingTile'), money(p.lab_remaining))}</section><p class="count-line">${t('labChip', waiting, ready)}</p>`;
-  return summary + orders.map((o) => `<section class="card lab-card"><div class="tx-head"><b>${esc(o.description)}</b>${pill('lab', t(labStepKey[o.status] || 'labStepToSend'))}</div>
-    <small class="muted">${o.lab_name ? esc(o.lab_name) + ' · ' : ''}${o.treatment_description ? t('m_labFor', esc(o.treatment_description)) : ''}${o.tooth ? ' · ' + esc(o.tooth) : ''}${o.expected_date ? ' · ' + t('m_expectedOn', esc(fmtDate(o.expected_date))) : ''}</small>
+  // the treatment the work is for, by its name in the screen's language (as on the plan)
+  const forTx = (o) => { const x = A.pdata.treatments.find((y) => y.id === o.treatment_id); return x ? trName(x) : o.treatment_description; };
+  return summary + orders.map((o) => `<section class="card lab-card"><div class="tx-head"><b>${esc(labName(o))}</b>${pill('lab', t(labStepKey[o.status] || 'labStepToSend'))}</div>
+    <small class="muted">${[o.lab_name ? esc(o.lab_name) : '', o.treatment_description ? t('m_labFor', esc(forTx(o))) : '', o.tooth ? esc(TN(o.tooth)) : '', o.expected_date ? t('m_expectedOn', esc(fmtDate(o.expected_date))) : ''].filter(Boolean).join(' · ')}</small>
     ${!mayDo('lab.money') ? '' : `<dl class="amounts"><div class="lab"><dt>${t('colLab')}</dt><dd>${money(o.lab_cost)}</dd></div><div><dt>${t('colPaid')}</dt><dd>${money(o.lab_paid)}</dd></div><div class="${labLeft(o) > 0 ? 'owed' : ''}"><dt>${t('colRemaining')}</dt><dd>${money(labLeft(o))}</dd></div></dl>`}
     ${(o.payments || []).map((x) => `<div class="row small"><span class="grow">${esc(fmtDate(x.date))}</span><b>${money(x.amount)}</b></div>`).join('')}</section>`).join('');
 }

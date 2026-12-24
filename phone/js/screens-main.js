@@ -37,7 +37,7 @@ function screenToday() {
     <span class="item-right">${x.due_date < today ? pill('late', `${t('overdue')} · ${fmtDate(x.due_date)}`) : x.due_date > today ? esc(dayLabel(x.due_date)) : ''}</span></div></div>`;
   const owed = A.index.reduce((s, e) => s + Math.max(0, e.remaining || 0), 0), lab = A.index.reduce((s, e) => s + Math.max(0, e.lab_remaining || 0), 0);
   const section = (title, rows, empty, count = '') => `<section class="card"><h3>${title}${count}</h3>${rows.length ? rows.join('') : `<p class="empty">${empty}</p>`}</section>`;
-  return `<div class="tiles"><div class="tile" style="--c:var(--purple)"><div class="lbl">${t('todayAppts')}</div><div class="val">${fmtNum(todayV.length)}</div></div>
+  return `<div class="tiles"><div class="tile" style="--c:var(--purple)"><div class="lbl">${t('todayAppts')}</div><div class="val">${fmtNum(todayCount(todayV))}</div></div>
       ${mayDo('money.view') ? `<div class="tile" style="--c:var(--orange)"><div class="lbl">${t('m_outstandingAll')}</div><div class="val">${money(owed)}</div></div>` : ''}
       ${mayDo('money.view') && mayDo('lab.money') ? `<div class="tile" style="--c:var(--lab)"><div class="lbl">${t('m_labAll')}</div><div class="val">${money(lab)}</div></div>` : ''}
       <div class="tile" style="--c:var(--blue)"><div class="lbl">${t('statPatients')}</div><div class="val">${fmtNum(A.index.length)}</div></div></div>
@@ -113,7 +113,7 @@ function smartHtml() {
   if (r.refused.length) return `<section class="card ss-card">${head}<p class="error-line">${r.refused.includes('waitlist') ? t('m_ssNotOnPhone') : t('ssRefused')}</p></section>`;
   const tab = SS_TAB[(r.understood[0] || {}).k] || 'details';
   const rows = r.rows.map((p) => `<button class="item" data-act="openSmart" data-id="${p.id}" data-tab="${tab}">${avatar(p.name)}
-    <span class="item-main"><b><span class="nm">${esc(p.name)}</span>${alertDot((p.alerts || []).map((a) => a.kind))}</b><small>${esc(p.why.map(ssWhy).filter(Boolean).join(' · '))}</small></span>
+    <span class="item-main"><b><span class="nm">${esc(p.name)}</span>${alertDot((p.alerts || []).map((a) => a.kind))}</b><small>${esc(p.why.map((w) => ssWhy(w.declined_reason ? { ...w, declined_reason: declinedWhy(w) } : w)).filter(Boolean).join(' · '))}</small></span>
     <span class="item-right">${p.remaining > 0 && !p.why.some((w) => w.k === 'owes') ? pill('owe', t('m_balance', money(p.remaining))) : ''}</span></button>`).join('');
   return `<section class="card ss-card">${head}${rows || `<p class="empty">${t('ssNone')}</p>`}
     ${r.total > r.rows.length ? `<p class="muted small">${t('ssFirst', r.rows.length, r.total)}</p>` : ''}

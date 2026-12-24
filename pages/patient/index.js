@@ -102,7 +102,7 @@ function paintHero() {
   const hero = $('#hero');
   hero.style.background = `linear-gradient(135deg, ${colorOf(p.name || 'new')}, #5e5ce6)`;
   hero.innerHTML = `<div class="top"><button class="btn ghost" data-act="goPatients">${icon('back', 'flip')}${t('back')}</button>
-      ${isNew ? '' : `<span class="top-right">${p.phone ? `<button class="btn ghost" data-act="patientMessage" title="${esc(t('msgButtonTip'))}">${icon('send')}${t('msgButton')}</button>` : ''}${can('diagnosis.edit') ? `<button class="btn ghost" data-act="consStart" title="${esc(t('consRecordTip'))}">${icon('mic')}${t('consButton')}</button>` : ''}${can('admin.audit') ? `<button class="btn ghost" data-act="patientHistory" title="${esc(t('patHistTip'))}">${icon('clock')}${t('patHistory')}</button>` : ''}</span>`}</div>
+      ${isNew ? '' : `<span class="top-right"><button class="btn ghost" data-act="patientBook">${icon('calendar')}${t('newAppt')}</button>${p.phone ? `<button class="btn ghost" data-act="patientMessage" title="${esc(t('msgButtonTip'))}">${icon('send')}${t('msgButton')}</button>` : ''}${can('diagnosis.edit') ? `<button class="btn ghost" data-act="consStart" title="${esc(t('consRecordTip'))}">${icon('mic')}${t('consButton')}</button>` : ''}${can('admin.audit') ? `<button class="btn ghost" data-act="patientHistory" title="${esc(t('patHistTip'))}">${icon('clock')}${t('patHistory')}</button>` : ''}</span>`}</div>
     <div class="hero-main">${!isNew && P.picture ? `<span class="avatar xl pic"><img src="${esc(P.picture)}" alt=""></span>` : avatar(name, 'xl')}<div><h1>${esc(name)}</h1><div class="chips">${chips.join('')}</div></div></div>`;
 }
 
@@ -197,6 +197,13 @@ register({
   // PAT-02: the timeline's filter, and an item opens the tab it belongs to
   tlFilter: (el) => { S.tlf = el.dataset.v; paintBody(false); },
   tlGo: (el) => { S.tab = el.dataset.tab; paintTabs(); paintBody(true); },
+  // WEB-37: book the patient who is at the desk, from any tab (today filled in)
+  patientBook: () => run(async () => {
+    const pid = S.pid;
+    if (!await askAppointment({ date: isoToday() }, { save: (v) => api.addAppointment({ patient_id: pid, ...v.extra }) })) return;
+    toast(t('apptAdded'));
+    if (S.page === 'patient' && S.pid === pid) await refresh();
+  }),
   deletePatient: async () => {
     if (!(await confirmDialog(t('confirmDeletePatient', P.p.name)))) return;
     await run(async () => { await api.deletePatient(S.pid); toast(t('movedToBin')); go('patients'); });

@@ -14,7 +14,7 @@ function chartTab() {
   const dentSeg = `<span class="choice dent-seg">${['auto', 'permanent', 'primary', 'mixed'].map((k) => `<button type="button" class="choice-btn ${chosen === k ? 'on' : ''}" data-act="setDentition" data-v="${k}" aria-pressed="${chosen === k}">${t('dent_' + k)}</button>`).join('')}</span>`;
   return `<section class="card">
       <div class="card-head"><h3><span class="ico" style="background:linear-gradient(135deg,var(--blue),var(--teal))">${icon('activity')}</span>${t('chartTitle')}</h3>
-        <span class="card-head-tools"><button class="btn small dxr-start" data-act="dxRound" title="${esc(t('dxrStartHint'))}">${icon('play')}${t('dxrStart')}</button>${dentSeg}<button class="btn ghost small" data-act="generalProc">${icon('plus')}${t('generalProcedure')}</button></span></div>
+        <span class="card-head-tools"><button class="btn small dxr-start" data-act="dxRound" title="${esc(t('dxrStartHint'))}">${icon('play')}${t('dxrStart')}</button>${dentSeg}${can('treatment.add') ? `<button class="btn ghost small" data-act="generalProc">${icon('plus')}${t('generalProcedure')}</button>` : ''}</span></div>
       <p class="muted center">${t('chartHint')}</p>
       <div class="chart">${TOOTH_DEFS}<div class="side-labels"><span>${t('sideRight')}</span><span>${t('sideLeft')}</span></div><div class="arch-label">${t('upper')}</div>${upper.map(arch).join('')}${lower.map(arch).join('')}<div class="arch-label">${t('lower')}</div></div>
       <div class="denture-badges" id="dent-badges"></div>
@@ -149,7 +149,7 @@ function paintToothPanel() {
         <div class="tp-col tx"><div class="tp-sub">${t('planSection')}</div>
           ${can('treatment.add') ? `<div class="bridge-row"><button type="button" class="btn ghost small ${tl.bridge ? 'on' : ''}" data-act="bridgeToggle" aria-pressed="${!!tl.bridge}">${icon('tag')}${t('bridgeJoin')}</button>
             ${tl.bridge ? `<span class="muted small-note">${t('bridgePonticHint')}</span><span class="pontic-pick">${[...tl.teeth].sort().map((n) => `<button type="button" class="${(tl.pontics || []).includes(n) ? 'on' : ''}" data-act="ponticToggle" data-t="${n}" aria-pressed="${(tl.pontics || []).includes(n)}">${esc(TN(n))}</button>`).join('')}</span>` : ''}</div>` : ''}
-          ${withRecent(toothTreatments(), 'tx', (c) => chip(c, false, 'pick', true))}</div>
+          ${withRecent(toothTreatments(), 'tx', (c) => chip(c, false, 'pick', true, !can('treatment.add')))}</div>
       </div>`;
     tp.classList.add('open');
     return;

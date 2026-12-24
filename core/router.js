@@ -31,7 +31,20 @@ function markNav() {
   for (const k of ['dashboard', 'tasks', 'chats', 'followup', 'schedule', 'patients', 'finance', 'settings']) $('#nav-' + k).classList.toggle('active', p === k);
 }
 
+// WEB-36: a page that fails to draw says so, with a way out, instead of staying empty
+function pageFailed(e) {
+  console.error(e);
+  errorText(e);   // (a session that ended starts over at the sign-in screen)
+  setView(`<section class="card" role="alert"><p class="empty">${esc(t('errorGeneric'))}</p><p class="center"><button type="button" class="btn" data-act="reloadPage">${esc(t('reloadPage'))}</button></p></section>`, true);
+}
+
+let DRAWN = 0;   // counts the draws: one that fails late never covers a newer page
 async function render(animate = true) {
+  const n = ++DRAWN;
+  try { return await drawPage(animate); } catch (e) { if (n === DRAWN) pageFailed(e); }
+}
+
+function drawPage(animate) {
   if (typeof closeToothPop === 'function') closeToothPop();
   closeAllUndo(); // leaving the page ends the chance to undo a delete
   markNav();
@@ -51,7 +64,14 @@ async function render(animate = true) {
   return renderPatient(animate);
 }
 
-function go(page) { closeAuditEdge(); histLeave(); if (page === 'settings' && S.page !== 'settings') S.fromPage = S.page; S.page = page; histArrive(); render(true); }
+function go(page) {
+  try {
+    closeAuditEdge(); histLeave();
+    if (page === 'settings' && S.page !== 'settings') S.fromPage = S.page;
+    S.page = page; histArrive();
+  } catch (e) { return pageFailed(e); }
+  render(true);
+}
 
 // Pages register their click / change / input handlers here instead of editing one giant object.
 const ACT = {}; // data-act="name"
@@ -65,35 +85,42 @@ register({
   nav: (el) => go(el.dataset.page),
   settingsBack: () => go(['dashboard', 'tasks', 'chats', 'followup', 'schedule', 'patients', 'finance'].includes(S.fromPage) ? S.fromPage : 'dashboard'),
   goPatients: () => histBackOrPatients(),
+  reloadPage: () => location.reload(),
 });
 
-// the "New patient" button that stays on screen on every page (it sits outside #view)
-$('#new-patient-fab').addEventListener('click', (e) => ACT.newPatient(e.currentTarget));
+// WEB-36: called by main.js when the app has started. This file loads long before the pages: a listener added here on its own would let an
+// early click reach code that is not loaded yet.
+function startNav() {
+  $('#finder-btn').disabled = false;   // (off in index.html until now, for the same reason)
 
-// PAT-07: while a button's action is still running, a second click on the same button is ignored (a double click on
-// "Add payment" must not add two payments). Different buttons, and the same button after the action ended, work as usual.
-const BUSY = new Set();
-view.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act]');
-  if (!el || !ACT[el.dataset.act]) return;
-  const key = `${el.dataset.act}|${JSON.stringify(el.dataset)}`;
-  if (BUSY.has(key)) return;
-  const r = ACT[el.dataset.act](el, e);
-  if (r && typeof r.then === 'function') { BUSY.add(key); r.finally(() => BUSY.delete(key)); }
-});
-view.addEventListener('change', (e) => {
-  const el = e.target.closest('[data-chg]');
-  if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el);
-});
-view.addEventListener('input', (e) => {
-  const k = e.target.dataset.inp;
-  if (k && INP[k]) INP[k](e.target);
-});
-document.querySelector('.sidebar').addEventListener('click', (e) => {
-  if (e.target.closest('#audit-edge')) return openAuditEdge();   // SET-06: the activity log, in an edge card
-  if (e.target.closest('#nav-ask')) return openAssistant();      // AI-09b: ask the assistant, in a window over the page
-  const nav = e.target.closest('[data-act="nav"]');
-  if (nav) return go(nav.dataset.page);
-  const lang = e.target.closest('[data-lang]');
-  if (lang) setLang(lang.dataset.lang);
-});
+  // the "New patient" button that stays on screen on every page (it sits outside #view)
+  $('#new-patient-fab').addEventListener('click', (e) => ACT.newPatient(e.currentTarget));
+
+  // PAT-07: while a button's action is still running, a second click on the same button is ignored (a double click on
+  // "Add payment" must not add two payments). Different buttons, and the same button after the action ended, work as usual.
+  const BUSY = new Set();
+  view.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el || !ACT[el.dataset.act]) return;
+    const key = `${el.dataset.act}|${JSON.stringify(el.dataset)}`;
+    if (BUSY.has(key)) return;
+    const r = ACT[el.dataset.act](el, e);
+    if (r && typeof r.then === 'function') { BUSY.add(key); r.finally(() => BUSY.delete(key)); }
+  });
+  view.addEventListener('change', (e) => {
+    const el = e.target.closest('[data-chg]');
+    if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el);
+  });
+  view.addEventListener('input', (e) => {
+    const k = e.target.dataset.inp;
+    if (k && INP[k]) INP[k](e.target);
+  });
+  document.querySelector('.sidebar').addEventListener('click', (e) => {
+    if (e.target.closest('#audit-edge')) return openAuditEdge();   // SET-06: the activity log, in an edge card
+    if (e.target.closest('#nav-ask')) return openAssistant();      // AI-09b: ask the assistant, in a window over the page
+    const nav = e.target.closest('[data-act="nav"]');
+    if (nav) return go(nav.dataset.page);
+    const lang = e.target.closest('[data-lang]');
+    if (lang) setLang(lang.dataset.lang);
+  });
+}

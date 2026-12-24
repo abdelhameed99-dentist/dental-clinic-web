@@ -40,7 +40,7 @@ const ssChips = (r) => [...r.understood.map((c) => `<span class="ss-chip">${esc(
 function ssWhy(w) {
   switch (w.k) {
     case 'owes': return t('owes', fmtMoney(w.amount));
-    case 'tx': return [ssItem(w), ssTooth(w.tooth), t('ssSt_' + w.status), w.date ? fmtDate(w.date) : '', w.declined_reason || ''].filter(Boolean).join(' · ');
+    case 'tx': return [ssItem(w), ssTooth(w.tooth), t('ssSt_' + w.status), w.date ? fmtDate(w.date) : '', (w.declined_reason === 'Another option was chosen' ? t('otherOptionChosen') : w.declined_reason || '')].filter(Boolean).join(' · ');
     case 'dx': return [ssItem(w), ssTooth(w.tooth), w.date ? fmtDate(w.date) : ''].filter(Boolean).join(' · ');
     case 'unbooked': return t('ssNoVisitBooked');
     case 'lastVisit': return t('ssLastVisit', fmtDate(w.date)) + (w.next ? ' · ' + t('ssNextVisit', fmtDate(w.next)) : '');

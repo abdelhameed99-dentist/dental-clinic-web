@@ -130,7 +130,10 @@ body.mac .main, .main { padding-top: 50px; }
 .modal-back { background: rgba(0, 0, 0, .3); }
 .modal { padding: 20px; border-radius: 14px; width: min(420px, 90vw); max-height: 92vh; overflow: auto; }
 .modal p { font-size: 13.5px; margin-bottom: 12px; }
-.modal-actions { margin-top: 14px; gap: 8px; }
+.modal-actions { margin-top: 14px; gap: 8px; flex-wrap: wrap; }
+/* WEB-37: the buttons stay in sight in a window taller than the screen (a new appointment at 1280×800 or on an iPad lying down) */
+.modal:not(.wide):not(.tg-modal) > .modal-actions:last-child, .modal > .wide-modal-inner > .modal-actions:last-child { position: sticky; bottom: -20px; z-index: 3; margin: 14px -20px -20px; padding: 10px 20px 20px; background: var(--surface-strong); }
+.modal-actions .error-line { flex: 1 1 100%; margin: 0; }
 .toasts { bottom: 18px; inset-inline-end: 18px; gap: 8px; }
 .toast { padding: 8px 14px; border-radius: 10px; font-size: 12.5px; box-shadow: var(--shadow-lift); }
 .finder { border-radius: 14px; } .finder-box input { font-size: 15px; }

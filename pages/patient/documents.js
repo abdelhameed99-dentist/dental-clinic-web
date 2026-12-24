@@ -17,7 +17,7 @@ function documentsCard() {
   const docs = P.documents || [];
   const head = (n) => `<h3><span class="ico" style="background:linear-gradient(135deg,var(--indigo),var(--blue))">${icon('folder')}</span>${t('docTitle')} ${n ? `<span class="count">${n}</span>` : ''}</h3>`;
   // WEB-30: the website has no files: only the note, nothing to choose, drop or open
-  if (!filesHere()) return `<section class="card" id="docs-card">${head(0)}<p class="muted">${t('webNoFiles')}</p></section>`;
+  if (!filesHere()) return '';   // the Photos tab already says files are not on the website (said once)
   return `<section class="card" id="docs-card">${head(docs.length)}
     ${can('photo.add') ? `<div class="form-row">
       <div class="field"><span>${t('docKind')}</span>${choiceHtml('doc-kind', DOC_KINDS.map((k) => [k, t('dk_' + k)]), 'consent')}</div>

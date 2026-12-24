@@ -154,15 +154,22 @@ async function renderSchedule(animate) {
   }
 }
 
-// SCH-14: one visit or a repeated one, for a patient or for somebody new (made with the visit); the dates that did not fit are said
-async function bookFromSchedule(r) {
-  if (!r) return;
+// SCH-14: one visit or a repeated one, for a patient or for somebody new (made with the visit); the dates that did not fit are said.
+// WEB-37: the booking is made while the window is open, so a refused time keeps the patient, time and reason that were typed
+async function saveBooking(r) {
   const visit = { ...r.extra, every: r.every || 'none', count: r.every && r.every !== 'none' ? r.count : 1 };
   let res;
   if (r.patient.new) {
     res = await api.bookNewPatient({ name: r.patient.name, phone: r.patient.phone, ...visit });   // (a phone that belongs to another patient is refused: pick them from the list)
   } else res = await api.addAppointmentSeries({ patient_id: r.patient.id, ...visit });
   if (!res.booked.length) throw new Error(res.refused[0].error);
+  return res;
+}
+// a new appointment, for a patient chosen in the window (the schedule's button, an empty slot)
+async function bookVisit(appt) {
+  let res = null;
+  await askAppointment(appt, { withPatient: true, save: async (r) => { res = await saveBooking(r); } });
+  if (!res) return;
   toast(res.booked.length === 1 ? t('apptAdded') : t('seriesBooked', res.booked.length));
   if (res.refused.length) toast(t('seriesRefused', res.refused.map((x) => `${fmtDate(x.date)} (${errorText(new Error(x.error))})`).join(' · ')), true);
   await renderSchedule(false);
@@ -269,9 +276,9 @@ register({
   schedNav: (el) => schedMove(Number(el.dataset.d)),
   schedDay: (el) => { S.sched = { view: 'day', date: el.dataset.date }; renderSchedule(false); },   // SCH-14: a day of the month
   schedOpen: (el) => openPatient(num(el), 'followup'),
-  schedNew: () => run(async () => bookFromSchedule(await askAppointment({ date: S.sched.date || isoToday() }, { withPatient: true }))),
+  schedNew: () => run(() => bookVisit({ date: S.sched.date || isoToday() })),
   // an empty slot: new appointment with that day and time filled in
-  schedSlot: (el) => run(async () => bookFromSchedule(await askAppointment({ date: el.dataset.date, time: el.dataset.time }, { withPatient: true }))),
+  schedSlot: (el) => run(() => bookVisit({ date: el.dataset.date, time: el.dataset.time })),
 }, {
   schedJump: (el) => { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) { S.sched.date = el.value; renderSchedule(false); } },
   schedDentist: (el) => { S.sched.dentist = Number(el.value) || 0; renderSchedule(false); },

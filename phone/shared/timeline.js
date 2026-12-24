@@ -65,7 +65,7 @@ function timelineHtml(items, filter = 'all') {
     switch (e.type) {
       case 'patient': return t('tlRegistered');
       case 'diagnosis': return `${t('tlDx', r.name_en ? (LANG === 'ar' ? r.name_ar : r.name_en) : (r.description || ''))}${tooth(r.tooth)}`;
-      case 'treatment': return `${t(e.sub === 'done' ? 'tlTxDone' : e.sub === 'declined' ? 'tlTxDeclined' : 'tlTxAccepted', trName(r))}${tooth(r.tooth)}${e.sub === 'declined' && r.declined_reason ? ' · ' + r.declined_reason : ''}`;
+      case 'treatment': return `${t(e.sub === 'done' ? 'tlTxDone' : e.sub === 'declined' ? 'tlTxDeclined' : 'tlTxAccepted', trName(r))}${tooth(r.tooth)}${e.sub === 'declined' && r.declined_reason ? ' · ' + (r.declined_reason === 'Another option was chosen' ? t('otherOptionChosen') : r.declined_reason) : ''}`;
       case 'visit': return `${t('tlVisit')}${r.reason ? ' · ' + r.reason : ''}`;
       case 'call': return `${t(e.sub === 'done' ? 'tlCallDone' : 'tlCallDue')}${callReason(r) ? ' · ' + callReason(r) : ''}`;
       case 'payment': return r.amount < 0 ? `${t('tlRefund', fmtMoney(-r.amount))}${r.note ? ' · ' + r.note : ''}` : t('tlPayment', fmtMoney(r.amount));

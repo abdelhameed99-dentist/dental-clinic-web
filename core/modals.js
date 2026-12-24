@@ -4,7 +4,8 @@
 const modalButtons = (okLabel, okClass = '') => `<div class="modal-actions"><button class="btn ghost" data-v="0">${t('cancel')}</button><button class="btn ${okClass}" data-v="1">${esc(okLabel)}</button></div>`;
 
 // Pick a date (with quick chips) and an optional time, e.g. to book the next visit.
-function askVisit(title, { date, time, duration, okLabel } = {}) {
+// `save` (optional, WEB-37): see submitModal.
+function askVisit(title, { date, time, duration, okLabel, save } = {}) {
   return modal(
     `<p>${esc(title)}</p>
      <div class="form-row"><label class="field"><span>${t('date')}</span><input id="m-date" type="date" value="${esc(date || dateAfter('7d'))}"></label>
@@ -14,7 +15,9 @@ function askVisit(title, { date, time, duration, okLabel } = {}) {
     (e, o, close) => {
       const q = e.target.closest('[data-act="quick"]'); if (q) { $('#m-date', o).value = dateAfter(q.dataset.add); $('#m-date', o).dispatchEvent(new Event('change')); return; }
       const b = e.target.closest('[data-v]');
-      if (b) close(b.dataset.v === '1' ? { date: $('#m-date', o).value, time: $('#m-time', o).value, duration: Number($('#m-dur', o).value) || 30, ...staffValues(o, 'm') } : null);
+      if (!b) return;
+      if (b.dataset.v !== '1') return close(null);
+      submitModal(o, close, { date: $('#m-date', o).value, time: $('#m-time', o).value, duration: Number($('#m-dur', o).value) || 30, ...staffValues(o, 'm') }, save);
     },
     (o) => wireSlots(o, { date: 'm-date', dur: 'm-dur', time: 'm-time', box: 'm-slots', dentist: 'm-dentist', room: 'm-room' }),
   );
@@ -72,7 +75,7 @@ function askDeclineReason(name) {
 }
 
 // Find a patient by name or phone and pick one. Resolves with the patient row.
-function askPatient(title, extraHtml = '', onOpenExtra = null, { allowNew = false } = {}) {
+function askPatient(title, extraHtml = '', onOpenExtra = null, { allowNew = false, save } = {}) {
   let chosen = null;
   return modal(
     `<p>${esc(title)}</p>
@@ -96,7 +99,7 @@ function askPatient(title, extraHtml = '', onOpenExtra = null, { allowNew = fals
       if (b.dataset.v !== '1') return close(null);
       if (chosen && chosen.new) { const nm = $('#m-new-name', o).value.trim(); if (!nm) { $('#m-err', o).hidden = false; return; } chosen = { new: true, name: nm, phone: $('#m-new-phone', o).value.trim() }; }
       if (!chosen) { $('#m-err', o).hidden = false; return; }
-      close({ patient: chosen, every: $('#m-every', o) ? $('#m-every', o).value : 'none', count: $('#m-count', o) ? Number($('#m-count', o).value) : 1, extra: { date: $('#m-date', o) && $('#m-date', o).value, time: $('#m-time', o) && $('#m-time', o).value, duration: $('#m-dur', o) && Number($('#m-dur', o).value), reason: $('#m-reason', o) && $('#m-reason', o).value, ...staffValues(o, 'm') } });
+      submitModal(o, close, { patient: chosen, every: $('#m-every', o) ? $('#m-every', o).value : 'none', count: $('#m-count', o) ? Number($('#m-count', o).value) : 1, extra: { date: $('#m-date', o) && $('#m-date', o).value, time: $('#m-time', o) && $('#m-time', o).value, duration: $('#m-dur', o) && Number($('#m-dur', o).value), reason: $('#m-reason', o) && $('#m-reason', o).value, ...staffValues(o, 'm') } }, save);
     },
     (o) => {
       let timer;
@@ -130,7 +133,7 @@ function askDuplicate(phone, matches) {
 }
 
 // Appointment form (new or edit). `appt` is an existing appointment, or { date, time } for a new one.
-function askAppointment(appt, { withPatient } = {}) {
+function askAppointment(appt, { withPatient, save } = {}) {
   const editing = !!(appt && appt.id);
   const fields = `<div class="form-row"><label class="field"><span>${t('date')}</span><input id="m-date" type="date" value="${esc(appt.date || dateAfter('0d'))}"></label>
       <label class="field"><span>${t('apptTime')}</span><input id="m-time" type="time" value="${esc(appt.time || '')}"></label>
@@ -147,9 +150,11 @@ function askAppointment(appt, { withPatient } = {}) {
       o.addEventListener('click', (e) => { const b = e.target.closest('[data-choice="m-every"] [data-cv]'); if (b) setChoice(b.closest('.choice'), b.dataset.cv); });
     }
   };
-  if (withPatient) return askPatient(t('newAppt'), fields, wire, { allowNew: true });
+  if (withPatient) return askPatient(t('newAppt'), fields, wire, { allowNew: true, save });
   return modal(`<p>${editing ? t('editAppt') : t('newAppt')}</p>${fields}${modalButtons(t('save'))}`, (e, o, close) => {
     const b = e.target.closest('[data-v]');
-    if (b) close(b.dataset.v === '1' ? { extra: { date: $('#m-date', o).value, time: $('#m-time', o).value, duration: Number($('#m-dur', o).value) || 30, reason: $('#m-reason', o).value, ...staffValues(o, 'm') } } : null);
+    if (!b) return;
+    if (b.dataset.v !== '1') return close(null);
+    submitModal(o, close, { extra: { date: $('#m-date', o).value, time: $('#m-time', o).value, duration: Number($('#m-dur', o).value) || 30, reason: $('#m-reason', o).value, ...staffValues(o, 'm') } }, save);
   }, wire);
 }

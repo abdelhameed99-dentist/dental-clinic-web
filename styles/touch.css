@@ -30,6 +30,11 @@
   .tick { width: 32px; height: 32px; }
   .tg { min-height: 40px; }
   .brief-flag { width: 36px; height: 36px; }
+  /* WEB-37: the free times, the plan's phase box, "Decline" beside "Mark as done" */
+  .slot-chips .chip-btn { min-height: 40px; min-width: 56px; }
+  .slot-chips { max-height: 130px; }   /* three whole rows of them */
+  .plan-ctl select { min-height: 40px; }
+  .plan-table td.acts .link { min-width: 44px; margin-inline: 6px; }
   .lb-tools button, .lb-nav { min-width: 48px; min-height: 48px; }
   button.link { min-height: 40px; }
   /* typing: 16 px text (Safari zooms the page into smaller boxes) and finger-high boxes */
@@ -69,6 +74,11 @@
   .main { padding-top: 70px; }
 }
 
+/* a finger screen wide and tall enough (an iPad): bigger teeth to jump to in the diagnosis round */
+@media (hover: none) and (pointer: coarse) and (min-width: 761px) and (min-height: 801px) {
+  .dxr-cell { min-width: 38px; height: 40px; }
+}
+
 /* ---- a narrow touch window (an iPad standing up): the menu is a slim rail of icons with their names under them */
 @media (hover: none) and (pointer: coarse) and (max-width: 900px) {
   .sidebar { width: 88px; padding: 12px 6px 10px; overflow-y: auto; overflow-x: hidden; }
@@ -77,11 +87,13 @@
   .nav { gap: 2px; }
   .nav-btn { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; padding: 7px 2px; font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
   .nav-btn .ico .i { width: 22px; height: 22px; }
-  .nav-count { position: absolute; top: 3px; inset-inline-end: 8px; margin: 0; }
+  .nav-btn .nav-count { position: absolute; top: 3px; inset-inline-end: 8px; margin: 0; }
   .sidebar-foot { gap: 8px; }
-  .me-chip { flex-direction: column; gap: 4px; padding: 6px 0; }
-  .me-chip .me-name { display: none; }
-  .me-chip .me-btns { margin: 0; }
+  /* WEB-37: the name and role are left out of the rail; the profile and sign-out buttons stay (the assistant hands the iPad back here) */
+  .me-chip { flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; }
+  .me-chip .me-name { flex: none; }
+  .me-chip .me-name b, .me-chip .me-sub small { display: none; }
+  .me-chip .me-btns { margin: 0; flex-direction: column; }
   .sidebar .seg { grid-auto-flow: row; grid-auto-rows: 1fr; }
   .edge-link { flex-direction: column; gap: 2px; font-size: 10.5px; line-height: 1.15; text-align: center; }
   .signature { display: none; }

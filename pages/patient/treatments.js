@@ -114,9 +114,7 @@ register({
   txUndo: (el) => run(async () => { await api.undoTreatmentStatus(num(el)); await refresh(); }),
   txSchedule: (el) => run(async () => {
     const x = P.treatments.find((r) => r.id === num(el));
-    const r = await askVisit(t('scheduleVisitTitle', `${trName(x)}${x.tooth ? ' · ' + TN(x.tooth) : ''}`), { okLabel: t('btnSchedule') });
-    if (!r) return;
-    await api.scheduleTreatment(x.id, r);
+    if (!await askVisit(t('scheduleVisitTitle', `${trName(x)}${x.tooth ? ' · ' + TN(x.tooth) : ''}`), { okLabel: t('btnSchedule'), save: (v) => api.scheduleTreatment(x.id, v) })) return;
     toast(t('visitBooked')); await refresh();
   }),
   delTx: (el) => run(async () => { await api.deleteTreatment(num(el)); await refresh(); await offerUndo(); }),

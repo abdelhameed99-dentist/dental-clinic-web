@@ -85,9 +85,8 @@ register({
   apptDone: (el) => run(async () => { await api.setAppointmentStatus(num(el), 'completed'); toast(t('apptCompleted')); await (S.page === 'stat' ? renderStat(false) : renderDashboard(false)); }),
   apptEdit: (el) => run(async () => {
     const a = P.appts.find((x) => x.id === num(el));
-    const r = await askAppointment(a);
-    if (!r) return;
-    await api.updateAppointment(a.id, r.extra); toast(t('apptSaved')); await refresh();
+    if (!await askAppointment(a, { save: (v) => api.updateAppointment(a.id, v.extra) })) return;
+    toast(t('apptSaved')); await refresh();
   }),
 }, {
   astatus: (el) => run(async () => { await api.setAppointmentStatus(num(el), el.value); await refresh(); }),

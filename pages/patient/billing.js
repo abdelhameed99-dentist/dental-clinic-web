@@ -37,7 +37,7 @@ function billingTab() {
 
 // BIL-02b: what is left to give back of a payment (less what was already given back of it)
 const refundable = (x) => Math.round((x.amount + P.payments.filter((r) => r.refund_of === x.id).reduce((s, r) => s + r.amount, 0)) * 100) / 100;
-function askRefund(x) {
+function askRefund(x, save) {
   const max = refundable(x), reasons = ['rfNotDone', 'rfTooMuch', 'rfCancelled'];
   return modal(`<p>${esc(t('refundTitle', fmtMoney(x.amount), fmtDate(x.date)))}</p>
     <label class="field"><span>${t('amount')}</span><input id="m-amt" type="number" min="0" step="any" max="${max}" value="${max}"></label><p class="muted small-note">${esc(t('refundMax', fmtMoney(max)))}</p>
@@ -45,16 +45,17 @@ function askRefund(x) {
     <label class="field"><span>${t('refundWhy')}</span><input id="m-why" maxlength="200"></label>${modalButtons(t('refundBtn'), 'danger')}`, (e, o, close) => {
     const c = e.target.closest('[data-rf]'); if (c) { o.querySelectorAll('.rf').forEach((b) => b.classList.toggle('on', b === c)); $('#m-why', o).value = t(c.dataset.rf); return; }
     const b = e.target.closest('[data-v]');
-    if (b) close(b.dataset.v === '1' ? { amount: $('#m-amt', o).value, reason: $('#m-why', o).value } : null);
+    if (!b) return;
+    if (b.dataset.v !== '1') return close(null);
+    submitModal(o, close, { amount: $('#m-amt', o).value, reason: $('#m-why', o).value }, save);
   });
 }
 
 register({
   refundPay: (el) => run(async () => {
     const x = P.payments.find((p) => p.id === num(el));
-    const r = await askRefund(x);
-    if (!r) return;
-    await api.addRefund({ payment_id: x.id, ...r }); toast(t('refundDone')); await refresh();
+    if (!await askRefund(x, (r) => api.addRefund({ payment_id: x.id, ...r }))) return;
+    toast(t('refundDone')); await refresh();
   }),
   saveDiscount: () => run(async () => {
     await api.savePatient({ ...P.p, id: S.pid, discount_type: val('d-type'), discount_value: val('d-value') });

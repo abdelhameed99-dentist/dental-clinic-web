@@ -15,6 +15,8 @@ function deskStatus(v) {
   return p ? p.args.status : v.status;
 }
 const deskWaiting = (pred) => A.desk.some(pred);
+// WEB-38: how many visits today, counted as the computer's dashboard counts them: a finished one stays in the list but is no longer counted
+const todayCount = (visits) => visits.filter((v) => v.date === isoToday() && ['scheduled', 'confirmed', 'arrived', 'in_chair'].includes(deskStatus(v))).length;
 
 async function sendAction(type, args, uuid = crypto.randomUUID()) {   // (CLN-11c: the round names its findings' requests itself)
   const name = `in-${uuid}`;
@@ -173,8 +175,18 @@ function newPatientsFull(date, pid, history, skipId) {
   others.delete(pid);
   return [...others].filter(isNew).length >= maxNew;
 }
+// WEB-39: the days and hours of the dentist a phone's visit is held to, as db/staff.js checkDentistTime reads them: null on a day they do not
+// work, else the times they narrow the clinic's day `w` to (a copy made before has none of them: the clinic's day)
+function dentistDay(date, w) {
+  const d = (A.clinic || {}).booking_dentist, day = { from: mins(w.from), to: mins(w.to) };
+  if (!d) return day;
+  const [y, m, n] = date.split('-').map(Number);
+  if (d.days && !d.days.includes(new Date(y, m - 1, n).getDay())) return null;
+  return d.from && d.to ? { from: Math.max(day.from, mins(d.from)), to: Math.min(day.to, mins(d.to)) } : day;
+}
 function freeTimes(date, dur, skipId, pid, history) {
   const w = workDay(date); if (!w.on || newPatientsFull(date, pid, history, skipId)) return [];
+  const dent = dentistDay(date, w); if (!dent) return [];
   const rules = bookingRules();
   const visits = A.agenda.visits.filter((v) => v.date === date && v.time && v.id !== skipId && DESK_BUSY.includes(deskStatus(v))).map((v) => [mins(v.time), mins(v.time) + (v.duration || 30)]);
   for (const x of A.desk) if (x.type === 'book' && x.args.date === date) visits.push([mins(x.args.time), mins(x.args.time) + (x.args.duration || 30)]);
@@ -184,7 +196,7 @@ function freeTimes(date, dur, skipId, pid, history) {
   // the emergency slots are kept until the time set, on that day (all day with none set)
   if (rules.until === null || date > today || (date === today && clock < rules.until)) busy.push(...rules.emergency);
   const out = [];
-  for (let s = mins(w.from); s + dur <= mins(w.to); s += 15) if (s >= nowMin && !busy.some(([a, b]) => s < b && s + dur > a)) out.push(hhmm(s));
+  for (let s = mins(w.from); s + dur <= dent.to; s += 15) if (s >= dent.from && s >= nowMin && !busy.some(([a, b]) => s < b && s + dur > a)) out.push(hhmm(s));
   return out;
 }
 function openBooking({ pid, name, moveId = null, duration = 30 }) {

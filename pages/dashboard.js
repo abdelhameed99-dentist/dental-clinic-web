@@ -10,13 +10,15 @@ function cashRows(c) {
     cl ? `<div class="cash-closed ${cl.difference ? 'diff' : ''}">${icon('check')}<span>${esc(t('cashClosedBy', cl.closed_by || '—', fmtDateTime(cl.closed_at)))}<br><small>${esc(t('cashCounted', fmtMoney(cl.counted_cash)))}${cl.difference ? ' · ' + esc(t('cashDiff', fmtMoney(cl.difference))) : ''}${cl.note ? ' · ' + esc(cl.note) : ''}</small></span></div>${c.changed ? `<p class="cash-changed">${icon('alert')}${t('cashChanged')}</p>` : ''}` : '',
     `<div class="form-actions"><button class="btn small green" data-act="cashClose">${icon('check')}${t(cl ? 'cashCloseAgain' : 'cashClose')}</button></div>`];
 }
-function askCashClose(c) {
+function askCashClose(c, save) {
   return modal(`<p>${esc(t('cashCloseTitle', fmtDate(c.date)))}</p><p class="muted">${esc(t('cashExpected', fmtMoney(c.expected.cash)))}</p>
     <label class="field"><span>${t('cashCountedLbl')}</span><input id="m-counted" type="number" min="0" step="any" inputmode="decimal" value="${c.closing ? c.closing.counted_cash : ''}"></label>
     <label class="field"><span>${t('cashNoteLbl')}</span><input id="m-note" maxlength="300" value="${esc(c.closing ? c.closing.note || '' : '')}"></label>
     <p class="muted small-note" id="m-diff"></p>${modalButtons(t('cashClose'))}`, (e, o, close) => {
     const b = e.target.closest('[data-v]');
-    if (b) close(b.dataset.v === '1' ? { counted_cash: $('#m-counted', o).value, note: $('#m-note', o).value } : null);
+    if (!b) return;
+    if (b.dataset.v !== '1') return close(null);
+    submitModal(o, close, { counted_cash: $('#m-counted', o).value, note: $('#m-note', o).value }, save);
   }, (o) => {
     const show = () => { const v = $('#m-counted', o).value; const diff = v === '' ? null : Math.round((Number(v) - c.expected.cash) * 100) / 100; $('#m-diff', o).textContent = diff ? t('cashDiff', fmtMoney(diff)) : ''; };
     $('#m-counted', o).addEventListener('input', show); show();
@@ -151,7 +153,7 @@ async function renderDashboard(animate) {
   const cb = await cloudBackupState(), cbDays = cb && cb.at ? Math.floor((Date.now() - Date.parse(cb.at)) / 86400000) : null;
   const cbText = !cb ? '' : cb.warning ? t('cbShrank', cb.warning.total, cb.warning.before) : !cb.at ? t('backupNever') : cbDays > 2 ? t('backupOld', cbDays) : '';
   const html = `
-    <header class="page-head"><div><h1>${greet}, ${ME && ME.role === 'assistant' && ME.name ? esc(shortName(ME.name)) : t('drShort')} 👋</h1><p class="sub">${esc(todayLong)}</p></div></header>
+    <header class="page-head"><div><h1>${greet}${LANG === 'ar' ? '،' : ','} ${ME && ME.role === 'assistant' && ME.name ? esc(shortName(ME.name)) : t('drShort')} 👋</h1><p class="sub">${esc(todayLong)}</p></div></header>
     ${stale ? `<div class="banner"><span>${icon('alert')}${d.backup.days === null ? t('backupNever') : t('backupOld', d.backup.days)}</span>
       <button class="btn small orange" data-act="openSettings" data-tab="backup">${icon('download')}${t('backupBtn')}</button></div>` : ''}
     ${cbText ? `<div class="banner"><span>${icon('alert')}${esc(cbText)}</span>
@@ -167,9 +169,8 @@ async function renderDashboard(animate) {
 register({
   cashClose: () => run(async () => {
     const c = await api.cashDay(isoToday());
-    const r = await askCashClose(c);
-    if (!r) return;
-    await api.closeCashDay({ date: c.date, ...r }); toast(t('cashClosedToast')); await renderDashboard(false);
+    if (!await askCashClose(c, (r) => api.closeCashDay({ date: c.date, ...r }))) return;
+    toast(t('cashClosedToast')); await renderDashboard(false);
   }),
   openPatientTab: (el) => openPatient(num(el), el.dataset.tab),
   // the saved message window for the patient of a call (a recall opens the "check-up" message)

@@ -119,7 +119,7 @@
         for (const b of all) {
           for (const r of [...(b.labOrders || [])].filter((o) => o.status === 'sent').sort(byTxId)) {
             if (c.late && !(r.expected_date && r.expected_date < today)) continue;
-            put(b.p.id, { k: 'lab', name_en: null, name_ar: null, description: r.description, sent_date: r.sent_date, expected_date: r.expected_date, lab_name: r.lab_name }, r.expected_date ? -num(r.expected_date) : -99999999);
+            put(b.p.id, { k: 'lab', name_en: r.description_ar ? r.description : null, name_ar: r.description_ar || null, description: r.description, sent_date: r.sent_date, expected_date: r.expected_date, lab_name: r.lab_name }, r.expected_date ? -num(r.expected_date) : -99999999);
           }
         }
       } else if (c.k === 'labOwed') {

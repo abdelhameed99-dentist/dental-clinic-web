@@ -294,9 +294,8 @@ register({
   }),
   // COM-10: a visit a patient asked for on Telegram is booked here (every schedule rule), then the bot tells the patient
   chatBook: (el) => run(async () => {
-    const r = await askAppointment({ date: el.dataset.date, time: el.dataset.time, duration: 30, reason: 'Telegram' });
-    if (!r) return;
-    const id = await api.addAppointment({ patient_id: CH.th.patient_id, ...r.extra });
+    let id = null;
+    if (!await askAppointment({ date: el.dataset.date, time: el.dataset.time, duration: 30, reason: 'Telegram' }, { save: async (v) => { id = await api.addAppointment({ patient_id: CH.th.patient_id, ...v.extra }); } })) return;
     await api.tgBooked(Number(el.dataset.id), id);
     toast(t('tgBookedToast'));
     await refreshChats();

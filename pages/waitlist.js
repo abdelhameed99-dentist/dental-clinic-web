@@ -64,13 +64,13 @@ async function openWaitlist({ fits } = {}) {
           try { const p = await askPatient(t('wlAddSomeone')); if (p && await addToWaitlistFor(p.patient)) { list = await api.listWaitlist(); repaint(o); } } finally { o.style.visibility = ''; }
           return;
         }
-        let slot = w.slot;
-        if (!slot) {
+        if (w.slot) await api.bookFromWaitlist(w.id, w.slot);
+        else {
           o.style.visibility = 'hidden';
-          try { slot = await askVisit(t('wlBookTitle', w.patient_name), { duration: w.duration, okLabel: t('btnSchedule') }); } finally { o.style.visibility = ''; }
-          if (!slot) return;
+          let booked;
+          try { booked = await askVisit(t('wlBookTitle', w.patient_name), { duration: w.duration, okLabel: t('btnSchedule'), save: (v) => api.bookFromWaitlist(w.id, v) }); } finally { o.style.visibility = ''; }
+          if (!booked) return;
         }
-        await api.bookFromWaitlist(w.id, slot);
         toast(t('wlBooked', w.patient_name));
         close(null);
         if (S.page === 'schedule') await renderSchedule(false); else if (S.page === 'patient') await refresh();

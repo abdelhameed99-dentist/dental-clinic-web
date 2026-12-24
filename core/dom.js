@@ -109,12 +109,31 @@ function modal(inner, onClick, onOpen) {
     o.className = 'modal-back';
     o.innerHTML = `<div class="modal" role="dialog">${inner}</div>`;
     const close = (v) => { o.remove(); if (!document.querySelector('.modal-back') && $('#lightbox').hidden) document.body.classList.remove('overlay-open'); resolve(v); };
-    o.addEventListener('click', (e) => { if (e.target === o) close(null); else onClick(e, o, close); });
+    // WEB-37: once something was typed, a stray tap beside the window keeps it open (Cancel closes it; Escape still works)
+    let typed = false;
+    o.addEventListener('input', () => { typed = true; });
+    o.addEventListener('click', (e) => {
+      if (e.target !== o) return onClick(e, o, close);
+      if (!(typed && e.isTrusted && $('[data-v="0"]', o) && !o.classList.contains('ask-side'))) close(null);   // (the assistant's side panel still closes)
+    });
     document.body.appendChild(o);
     document.body.classList.add('overlay-open');
     if (onOpen) onOpen(o);
     const first = $('input, .btn.danger, .btn', o); if (first) first.focus();
   });
+}
+
+// WEB-37: a window that saves. `save(values)` runs while the window is still open: when it is refused (a taken time, a missing reason,
+// a closed day) the reason is said inside the window, and what was typed stays. Without `save` the window just closes with the values.
+async function submitModal(o, close, values, save) {
+  if (!save) return close(values);
+  if (o.dataset.saving) return;   // a second press while the first is still being saved
+  o.dataset.saving = '1';
+  try { await save(values); close(values); } catch (x) {
+    let el = $('.modal-save-err', o);
+    if (!el) { el = document.createElement('p'); el.className = 'error-line modal-save-err'; el.setAttribute('role', 'alert'); $('.modal-actions', o).prepend(el); }
+    el.textContent = errorText(x);
+  } finally { delete o.dataset.saving; }
 }
 
 const confirmDialog = (message, okLabel) => modal(

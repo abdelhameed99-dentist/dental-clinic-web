@@ -6,6 +6,8 @@
 // Shown on their own page (side menu) and as two dashboard panels. Call, WhatsApp and Book do the rest; nothing is sent by itself.
 const FU = { months: 6, search: '', accepted: [], lapsed: [], req: 0 };
 const FU_MONTHS = [3, 6, 12, 24];
+// WEB-37: Arabic counts 3 to 10 and 11 upwards differently (3 أشهر, 12 شهرًا)
+const fuMonthsLabel = (m) => t(m <= 10 ? 'fuMonthsN' : 'fuMonthsMany', m);
 let fuTimer;
 
 const fuWork = (p) => p.items.map((x) => `${trName(x)}${x.tooth ? ' · ' + TN(x.tooth) : ''}`).join(LANG === 'ar' ? '، ' : ', ');
@@ -38,7 +40,7 @@ const fuCard = (id, title, sub, rows, empty) => `<section class="card list-card"
 const fuCards = () => {
   const total = FU.accepted.reduce((s, p) => s + (p.value || 0), 0);
   return fuCard('fu-accepted', t('fuAcceptedTitle'), can('money.view') && total ? t('fuAcceptedValue', fmtMoney(total)) : t('fuAcceptedHint'), FU.accepted.map((p) => fuAcceptedRow(p)), t('fuAcceptedEmpty'))
-    + fuCard('fu-lapsed', t('fuNotSeenTitle', FU.months), t('fuNotSeenHint'), FU.lapsed.map((p) => fuLapsedRow(p)), t('fuNotSeenEmpty'));
+    + fuCard('fu-lapsed', t('fuNotSeenTitle', fuMonthsLabel(FU.months)), t('fuNotSeenHint'), FU.lapsed.map((p) => fuLapsedRow(p)), t('fuNotSeenEmpty'));
 };
 
 // Loads both lists. `quiet` while typing in the search box: one audit line for opening the page, not one per letter.
@@ -54,7 +56,7 @@ async function fuLoad(quiet = false) {
 
 async function renderFollowUp(animate) {
   if (!await fuLoad() || S.page !== 'followup') return;
-  const chips = FU_MONTHS.map((m) => `<button type="button" class="choice-btn ${FU.months === m ? 'on' : ''}" data-act="fuMonths" data-v="${m}" aria-pressed="${FU.months === m}">${t('fuMonthsN', m)}</button>`).join('');
+  const chips = FU_MONTHS.map((m) => `<button type="button" class="choice-btn ${FU.months === m ? 'on' : ''}" data-act="fuMonths" data-v="${m}" aria-pressed="${FU.months === m}">${fuMonthsLabel(m)}</button>`).join('');
   setView(`<header class="page-head"><div><h1>${t('fuTitle')}</h1><p class="sub">${t('fuSub')}</p></div></header>
     <div class="toolbar"><label class="search"><span class="ico">${icon('search')}</span>
       <input id="fu-search" data-digits data-inp="fuSearch" value="${esc(FU.search)}" placeholder="${esc(t('searchPlaceholder'))}" autocomplete="off"></label>
@@ -75,10 +77,8 @@ register({
     // several accepted treatments: the plan, where each one is booked on its own visit
     if (kind === 'accepted' && p.items.length > 1) return openPatient(pid, 'plan');
     const x = kind === 'accepted' ? p.items[0] : null;
-    const r = await askVisit(x ? t('scheduleVisitTitle', `${trName(x)}${x.tooth ? ' · ' + TN(x.tooth) : ''}`) : t('fuBookTitle', p.name), { okLabel: t('btnSchedule') });
-    if (!r) return;
-    if (x) await api.scheduleTreatment(x.id, r);
-    else await api.addAppointment({ patient_id: pid, ...r, reason: t('fuCheckup') });
+    const save = (r) => (x ? api.scheduleTreatment(x.id, r) : api.addAppointment({ patient_id: pid, ...r, reason: t('fuCheckup') }));
+    if (!await askVisit(x ? t('scheduleVisitTitle', `${trName(x)}${x.tooth ? ' · ' + TN(x.tooth) : ''}`) : t('fuBookTitle', p.name), { okLabel: t('btnSchedule'), save })) return;
     toast(t('visitBooked'));
     await fuRedraw();
   }),

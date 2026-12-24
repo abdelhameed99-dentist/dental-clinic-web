@@ -42,7 +42,7 @@ function askLabOrder() {
   const txs = P.treatments.filter((x) => x.status !== 'declined');
   return modal(
     `<p>${t('labNew')}</p>
-     <div class="form-row"><label class="field"><span>${t('labLinkedTx')}</span><select id="m-tx"><option value="">${t('labNoTx')}</option>${txs.map((x) => `<option value="${x.id}">${esc(trName(x))}${x.tooth ? ' · ' + x.tooth : ''}</option>`).join('')}</select></label>
+     <div class="form-row"><label class="field"><span>${t('labLinkedTx')}</span><select id="m-tx"><option value="">${t('labNoTx')}</option>${txs.map((x) => `<option value="${x.id}">${esc(trName(x))}${x.tooth ? ' · ' + TN(x.tooth) : ''}</option>`).join('')}</select></label>
        <label class="field"><span>${t('labItemLbl')}</span><select id="m-item"><option value="" data-price="">${t('noneOpt')}</option>${LAB.map((l) => `<option value="${l.id}" data-price="${l.price}">${esc(cname(l))}</option>`).join('')}</select></label></div>
      <div class="form-row"><label class="field"><span>${t('labDesc')}</span><input id="m-desc"></label><label class="field"><span>${t('labName')}</span><input id="m-lab"></label></div>
      <div class="form-row"><label class="field"><span>${t('labExpected')}</span><input id="m-exp" type="date"></label>${can('lab.money') ? `<label class="field narrow"><span>${t('labCostLbl')} (${cur()})</span><input id="m-cost" type="number" min="0" step="any"></label>` : ''}</div>
@@ -55,7 +55,18 @@ function askLabOrder() {
       if (!item && !desc) { $('#m-err', o).hidden = false; return; }
       close({ treatment_id: Number($('#m-tx', o).value) || null, lab_catalog_id: Number(item) || null, description: desc, lab_name: $('#m-lab', o).value, expected_date: $('#m-exp', o).value, lab_cost: $('#m-cost', o) ? $('#m-cost', o).value : '' });
     },
-    (o) => $('#m-item', o).addEventListener('change', (e) => { if ($('#m-cost', o)) $('#m-cost', o).value = e.target.selectedOptions[0].dataset.price || ''; }),
+    (o) => {
+      const item = $('#m-item', o);
+      item.addEventListener('change', () => { if ($('#m-cost', o)) $('#m-cost', o).value = item.selectedOptions[0].dataset.price || ''; });
+      // WEB-37: a treatment the price list ties to a lab item picks it (and its cost); another one can still be chosen
+      $('#m-tx', o).addEventListener('change', (e) => {
+        const x = txs.find((r) => r.id === Number(e.target.value));
+        const lab = x && labItemOf(CAT.find((c) => c.id === x.catalog_id));
+        if (!lab) return;
+        item.value = String(lab.id);
+        item.dispatchEvent(new Event('change'));
+      });
+    },
   );
 }
 
@@ -66,9 +77,19 @@ register({
     await api.addLabOrder({ patient_id: S.pid, ...r });
     toast(t('labOrderAdded')); await refresh();
   }),
-  labStep: (el) => run(async () => { await api.setLabStatus(num(el), el.dataset.s); await refresh(); }),
+  labStep: (el) => run(async () => {
+    // WEB-37: a step back empties the date(s) of the steps after it, so it is asked first
+    const o = P.labOrders.find((r) => r.id === num(el));
+    const at = (s) => LAB_STEPS.findIndex(([k]) => k === s);
+    const cleared = !!o && ((at(el.dataset.s) < 1 && !!o.sent_date) || (at(el.dataset.s) < 2 && !!o.received_date));
+    if (cleared && !(await confirmDialog(t('labStepBackConfirm', t(LAB_STEPS[at(el.dataset.s)][1])), t('labStepBack')))) return;
+    await api.setLabStatus(num(el), el.dataset.s); await refresh();
+  }),
   labPay: (el) => run(async () => {
-    await api.addLabPayment({ lab_order_id: num(el), amount: val(`lp-amount-${num(el)}`) });
+    const amount = val(`lp-amount-${num(el)}`), o = P.labOrders.find((r) => r.id === num(el));
+    // WEB-37: more than what is owed to the lab is usually a typing slip (an extra zero): asked first
+    if (o && Number(amount) > 0 && Number(amount) > o.lab_remaining + 0.001 && !(await confirmDialog(t('labPayOverConfirm', fmtMoney(Number(amount)), fmtMoney(Math.max(o.lab_remaining, 0))), t('labPayAdd')))) return;
+    await api.addLabPayment({ lab_order_id: num(el), amount });
     toast(t('paymentAdded')); await refresh();
   }),
   labPayDelete: (el) => run(async () => { await api.deleteLabPayment(num(el)); await refresh(); await offerUndo(); }),

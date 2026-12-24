@@ -39,6 +39,7 @@ function finderEl() {
 const finderKeys = () => (window.api.platform === 'darwin' ? '⌘K' : 'Ctrl K');
 
 function openFinder() {
+  if (typeof APP_READY !== 'undefined' && !APP_READY) return; // WEB-36: not before the app has started
   if (document.querySelector('.modal-back') || !$('#lightbox').hidden) return; // a dialog or the photo viewer is open: leave it alone
   const o = finderEl();
   const q = $('#finder-q', o);
