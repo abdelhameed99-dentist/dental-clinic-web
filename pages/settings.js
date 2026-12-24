@@ -65,27 +65,27 @@ function schedulePanel() {
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--blue),var(--indigo))">${icon('calendar')}</span>${t('settingsTabSchedule')}</h3>
       <div class="form-grid">
         <div class="field"><span>${t('weekStart')}</span>${choiceHtml('week-start', ['saturday', 'sunday', 'monday'].map((d) => [d, t({ saturday: 'wdSaturday', sunday: 'wdSunday', monday: 'wdMonday' }[d])]), setting('week_start'), { inputAttrs: sset('week_start') })}</div>
-        <label class="field">${t('countryCode')}<input ${sset('country_code')} value="${esc(setting('country_code'))}" placeholder="${esc(t('countryCodeHint'))}" inputmode="numeric" data-digits></label>
+        <label class="field">${t('countryCode')}<input ${sset('country_code')} dir="ltr" value="${esc(setting('country_code'))}" placeholder="${esc(t('countryCodeHint'))}" inputmode="numeric" data-digits></label>
       </div></section>
-    <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--purple),var(--indigo))">${icon('clock')}</span>${t('notifyTitle')}</h3>
+    ${window.api.web ? '' : `<section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--purple),var(--indigo))">${icon('clock')}</span>${t('notifyTitle')}</h3>
       <p class="muted">${t('notifyHint')}</p>
       <label class="check tg-switch"><input type="checkbox" ${sset('notify_visits')} ${setting('notify_visits') === '0' ? '' : 'checked'}> <span><b>${t('notifyVisits')}</b></span></label>
       <div class="field"><span>${t('notifyWhen')}</span>${choiceHtml('notify-when', [['both', t('notifyWhenBoth')], ['day', t('notifyWhenDay')]], setting('notify_when') === 'day' ? 'day' : 'both', { inputAttrs: sset('notify_when') })}</div>
       <label class="check tg-switch"><input type="checkbox" ${sset('notify_telegram')} ${setting('notify_telegram') === '0' ? '' : 'checked'}> <span><b>${t('notifyTelegram')}</b><br><small class="muted">${t('notifyTelegramHint')}</small></span></label>
-      <label class="check tg-switch"><input type="checkbox" ${sset('notify_silent')} ${setting('notify_silent') === '1' ? 'checked' : ''}> <span><b>${t('notifySilent')}</b><br><small class="muted">${t('notifySilentHint')}</small></span></label></section>
+      <label class="check tg-switch"><input type="checkbox" ${sset('notify_silent')} ${setting('notify_silent') === '1' ? 'checked' : ''}> <span><b>${t('notifySilent')}</b><br><small class="muted">${t('notifySilentHint')}</small></span></label></section>`}
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--red))">${icon('alert')}</span>${t('bookRulesTitle')}</h3>
       <p class="muted">${t('bookRulesHint')}</p>
       <div class="form-grid">
         <label class="field">${t('bookBuffer')}<input ${sset('book_buffer')} type="number" min="0" max="120" step="5" value="${esc(setting('book_buffer'))}" placeholder="0" data-digits></label>
         <label class="field">${t('bookMaxNew')}<input ${sset('book_max_new')} type="number" min="0" max="100" step="1" value="${esc(setting('book_max_new'))}" placeholder="0" data-digits></label>
-        <label class="field">${t('bookEmergency')}<input ${sset('book_emergency')} value="${esc(setting('book_emergency'))}" placeholder="12:00, 16:30" data-digits></label>
+        <label class="field">${t('bookEmergency')}<input ${sset('book_emergency')} dir="ltr" value="${esc(setting('book_emergency'))}" placeholder="12:00, 16:30" data-digits></label>
         <label class="field">${t('bookEmergencyLen')}<input ${sset('book_emergency_len')} type="number" min="10" max="120" step="5" value="${esc(setting('book_emergency_len'))}" placeholder="30" data-digits></label>
         <label class="field">${t('bookEmergencyUntil')}<input ${sset('book_emergency_until')} type="time" value="${esc(setting('book_emergency_until'))}"></label>
       </div><p class="muted small-note">${t('bookEmergencyHint')}</p></section>
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--green),var(--teal))">${icon('send')}</span>${t('tomorrowTitle')}</h3>
       <p class="muted">${t('reminderIntro')}</p>
       <div class="form-grid">
-        <label class="field wide">${t('tplEn')}<textarea ${sset('template_en')} rows="3">${esc(setting('template_en'))}</textarea></label>
+        <label class="field wide">${t('tplEn')}<textarea ${sset('template_en')} rows="3" dir="ltr">${esc(setting('template_en'))}</textarea></label>
         <label class="field wide">${t('tplAr')}<textarea ${sset('template_ar')} rows="3" dir="rtl">${esc(setting('template_ar'))}</textarea></label>
       </div><p class="muted small-note">${t('tplHint')}</p></section>`;
 }
@@ -96,12 +96,12 @@ function clinicPanel() {
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('tag')}</span>${t('clinicDetailsTitle')}</h3>
       <p class="muted">${t('clinicDetailsHint')}</p>
       <div class="form-grid">
-        <label class="field">${t('clinicNameEn')}<input ${sset('clinic_name_en')} value="${esc(SET.clinic_name_en || '')}" placeholder="${esc(`${STR.brandName[0]} · ${STR.brandSub[0]}`)}"></label>
+        <label class="field">${t('clinicNameEn')}<input ${sset('clinic_name_en')} dir="ltr" value="${esc(SET.clinic_name_en || '')}" placeholder="${esc(`${STR.brandName[0]} · ${STR.brandSub[0]}`)}"></label>
         <label class="field">${t('clinicNameAr')}<input ${sset('clinic_name_ar')} value="${esc(SET.clinic_name_ar || '')}" dir="rtl" placeholder="${esc(`${STR.brandName[1]} · ${STR.brandSub[1]}`)}"></label>
-        <label class="field">${t('clinicPhone')}<input ${sset('clinic_phone')} value="${esc(SET.clinic_phone || '')}"></label><span></span>
-        <label class="field">${t('clinicAddressEn')}<input ${sset('clinic_address_en')} value="${esc(SET.clinic_address_en || '')}"></label>
+        <label class="field">${t('clinicPhone')}<input ${sset('clinic_phone')} dir="ltr" value="${esc(SET.clinic_phone || '')}"></label><span></span>
+        <label class="field">${t('clinicAddressEn')}<input ${sset('clinic_address_en')} dir="ltr" value="${esc(SET.clinic_address_en || '')}"></label>
         <label class="field">${t('clinicAddressAr')}<input ${sset('clinic_address_ar')} value="${esc(SET.clinic_address_ar || '')}" dir="rtl"></label>
-        <label class="field">${t('clinicHoursEn')}<input ${sset('clinic_hours_en')} value="${esc(SET.clinic_hours_en || '')}"></label>
+        <label class="field">${t('clinicHoursEn')}<input ${sset('clinic_hours_en')} dir="ltr" value="${esc(SET.clinic_hours_en || '')}"></label>
         <label class="field">${t('clinicHoursAr')}<input ${sset('clinic_hours_ar')} value="${esc(SET.clinic_hours_ar || '')}" dir="rtl"></label>
         <label class="field wide">${t('clinicMap')}<input ${sset('clinic_map')} value="${esc(SET.clinic_map || '')}" dir="ltr" placeholder="https://maps.google.com/..."></label>
       </div></section>`;
@@ -121,7 +121,7 @@ function recordingsCard() {
   return `<section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--red),var(--pink))">${icon('mic')}</span>${t('recSetTitle')}</h3>
     <p class="muted">${t('recSetIntro')}</p>
     <label class="field cur-field"><span>${t('recKeep')}</span><select ${sset('rec_keep_days')}>${['7', '30', '90', '365', '0'].map((d) => `<option value="${d}" ${keep === d ? 'selected' : ''}>${d === '0' ? t('consKeepForever') : t('consKeepN', d)}</option>`).join('')}</select></label>
-    <div class="form-row"><label class="field grow2"><span>${t('recConsentEn')}</span><textarea rows="3" ${sset('rec_consent_en')} placeholder="${esc(STR.recConsentDefault[0])}">${esc(setting('rec_consent_en') || '')}</textarea></label>
+    <div class="form-row"><label class="field grow2"><span>${t('recConsentEn')}</span><textarea rows="3" dir="ltr" ${sset('rec_consent_en')} placeholder="${esc(STR.recConsentDefault[0])}">${esc(setting('rec_consent_en') || '')}</textarea></label>
       <label class="field grow2"><span>${t('recConsentAr')}</span><textarea rows="3" dir="rtl" ${sset('rec_consent_ar')} placeholder="${esc(STR.recConsentDefault[1])}">${esc(setting('rec_consent_ar') || '')}</textarea></label></div>
     <p class="muted small-note">${t('recConsentHint')}</p></section>`;
 }
@@ -140,7 +140,7 @@ register({
 });
 
 function backupPanel() {
-  if (window.api.web) return cloudBackupCard();   // BAK-01: saving to a folder of this computer does not work in a browser
+  if (window.api.web) return `<div class="grid2">${cloudBackupCard()}${exportCard()}</div>`;   // BAK-01: saving to a folder of this computer does not work in a browser
   return `${autoBackupCard()}<div class="grid2">
     <section class="card c-green"><h3><span class="ico" style="background:linear-gradient(135deg,var(--green),var(--teal))">${icon('download')}</span>${t('backupTitle')}</h3>
       <p class="muted">${t('backupIntro')}</p>
@@ -150,9 +150,15 @@ function backupPanel() {
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('upload')}</span>${t('restoreTitle')}</h3>
       <p class="muted">${t('restoreIntro')}</p>
       <div class="form-actions"><button class="btn orange" data-act="restoreNow">${icon('upload')}${t('restoreBtn')}</button></div></section>
-    <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--teal),var(--blue))">${icon('download')}</span>${t('exportTitle')}</h3>
-      <p class="muted">${t('exportIntro')}</p><p class="muted" id="export-where"></p>
-      <div class="form-actions"><button class="btn" data-act="exportData">${icon('download')}${t('exportBtn')}</button></div></section></div>`;
+    ${exportCard()}</div>`;
+}
+
+// SET-03: the computer saves the spreadsheets in a folder; the website (WEB-27) downloads them as one ZIP
+function exportCard() {
+  const web = window.api.web;
+  return `<section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--teal),var(--blue))">${icon('download')}</span>${t('exportTitle')}</h3>
+      <p class="muted">${t(web ? 'webExportIntro' : 'exportIntro')}</p><p class="muted" id="export-where"></p>
+      <div class="form-actions"><button class="btn" data-act="exportData">${icon('download')}${t(web ? 'webExportBtn' : 'exportBtn')}</button></div></section>`;
 }
 
 // WEB-16: on an iPad (the website asked once: Advanced or Light) the version can be changed here; nothing shows on a computer or in the Mac app
@@ -182,6 +188,15 @@ register({
   exportData: () => run(async () => {
     const out = await api.exportData();
     if (!out) return;
+    if (window.api.web) {   // WEB-27: the ZIP the worker made goes to the browser's downloads
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([out.bytes], { type: 'application/zip' }));
+      a.download = out.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      const where = $('#export-where'); if (where) where.textContent = t('webExportDone', out.name, out.files.length);
+      return toast(t('webExportToast'));
+    }
     $('#export-where').textContent = t('exportWhere', out.files.length, out.dir);
     toastAction(t('exportDone', out.files.length), t('exportShow'), () => api.showExport(out.dir), 10000);
   }),

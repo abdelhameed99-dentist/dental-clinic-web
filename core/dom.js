@@ -97,7 +97,10 @@ function errorText(e) {
   if (raw === 'notSignedIn' && typeof Auth !== 'undefined') setTimeout(() => Auth.signOut(), 0); // SEC-01: the session ended, so the page starts over at the sign-in screen
   const withNumber = /^(\w+):(\d{1,5})$/.exec(raw);   // a message with one number in it, e.g. aiOnlineWait:30
   if (withNumber && STR[withNumber[1]]) return t(withNumber[1], withNumber[2]);
-  return STR[raw] ? t(raw) : (raw || t('errorGeneric'));
+  if (STR[raw]) return t(raw);
+  // WEB-31: an Arabic screen shows no English sentence: one with no translation is said in general words, and kept in the console
+  if (raw && LANG === 'ar' && !/[\u0600-\u06FF]/.test(raw)) { console.warn(raw); return t('errorGeneric'); }
+  return raw || t('errorGeneric');
 }
 
 function modal(inner, onClick, onOpen) {

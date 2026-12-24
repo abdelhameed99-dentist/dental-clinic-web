@@ -16,8 +16,8 @@ async function loadAutoBackup() {
     <p><b>${s.last ? t('autoLast', esc(fmtDateTime(s.last))) : t('autoNone')}</b>${s.count ? `<br><span class="muted">${t('autoCount', s.count, s.keep)}</span>` : ''}</p>
     <p class="muted">${t('autoFolder')}: <span class="path">${esc(s.dir)}</span></p>
     <p class="muted small-note">${t('autoFolderHint')}</p>
-    ${s.error ? `<p class="error-line">${esc(s.error)}</p>` : ''}
-    <p class="${tst && !tst.ok ? 'error-line' : ''}"><b>${t('autoTestTitle')}:</b> ${tst ? (tst.ok ? t('autoTestOk', esc(fmtDateTime(tst.at)), tst.patients, tst.photos) + (tst.warning ? ' ' + t('autoTestWarn', tst.warning) : '') : t('autoTestFail', esc(fmtDateTime(tst.at)), esc(tst.error || ''))) : t('autoTestNone')}</p>
+    ${s.error ? `<p class="error-line">${esc(errorText(s.error))}</p>` : ''}
+    <p class="${tst && !tst.ok ? 'error-line' : ''}"><b>${t('autoTestTitle')}:</b> ${tst ? (tst.ok ? t('autoTestOk', esc(fmtDateTime(tst.at)), tst.patients, tst.photos) + (tst.warning ? ' ' + t('autoTestWarn', tst.warning) : '') : t('autoTestFail', esc(fmtDateTime(tst.at)), tst.error ? esc(errorText(tst.error)) : '')) : t('autoTestNone')}</p>
     <div class="form-actions wrap">
       <button class="btn green" data-act="autoRun">${icon('download')}${t('autoNow')}</button>
       <button class="btn ghost" data-act="autoTest">${icon('check')}${t('autoTestNow')}</button>
@@ -47,7 +47,7 @@ register({
   autoTest: () => run(async () => {
     toast(t('autoTesting'));
     const r = await api.autoBackupTest();
-    toast(r.ok ? t('autoTestPassed') : t('autoTestFail', fmtDateTime(r.at), r.error || ''));
+    toast(r.ok ? t('autoTestPassed') : t('autoTestFail', fmtDateTime(r.at), r.error ? errorText(r.error) : ''));
     await loadAutoBackup();
   }),
   autoPickDir: () => run(async () => { const d = await api.autoBackupPickDir(); if (d) { toast(t('saved')); await loadAutoBackup(); } }),

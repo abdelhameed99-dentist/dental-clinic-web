@@ -26,7 +26,7 @@ function render() {
       <button class="icon-btn sync ${A.sync.busy ? 'busy' : ''}" data-act="syncNow" aria-label="${esc(t('m_syncNow'))}" title="${esc(t('m_syncNow'))}" ${A.sync.busy ? 'disabled' : ''}>${icon('refresh')}</button></header>
     <div id="banners">${bannersHtml()}</div>
     <main id="main" class="screen-${s}">${bigTitle ? `<h1 class="large-title">${t(bigTitle)}</h1>` : ''}${content}</main>
-    ${s === 'settings' || s === 'chat' || s === 'chats' || !mayDo('photo.add') ? '' : `<button class="fab" data-act="quickPhoto" aria-label="${esc(t('m_quickPhoto'))}">${icon('camera')}</button>`}
+    ${s === 'settings' || s === 'chat' || s === 'chats' || !mayDo('photo.add') || (A.pairing && A.pairing.sheet) ? '' : `<button class="fab" data-act="quickPhoto" aria-label="${esc(t('m_quickPhoto'))}">${icon('camera')}</button>`}
     <nav class="nav">${nav('today', 'home', 'm_navToday')}${nav('patients', 'users', 'm_navPatients')}${nav('chats', 'chat', 'm_navChats', chatsWaiting())}${nav('settings', 'sliders', 'm_navSettings')}</nav></div>`;
   if (s === 'patient' || (wide && s === 'patients')) loadThumbs();
   if (s === 'chat' || (wide && s === 'chats')) chatAfterRender();   // COM-01b

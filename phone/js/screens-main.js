@@ -163,19 +163,19 @@ function screenSettings() {
       ${Prefs.darkOnly() ? '' : `<h4>${t('m_theme')}</h4>${segHtml('theme', [['auto', 'm_themeAuto'], ['light', 'm_themeLight'], ['dark', 'm_themeDark']], P.theme, 'setTheme', 'theme')}`}
       ${Prefs.lookForced() ? '' : `<h4>${t('m_look')}</h4>${segHtml('look', [['colourful', 'm_lookColourful'], ['simple', 'm_lookSimple']], P.look, 'setLook', 'look')}`}</section>
     <section class="card"><h3>${t('m_dataSection')}</h3>
-      <p>${m.synced_at ? t('m_lastUpdate', esc(fmtDateTime(m.synced_at))) : ''}</p>
+      ${sheet ? `<div id="sheet-data">${sheetDataHtml()}</div>` : `<p>${m.synced_at ? t('m_lastUpdate', esc(fmtDateTime(m.synced_at))) : ''}</p>
       <p class="muted">${t('m_counts', fmtNum(c.patients || 0), fmtNum(c.photos || 0))}</p>
-      <p class="muted">${t('m_validFor', m.valid_days || 14)} ${t('m_expiresIn', exp.daysLeft)}</p>
+      <p class="muted">${t('m_validFor', m.valid_days || 14)} ${t('m_expiresIn', exp.daysLeft)}</p>`}
       <div class="actions"><button class="btn" data-act="syncNow" ${A.sync.busy ? 'disabled' : ''}>${icon('refresh')}${A.sync.busy ? t('m_syncing') : t('m_syncNow')}</button>
-        <button class="btn ghost" data-act="downloadPhotos" ${A.sync.busy ? 'disabled' : ''}>${icon('image')}${t('m_downloadPhotos')}</button></div>
-      <p class="muted" id="photo-progress"></p></section>
+        ${sheet ? '' : `<button class="btn ghost" data-act="downloadPhotos" ${A.sync.busy ? 'disabled' : ''}>${icon('image')}${t('m_downloadPhotos')}</button>`}</div>
+      ${sheet ? '' : '<p class="muted" id="photo-progress"></p>'}</section>
     ${hoursCard()}
-    ${Platform.secure ? '' : `<section class="card"><h3>${t('m_modeTitle')}</h3><div class="group"><div class="g-row"><span class="g-ic">${icon('refresh')}</span><span class="g-txt"><b>${t('m_wifiFirst')}</b></span><button class="switch ${A.mode === 'cloud' ? '' : 'on'}" role="switch" aria-checked="${A.mode !== 'cloud'}" data-act="wifiToggle" aria-label="${esc(t('m_wifiFirst'))}"></button></div></div></section>`}
-    <section class="card"><h3>${t('m_lockSection')}</h3><div class="group">
+    ${Platform.secure || sheet ? '' : `<section class="card"><h3>${t('m_modeTitle')}</h3><div class="group"><div class="g-row"><span class="g-ic">${icon('refresh')}</span><span class="g-txt"><b>${t('m_wifiFirst')}</b></span><button class="switch ${A.mode === 'cloud' ? '' : 'on'}" role="switch" aria-checked="${A.mode !== 'cloud'}" data-act="wifiToggle" aria-label="${esc(t('m_wifiFirst'))}"></button></div></div></section>`}
+    ${sheet ? '' : `<section class="card"><h3>${t('m_lockSection')}</h3><div class="group">
       ${A.lockOff ? '' : `<button class="g-row" data-act="lockNow"><span class="g-ic">${icon('lock')}</span><span class="g-txt">${t('m_lockNow')}</span>${icon('right', 'flip g-chev')}</button>
       <button class="g-row" data-act="changePin"><span class="g-ic">${icon('refresh')}</span><span class="g-txt">${t('m_changePin')}</span>${icon('right', 'flip g-chev')}</button>`}
       ${A.bioAvail && !A.lockOff ? `<div class="g-row"><span class="g-ic">${icon('fingerprint')}</span><span class="g-txt"><b>${t('m_bioOn')}</b><small>${t('m_bioHint')}</small></span><button class="switch ${A.bioOn ? 'on' : ''}" role="switch" aria-checked="${!!A.bioOn}" data-act="bioToggle" aria-label="${esc(t('m_bioOn'))}"></button></div>` : ''}
-      <div class="g-row"><span class="g-ic">${icon('lock')}</span><span class="g-txt"><b>${t('m_pinAsk')}</b><small>${t(A.lockOff ? 'm_pinAskOff' : 'm_pinAskOn')}</small></span><button class="switch ${A.lockOff ? '' : 'on'}" role="switch" aria-checked="${!A.lockOff}" data-act="${A.lockOff ? 'pinOn' : 'pinOff'}" aria-label="${esc(t('m_pinAsk'))}"></button></div></div></section>
+      <div class="g-row"><span class="g-ic">${icon('lock')}</span><span class="g-txt"><b>${t('m_pinAsk')}</b><small>${t(A.lockOff ? 'm_pinAskOff' : 'm_pinAskOn')}</small></span><button class="switch ${A.lockOff ? '' : 'on'}" role="switch" aria-checked="${!A.lockOff}" data-act="${A.lockOff ? 'pinOn' : 'pinOff'}" aria-label="${esc(t('m_pinAsk'))}"></button></div></div></section>`}
     ${sheet ? '' : `<section class="card"><h3>${t('m_disconnectSection')}</h3><p class="muted">${t('m_disconnectText')}</p><button class="btn danger" data-act="disconnect">${icon('trash')}${t('m_disconnectBtn')}</button></section>`}
     <p class="muted center small">${t('m_version', esc(APP_VERSION))}</p>${signature()}`;
 }

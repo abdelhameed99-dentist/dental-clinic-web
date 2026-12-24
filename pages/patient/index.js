@@ -102,7 +102,7 @@ function paintHero() {
   const hero = $('#hero');
   hero.style.background = `linear-gradient(135deg, ${colorOf(p.name || 'new')}, #5e5ce6)`;
   hero.innerHTML = `<div class="top"><button class="btn ghost" data-act="goPatients">${icon('back', 'flip')}${t('back')}</button>
-      ${isNew ? '' : `<span class="top-right">${p.phone ? `<button class="btn ghost" data-act="patientMessage" title="${esc(t('msgButtonTip'))}">${icon('send')}${t('msgButton')}</button>` : ''}${can('diagnosis.edit') ? `<button class="btn ghost" data-act="consStart" title="${esc(t('consRecordTip'))}">${icon('mic')}${t('consButton')}</button>` : ''}<button class="btn ghost" data-act="patientHistory" title="${esc(t('patHistTip'))}">${icon('clock')}${t('patHistory')}</button></span>`}</div>
+      ${isNew ? '' : `<span class="top-right">${p.phone ? `<button class="btn ghost" data-act="patientMessage" title="${esc(t('msgButtonTip'))}">${icon('send')}${t('msgButton')}</button>` : ''}${can('diagnosis.edit') ? `<button class="btn ghost" data-act="consStart" title="${esc(t('consRecordTip'))}">${icon('mic')}${t('consButton')}</button>` : ''}${can('admin.audit') ? `<button class="btn ghost" data-act="patientHistory" title="${esc(t('patHistTip'))}">${icon('clock')}${t('patHistory')}</button>` : ''}</span>`}</div>
     <div class="hero-main">${!isNew && P.picture ? `<span class="avatar xl pic"><img src="${esc(P.picture)}" alt=""></span>` : avatar(name, 'xl')}<div><h1>${esc(name)}</h1><div class="chips">${chips.join('')}</div></div></div>`;
 }
 

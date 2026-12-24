@@ -20,7 +20,7 @@ const pc = (label, html, cls = '') => `<label class="pc ${cls}"><small>${esc(lab
 function priceRow(c, variant) {
   const color = pc(t('colorLbl'), `<input type="color" class="color-in" data-chg="cat" data-f="color" value="${esc(c.color)}" aria-label="${esc(t('colorLbl'))}">`, 'pc-color');
   const prev = `<span class="prev">${toothPreview(c.visual, c.color)}</span>`;
-  const names = pc(t('nameEn'), textIn('name_en', c.name_en, `aria-label="${esc(t('nameEn'))}"`), 'pc-name') + pc(t('nameAr'), textIn('name_ar', c.name_ar, `dir="rtl" aria-label="${esc(t('nameAr'))}"`), 'pc-name');
+  const names = pc(t('nameEn'), textIn('name_en', c.name_en, `dir="ltr" aria-label="${esc(t('nameEn'))}"`), 'pc-name') + pc(t('nameAr'), textIn('name_ar', c.name_ar, `dir="rtl" aria-label="${esc(t('nameAr'))}"`), 'pc-name');
   const price = pc(`${t('price')} (${cur()})`, `<input data-chg="cat" data-f="price" type="number" min="0" step="any" value="${c.price}" aria-label="${esc(t('price'))}">`, 'pc-num');
   const del = `<button class="icon-btn pc-del" aria-label="${esc(t('remove'))}" data-act="delCat" data-id="${c.id}">${icon('trash')}</button>`;
   const group = pc(t('groupLbl'), sel('group_key', c.group_key, [['', t('groupNone')], ['crown', t('groupCrown')], ['denture', t('groupDenture')]]));
@@ -48,7 +48,7 @@ function pricesPanel() {
       <h4 class="price-h">${t('dentureTypes')}</h4>${priceBlock('clinic', group('denture'), `<button class="btn ghost small" data-act="addGroupItem" data-g="denture">${t('addDentureType')}</button>`)}
       <h4 class="price-h">${t('otherProcedures')}</h4>${priceBlock('clinic', others)}
       <div class="form-row add-row">
-        <label class="field"><span>${t('nameEn')}</span><input id="np-en"></label><label class="field"><span>${t('nameAr')}</span><input id="np-ar" dir="rtl"></label>
+        <label class="field"><span>${t('nameEn')}</span><input id="np-en" dir="ltr"></label><label class="field"><span>${t('nameAr')}</span><input id="np-ar" dir="rtl"></label>
         <div class="field"><span>${t('scopeLbl')}</span>${choiceHtml('np-scope', [['tooth', t('scopeTooth')], ['general', t('scopeGeneral')]], 'tooth')}</div>
         <label class="field"><span>${t('lookLbl')}</span><select id="np-look">${lookOptions().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
         <label class="field narrow"><span>${t('price')} (${cur()})</span><input id="np-price" type="number" min="0" step="any" placeholder="0"></label>

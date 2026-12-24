@@ -27,11 +27,14 @@ const auditChanged = (r) => {
   } catch { return ''; }
 };
 
+// who did it: a person is recorded as "Name (role)"; the role and the sign-in screen are said in the screen's language
+const auditActor = (a) => (LANG !== 'ar' ? String(a || '') : a === 'sign-in screen' ? t('actorSignIn') : String(a || '').replace(/ \((doctor|assistant)\)$/, (m, role) => ` (${roleLabel(role)})`));
+
 // The table of audit entries, used by the edge card and by a patient's History window.
 function auditTableHtml(rows, { patientCol = true } = {}) {
   const pretty = (j) => { try { return esc(JSON.stringify(JSON.parse(j), null, 2)); } catch { return esc(j || ''); } };
   return `<table class="table audit-table"><thead><tr><th>${t('auditWhen')}</th><th>${t('auditWho')}</th><th>${t('auditAction')}</th><th>${t('auditWhat')}</th>${patientCol ? `<th>${t('auditPatientCol')}</th>` : ''}<th>${t('auditChanges')}</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr><td class="nowrap">${esc(fmtDateTime(r.at))}</td><td>${esc(r.actor || '')}</td>
+    ${rows.map((r) => `<tr><td class="nowrap">${esc(fmtDateTime(r.at))}</td><td>${esc(auditActor(r.actor))}</td>
       <td><span class="pill ${{ view: 'gray', create: 'ok', update: 'info', delete: 'late', export: 'pink', restore: 'owe', purge: 'late' }[r.action] || 'gray'}">${t('act_' + r.action)}</span></td>
       <td>${esc(t('ent_' + (r.entity || 'system')))}${r.entity_id ? ` #${r.entity_id}` : ''}${r.entity === 'audit' ? `<br><small class="muted">${esc(r.summary || '')}</small>` : ''}</td>${patientCol ? `<td>${esc(r.patient_name || '')}</td>` : ''}
       <td>${auditChanged(r)}${r.before_json || r.after_json ? `<details class="audit-detail"><summary>${t('auditDetails')}</summary>

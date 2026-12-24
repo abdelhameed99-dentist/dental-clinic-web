@@ -41,10 +41,10 @@
   }
 
   var WORDS = {
-    en: { title: 'How do you want to use the clinic program on this iPad?', adv: 'Advanced', advHint: 'The full computer program: every page and the big tooth chart.', rec: 'Recommended',
-      light: 'Light', lightHint: 'The simple phone version: today, patients and photos.', later: 'You can change this later: Settings › Appearance (Advanced) or the phone app\'s settings (Light).', other: 'العربية' },
-    ar: { title: 'عايز تستخدم برنامج العيادة على الآيباد ده إزاي؟', adv: 'النسخة الكاملة', advHint: 'برنامج الكمبيوتر كله: كل الصفحات ورسمة الأسنان الكبيرة.', rec: 'ننصح بيها',
-      light: 'النسخة الخفيفة', lightHint: 'نسخة الموبايل البسيطة: النهارده والمرضى والصور.', later: 'تقدر تغيّر ده بعدين: الإعدادات › الشكل (في الكاملة) أو إعدادات تطبيق الموبايل (في الخفيفة).', other: 'English' },
+    en: { title: 'How do you want to use the clinic program on {device}?', ipad: 'this iPad', tablet: 'this tablet', adv: 'Advanced', advHint: 'The full computer program: every page and the big tooth chart.', rec: 'Recommended',
+      light: 'Light', lightHint: 'The simple phone version: today\'s visits, patients, booking and payments.', later: 'You can change this later: Settings › Appearance (Advanced) or the phone app\'s settings (Light).', other: 'العربية' },
+    ar: { title: 'كيف تريد استخدام برنامج العيادة على {device}؟', ipad: 'هذا الآيباد', tablet: 'هذا الجهاز اللوحي', adv: 'النسخة الكاملة', advHint: 'برنامج الكمبيوتر كله: كل الصفحات ورسم الأسنان الكبير.', rec: 'موصى بها',
+      light: 'النسخة الخفيفة', lightHint: 'نسخة الهاتف البسيطة: مواعيد اليوم والمرضى والحجز والتحصيل.', later: 'يمكنك تغيير ذلك لاحقاً: الإعدادات › الشكل (في الكاملة) أو إعدادات تطبيق الهاتف (في الخفيفة).', other: 'English' },
   };
 
   // the one-time question, drawn before the program starts; pick(choice) is called with 'advanced' or 'light'
@@ -62,12 +62,14 @@
       '#deviceChoice .dc-later{color:#64748b;font-size:14px;text-align:center;margin:8px 0 16px}#deviceChoice .dc-lang{display:block;margin:0 auto;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font:inherit;color:#2563eb;cursor:pointer}';
     function draw() {
       var w = WORDS[lang] || WORDS.en;
+      // an Android tablet is not an iPad (Safari on an iPad says "Macintosh")
+      var title = w.title.replace('{device}', /iPad|Macintosh/.test(String((root.navigator || {}).userAgent || '')) ? w.ipad : w.tablet);
       box.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
       box.setAttribute('lang', lang);
-      box.setAttribute('aria-label', w.title);
+      box.setAttribute('aria-label', title);
       box.innerHTML = '';
       var inner = doc.createElement('div'); inner.className = 'dc-in';
-      var h = doc.createElement('h1'); h.textContent = w.title; inner.appendChild(h);
+      var h = doc.createElement('h1'); h.textContent = title; inner.appendChild(h);
       [['advanced', 'dc-adv', w.adv, w.advHint, w.rec], ['light', 'dc-light', w.light, w.lightHint, '']].forEach(function (o) {
         var b = doc.createElement('button');
         b.type = 'button'; b.className = 'dc-opt ' + o[1]; b.setAttribute('data-choice', o[0]);

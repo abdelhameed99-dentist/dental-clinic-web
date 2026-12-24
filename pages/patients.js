@@ -62,7 +62,7 @@ function askNewPatient() {
        <div class="wide">${f('np-name', t('fName'), 'text', 'autocomplete="off"')}<p class="error-line" id="np-err" hidden>${t('autoNeedName')}</p></div>
        <div class="wide">${f('np-phone', t('fPhone'), 'tel', 'data-digits autocomplete="off"')}</div>
        ${dateParts('np-birthday', '', t('fBirthday'))}
-       <label class="field age-field"><span>${t('fAge')}</span><input id="np-age" type="number" inputmode="numeric" min="0" max="130" step="1"></label>
+       <label class="field age-field"><span>${t('fAge')}</span><input id="np-age" type="number" inputmode="numeric" min="0" max="120" step="1"></label>
        <div class="wide">${f('np-address', t('fAddressOptional'))}</div>
      </div>${modalButtons(t('createPatient'), 'green')}`,
     (e, o, close) => {

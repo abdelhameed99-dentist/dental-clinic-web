@@ -110,7 +110,10 @@ function dxrSaved(raw, now = Date.now()) {
   return { set: s.set, order, tooth: String(s.tooth), seen: (Array.isArray(s.seen) ? s.seen : []).map(String).filter((n) => order.includes(n)), at: Number(s.at) };
 }
 
-if (typeof module === 'object' && module.exports) module.exports = { dxrOrder, dxrTeeth, createDxRound, dxrSaved, DXR_KEEP_MS, DXR_SUGGESTED, dxrSuggestedMissing };
+// whoever can only look (no diagnosis right) goes through the teeth without touching the kept round: someone else's stays where it was
+const dxrStore = (store, canEdit) => (canEdit ? store : { get: () => null, set: () => {}, clear: () => {} });
+
+if (typeof module === 'object' && module.exports) module.exports = { dxrOrder, dxrTeeth, createDxRound, dxrSaved, DXR_KEEP_MS, DXR_SUGGESTED, dxrSuggestedMissing, dxrStore };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The screen. A host gives:
@@ -140,12 +143,13 @@ const DxRound = (() => {
   const q = (s) => root && root.querySelector(s);
   const rtl = () => document.documentElement.dir === 'rtl';
   const quadName = (n) => 'dxrQ' + (((Math.floor(Number(n) / 10) - 1) % 4) + 1);   // upper right, upper left, lower left, lower right
-  const keep = () => { try { H.store.set(R.state()); } catch { /* storage unavailable */ } };
+  const kept = () => dxrStore(H.store, H.canEdit);
+  const keep = () => { try { kept().set(R.state()); } catch { /* storage unavailable */ } };
 
   function open(host) {
     close(true);
     H = host; R = null; mine = new Set();
-    const saved = dxrSaved(H.store.get());
+    const saved = dxrSaved(kept().get());
     if (saved) return askResume(saved);
     begin({ set: H.set });
   }
@@ -243,7 +247,7 @@ const DxRound = (() => {
       const on = surfOn && String(last.surfaces || '').includes(k);
       return surfOn ? `<button type="button" class="${on ? 'on' : ''}" data-x="surf" data-id="${esc(last.id)}" data-s="${k}" aria-pressed="${on}" title="${esc(t('surf_' + k))}">${esc(surfLabel(n, k))}</button>` : `<button type="button" tabindex="-1" disabled>${esc(surfLabel(n, k))}</button>`; }).join('')}</div>`;
     const has = it.dx.length > 0;
-    const nextLbl = R.index === R.order.length - 1 ? t('dxrToSummary') : has ? t('dxrNext') : t('dxrHealthy');
+    const nextLbl = R.index === R.order.length - 1 ? t('dxrToSummary') : has || !H.canEdit ? t('dxrNext') : t('dxrHealthy');   // only looking: nothing is marked healthy
     // CLN-12: a steady page. The tooth and what it has sit in a box of fixed height, the surfaces keep their place, and every finding is
     // always in the same spot (the list scrolls inside its own box when it is long), so the pointer can stay where it is from tooth to tooth
     return [`<div class="dxr-page steady" data-t="${n}">
@@ -253,7 +257,7 @@ const DxRound = (() => {
       ${surf}
       <div class="dxr-fs-box"><div class="dxr-fs">${list.map((c, k) => chip(c, k < 8 ? k + 1 : '')).join('')}</div></div>
     </div>`, `<div class="dxr-foot"><button type="button" class="btn ghost dxr-back" data-x="back" ${R.index === 0 ? 'disabled' : ''}>${esc(t('dxrBack'))}</button>
-      <button type="button" class="btn dxr-next ${has ? '' : 'green'}" data-x="next">${esc(nextLbl)}</button></div>
+      <button type="button" class="btn dxr-next ${has || !H.canEdit ? '' : 'green'}" data-x="next">${esc(nextLbl)}</button></div>
     <p class="dxr-keys">${esc(t('dxrKeys'))}</p>`];
   }
   // CLN-12: the list of findings, changed from the round (the bin button): take one off (past records keep it), add one, or add the usual ones
@@ -278,8 +282,8 @@ const DxRound = (() => {
     const row = (n) => { const it = H.itemsOf(n);
       return `<button type="button" class="dxr-sum-row" data-x="jump" data-t="${n}"><b>${esc(TN(n))}</b><span>${it.dx.map((d) => `<em style="--c:${esc(d.color || '#8b5e34')}"><i></i>${esc(d.name)}${d.surfaces ? ' ' + esc(surfLabel(n, d.surfaces)) : ''}</em>`).join('')}</span></button>`; };
     return [`<div class="dxr-page dxr-sum"><h2>${esc(t('dxrSummary'))}</h2>
-      <p class="dxr-counts"><span>${esc(t('dxrCountDx', withDx.length))}</span><span>${esc(t('dxrCountOk', healthy.length))}</span>${unseen.length ? `<span class="warn">${esc(t('dxrCountUnseen', unseen.length))}</span>` : ''}</p>
-      ${withDx.length ? `<div class="dxr-sum-list">${withDx.map(row).join('')}</div>` : `<p class="muted">${esc(t('dxrAllHealthy'))}</p>`}
+      <p class="dxr-counts"><span>${esc(t('dxrCountDx', withDx.length))}</span>${H.canEdit ? `<span>${esc(t('dxrCountOk', healthy.length))}</span>` : ''}${unseen.length ? `<span class="warn">${esc(t('dxrCountUnseen', unseen.length))}</span>` : ''}</p>
+      ${withDx.length ? `<div class="dxr-sum-list">${withDx.map(row).join('')}</div>` : `<p class="muted">${esc(t(H.canEdit ? 'dxrAllHealthy' : 'dxrNoneRecorded'))}</p>`}
       ${unseen.length ? `<p class="muted small-note">${esc(t('dxrUnseenList', unseen.map((n) => TN(n)).join(', ')))}</p>` : ''}
       <p class="muted small-note">${esc(t('dxrFixHint'))}</p></div>`, `<div class="dxr-foot"><button type="button" class="btn ghost" data-x="back">${esc(t('dxrBack'))}</button><button type="button" class="btn green" data-x="finish">${esc(t('dxrFinish'))}</button></div>`];
   }
@@ -354,7 +358,7 @@ const DxRound = (() => {
     try { await H.surfaces(d.id, cur.includes(k) ? cur.replace(k, '') : cur + k); paint(); } catch (e) { H.toast(errorOf(e), true); }
   }
   function finish() {
-    try { H.store.clear(); } catch { /* storage unavailable */ }
+    try { kept().clear(); } catch { /* storage unavailable */ }
     R = null;
     const h = H;
     window.removeEventListener('keydown', onKey, true);

@@ -8,12 +8,23 @@ const taskMine = (x) => x.assigned_to === null || x.assigned_to === undefined ||
 const taskShown = (x) => (TK.filter === 'all' ? true : TK.filter === 'mine' ? taskMine(x) : x.assigned_to === Number(TK.filter));
 const taskDayLabel = (d) => { const n = Math.round((parseISO(d) - parseISO(isoToday())) / 86400000); return n === 0 ? t('today') : n === 1 ? t('tomorrow') : fmtDate(d); };
 
+// a short name for a chip or a greeting: the first name, kept with its title ("Dr. Abdelhameed", never only "Dr.")
+function shortName(full) {
+  const w = String(full || '').trim().split(/\s+/);
+  let n = /^((dr|mr|mrs|ms|prof|eng)\.?|د\.?|أ\.|م\.|دكتور|دكتورة|الدكتور|الدكتورة)$/i.test(w[0]) ? 2 : 1;
+  if (/^(abd|abdel|abdul|abu|عبد|أبو|ابو)$/i.test(w[n - 1] || '')) n++;   // two-word names (Abd El..., عبد الحميد)
+  return w.slice(0, n).join(' ');
+}
+
 // who a task is for: their picture and first name, or "Anyone"
-const taskWho = (x) => (x.assigned_to ? `<span class="t-who" title="${esc(x.assignee_name || '')}">${userAvatar({ name: x.assignee_name || '?', avatar: x.assignee_avatar })}<small>${esc((x.assignee_name || '').split(/\s+/)[0])}</small></span>` : `<span class="t-who anyone"><small>${t('taskAnyone')}</small></span>`);
+const taskWho = (x) => (x.assigned_to ? `<span class="t-who" title="${esc(x.assignee_name || '')}">${userAvatar({ name: x.assignee_name || '?', avatar: x.assignee_avatar })}<small>${esc(shortName(x.assignee_name))}</small></span>` : `<span class="t-who anyone"><small>${t('taskAnyone')}</small></span>`);
+
+// WEB-31: an "Order ..." task the program wrote (db/material-usage.js) keeps the supply's unit as its stored word ("باقي 2 g فقط"); shown with the unit's own name
+const taskNote = (x) => String(x.note || '').replace(/(باقي [\d.]+ )(piece|g|ml|syringe|box|pack|tube|capsule)( فقط)/, (m, a, unit, b) => a + t('unit_' + unit) + b);
 
 function taskRow(x, { noPatient = false } = {}) {
   const done = x.status === 'done', late = !done && x.due_date < isoToday();
-  const sub = [x.patient_name && !noPatient ? esc(x.patient_name) : '', x.note ? esc(x.note) : ''].filter(Boolean).join(' · ');
+  const sub = [x.patient_name && !noPatient ? esc(x.patient_name) : '', x.note ? esc(taskNote(x)) : ''].filter(Boolean).join(' · ');
   return `<div class="trow ${done ? 'done' : ''}">
     <button class="tick ${done ? 'on' : ''}" data-act="taskToggle" data-id="${x.id}" aria-label="${esc(t(done ? 'taskReopen' : 'taskDone'))}" title="${esc(t(done ? 'taskReopen' : 'taskDone'))}">${icon('tick')}</button>
     <div class="t-main"><b>${esc(x.title)}</b>${sub ? `<small>${sub}</small>` : ''}${x.reschedule_count ? `<small class="muted">${t('taskPutOff', x.reschedule_count)}${x.last_reason ? ' · ' + esc(x.last_reason) : ''}</small>` : ''}</div>
@@ -63,7 +74,7 @@ async function renderTasks(animate) {
   const section = (title, rows, empty, extra = '') => `<section class="card tcard"><h3>${title}${extra}</h3>${rows.length ? `<div class="tlist">${rows.join('')}</div>` : `<p class="empty">${empty}</p>`}</section>`;
   const todayLong = new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
   setView(`<header class="page-head"><div><h1>${t('tasksTitle')}</h1><p class="sub">${esc(todayLong)} · ${t('tasksCount', count)}</p></div>
-      <div class="t-tools"><div class="choice">${chip('mine', t('tasksMine'))}${chip('all', t('tasksAll'))}${TK.people.filter((u) => !ME || u.id !== ME.id).map((u) => chip(u.id, esc(u.name.split(/\s+/)[0]))).join('')}</div>
+      <div class="t-tools"><div class="choice">${chip('mine', t('tasksMine'))}${chip('all', t('tasksAll'))}${TK.people.filter((u) => !ME || u.id !== ME.id).map((u) => chip(u.id, esc(shortName(u.name)))).join('')}</div>
         <button class="btn small" data-act="taskAdd">${icon('plus')}${t('taskAdd')}</button></div></header>
     <form class="t-quick" id="t-quick"><input id="t-quick-in" aria-label="${esc(t('taskQuickHint'))}" placeholder="${esc(t('taskQuickHint'))}" maxlength="200" autocomplete="off"><button class="btn small" type="submit" aria-label="${esc(t('taskAdd'))}" title="${esc(t('taskAdd'))}">${icon('plus')}</button></form>
     ${section(t('tasksToday'), [...dueNow.map(taskRow), ...callsNow.map(taskCallRow)], t('tasksNothing'), dueNow.length + d.callsDue.length ? `<span class="count-pill">${dueNow.length + d.callsDue.length}</span>` : '')}
@@ -103,7 +114,7 @@ async function askTask(x, fixedPatient) {
       <label class="field"><span>${t('taskNote')}</span><input id="tk-note" maxlength="500" value="${esc(x ? x.note || '' : '')}"></label>
       ${fixedPatient ? `<p class="muted"><b>${t('taskPatient')}:</b> ${esc(fixedPatient.name)}</p>` : `<div class="field"><span>${t('taskPatient')}</span><div class="t-patient"><span id="tk-patient">${patient ? esc(patient.name) : `<span class="muted">${t('taskNoPatient')}</span>`}</span>
         <button type="button" class="btn ghost small" data-pick="1">${t('taskChoosePatient')}</button>${patient ? `<button type="button" class="link" data-clear="1">${t('taskNoPatientBtn')}</button>` : ''}</div></div>`}
-      <div class="field"><span>${t('taskFor')}</span>${choiceHtml('tk-for', [['', t('taskAnyone')], ...people.map((u) => [String(u.id), u.name.split(/\s+/)[0]])], forWho)}</div>
+      <div class="field"><span>${t('taskFor')}</span>${choiceHtml('tk-for', [['', t('taskAnyone')], ...people.map((u) => [String(u.id), shortName(u.name)])], forWho)}</div>
       <div class="form-row"><label class="field"><span>${t('taskDay')}</span><input id="tk-date" type="date" value="${esc(x ? x.due_date : isoToday())}"></label>
         <label class="field narrow"><span>${t('taskTime')}</span><input id="tk-time" type="time" value="${esc(x ? x.due_time || '' : '')}"></label></div>
       ${taskDays('tk-date')}

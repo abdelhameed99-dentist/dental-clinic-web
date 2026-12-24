@@ -34,17 +34,20 @@ const briefItem = (x, i, j) => {
     ${x.marked ? `<span class="brief-flag on" title="${esc(t('briefMarked'))}" aria-label="${esc(t('briefMarked'))}">${icon('alert')}</span>` : x.added ? '' : `<button class="brief-flag" type="button" data-v="wrong" ${at} title="${esc(t('briefWrong'))}" aria-label="${esc(t('briefWrong'))}">${icon('alert')}</button>`}</div></li>`;
 };
 const briefItems = (m, i) => `<ol class="brief-list">${m.items.map((x, j) => briefItem(x, i, j)).join('')}</ol>`;
+// the words on a card: a day is written as everywhere else in the program, a treatment by its name in the screen's language
+const actWhen = (day, time) => esc([fmtDate(day), time].filter(Boolean).join(' '));
+const actName = (v) => esc(LANG === 'ar' && v.treatment_ar ? v.treatment_ar : v.treatment);
 // AI-09d: a change the assistant prepared: nothing happens until the person presses "Do it" (a message opens in WhatsApp to send there)
 function actLine(p) {
   const v = p.view || {}, tooth = v.tooth ? ` (${t('actTooth', esc(v.tooth))})` : '';
   switch (p.kind) {
-    case 'book_visit': return t('act_book_visit', esc(v.patient), esc(v.date), esc(v.time)) + (v.reason ? ` · ${esc(v.reason)}` : '');
-    case 'move_visit': return t('act_move_visit', esc(v.patient), esc(v.from), `${esc(v.date)} ${esc(v.time)}`);
-    case 'cancel_visit': return t('act_cancel_visit', esc(v.patient), `${esc(v.date)} ${esc(v.time)}`);
-    case 'add_treatment': return t('act_add_treatment', esc(v.patient), esc(v.treatment) + tooth) + (v.priced ? '' : ` <small>${t('actNotPriced')}</small>`);
-    case 'remove_treatment': return t('act_remove_treatment', esc(v.patient), esc(v.treatment) + tooth);
-    case 'add_task': return t('act_add_task', esc(v.title), esc(v.date)) + (v.patient ? ` · ${esc(v.patient)}` : '');
-    case 'add_call': return t('act_add_call', esc(v.patient), esc(v.date)) + (v.reason ? ` · ${esc(v.reason)}` : '');
+    case 'book_visit': return t('act_book_visit', esc(v.patient), esc(fmtDate(v.date)), esc(v.time)) + (v.reason ? ` · ${esc(v.reason)}` : '');
+    case 'move_visit': return t('act_move_visit', esc(v.patient), actWhen(...String(v.from).split(' ')), actWhen(v.date, v.time));
+    case 'cancel_visit': return t('act_cancel_visit', esc(v.patient), actWhen(v.date, v.time));
+    case 'add_treatment': return t('act_add_treatment', esc(v.patient), actName(v) + tooth) + (v.priced ? '' : ` <small>${t('actNotPriced')}</small>`);
+    case 'remove_treatment': return t('act_remove_treatment', esc(v.patient), actName(v) + tooth);
+    case 'add_task': return t('act_add_task', esc(v.title), esc(fmtDate(v.date))) + (v.patient ? ` · ${esc(v.patient)}` : '');
+    case 'add_call': return t('act_add_call', esc(v.patient), esc(fmtDate(v.date))) + (v.reason ? ` · ${esc(v.reason)}` : '');
     case 'restock_material': return t('act_restock_material', esc(v.material), esc(String(v.quantity)), esc(v.unit)) + (v.expires_on ? ` · ${t('actExpires', esc(fmtDate(v.expires_on)))}` : '');
     case 'add_material': return t('act_add_material', esc(v.material), esc(String(v.quantity)), esc(v.unit)) + (v.expires_on ? ` · ${t('actExpires', esc(fmtDate(v.expires_on)))}` : '');
     case 'set_supply_reminder': return [v.level !== null && v.level !== undefined ? t('act_supply_level', esc(v.material), esc(String(v.level)), esc(v.unit)) : '',
@@ -54,7 +57,8 @@ function actLine(p) {
     default: return esc(p.kind);
   }
 }
-const actCards = (m, i) => `<div class="act-list">${m.proposals.map((p, j) => `<div class="act-card ${p.state || ''}"><div>${actLine(p)}${p.err && !p.state ? `<p class="error-line" role="alert">${esc(p.err)}</p>` : ''}</div>
+// (a card follows the screen's direction, not that of the model's answer above it)
+const actCards = (m, i) => `<div class="act-list" dir="${LANG === 'ar' ? 'rtl' : 'ltr'}">${m.proposals.map((p, j) => `<div class="act-card ${p.state || ''}"><div>${actLine(p)}${p.err && !p.state ? `<p class="error-line" role="alert">${esc(p.err)}</p>` : ''}</div>
   <div class="brief-btns">${p.state === 'done' ? `<span class="pill ok">${icon('check')}${t('actDone')}</span>` : p.state === 'dropped' ? `<span class="pill">${t('actDropped')}</span>`
     : `${p.kind === 'restock_material' || p.kind === 'add_material' ? `<label class="act-qty">${t('actQty')} <input type="number" min="0" step="any" id="aq-${i}-${j}" value="${esc(String(p.view.quantity))}"></label>` : ''}<button class="btn small" type="button" data-v="actDo" data-i="${i}" data-j="${j}">${icon('check')}${t(p.kind === 'message_patient' ? 'actOpenWa' : 'actDo')}</button><button class="btn ghost small" type="button" data-v="actDrop" data-i="${i}" data-j="${j}">${t('cancel')}</button>`}</div></div>`).join('')}</div>`;
 const askBubble = (m, i) => `<div class="tg-msg ${m.role === 'user' ? 'out' : ''}"><div class="tg-bubble" dir="auto">${m.thumb ? `<img class="ask-thumb" src="${m.thumb}" alt="">` : ''}${m.brief ? `<b>${t('briefTitle')}</b>\n` : ''}${m.brief && Array.isArray(m.items) ? briefItems(m, i) : esc(m.content)}${Array.isArray(m.proposals) && m.proposals.length ? actCards(m, i) : ''}${m.brief ? `<small>${t('briefNote')}</small>` : ''}${m.used && m.used.length ? `<small>${t('askRead', esc(m.used.map((u) => t('askTool_' + u)).join(' · ')))}</small>` : ''}${m.model ? `<small class="ask-by" dir="ltr">${esc(m.model)}</small>` : ''}</div></div>`;

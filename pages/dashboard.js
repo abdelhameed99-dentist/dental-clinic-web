@@ -151,7 +151,7 @@ async function renderDashboard(animate) {
   const cb = await cloudBackupState(), cbDays = cb && cb.at ? Math.floor((Date.now() - Date.parse(cb.at)) / 86400000) : null;
   const cbText = !cb ? '' : cb.warning ? t('cbShrank', cb.warning.total, cb.warning.before) : !cb.at ? t('backupNever') : cbDays > 2 ? t('backupOld', cbDays) : '';
   const html = `
-    <header class="page-head"><div><h1>${greet}, ${ME && ME.role === 'assistant' && ME.name ? esc(ME.name.trim().split(/\s+/)[0]) : t('drShort')} 👋</h1><p class="sub">${esc(todayLong)}</p></div></header>
+    <header class="page-head"><div><h1>${greet}, ${ME && ME.role === 'assistant' && ME.name ? esc(shortName(ME.name)) : t('drShort')} 👋</h1><p class="sub">${esc(todayLong)}</p></div></header>
     ${stale ? `<div class="banner"><span>${icon('alert')}${d.backup.days === null ? t('backupNever') : t('backupOld', d.backup.days)}</span>
       <button class="btn small orange" data-act="openSettings" data-tab="backup">${icon('download')}${t('backupBtn')}</button></div>` : ''}
     ${cbText ? `<div class="banner"><span>${icon('alert')}${esc(cbText)}</span>

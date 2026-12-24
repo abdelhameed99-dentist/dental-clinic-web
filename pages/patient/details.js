@@ -9,7 +9,7 @@ function detailsForm() {
     phone: () => f('f-phone', t('fPhone'), p.phone, 'tel'),
     email: () => f('f-email', t('fEmail'), p.email, 'email'),
     gender: () => `<div class="field"><span>${t('fGender')}</span>${choiceHtml('f-gender', [['male', t('male')], ['female', t('female')]], p.gender, { clearable: true })}</div>`,
-    birthday: () => dateParts('f-birthday', p.birthday, t('fBirthday')) + `<label class="field age-field">${t('fAge')}<input id="f-age" type="number" inputmode="numeric" min="0" max="130" step="1" value="${p.birthday ? '' : esc(ageShown(p) ?? '')}" ${p.birthday ? 'disabled' : ''}></label>`,
+    birthday: () => dateParts('f-birthday', p.birthday, t('fBirthday')) + `<label class="field age-field">${t('fAge')}<input id="f-age" type="number" inputmode="numeric" min="0" max="120" step="1" value="${p.birthday ? '' : esc(ageShown(p) ?? '')}" ${p.birthday ? 'disabled' : ''}></label>`,
     address: () => `<div class="wide">${f('f-address', t('fAddress'), p.address)}</div>`,
     // PAT-10
     nationalId: () => f('f-national', t('fNationalId'), p.national_id),

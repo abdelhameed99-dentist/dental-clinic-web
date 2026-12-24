@@ -4,10 +4,12 @@
 function planTab() {
   return `<section class="card">
     <div class="card-head"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('check')}</span>${t('planTitle')}</h3>
-      <button class="btn ghost small" data-act="generalProc">${icon('plus')}${t('generalProcedure')}</button></div>
+      ${can('treatment.add') ? `<button class="btn ghost small" data-act="generalProc">${icon('plus')}${t('generalProcedure')}</button>` : ''}</div>
     <p class="muted">${t('doneHint')}</p><div id="tx" class="table-scroll"></div></section>`;
 }
 
+// WEB-30: the diagnosis by its name in the screen's language; a typed one (no list item) stays as it was typed
+const txDiagnosis = (x) => (LANG === 'ar' ? x.diagnosis_name_ar : x.diagnosis_name_en) || x.diagnosis_text;
 const txDate = (x) => fmtDate(x.status === 'done' ? x.done_date : x.status === 'scheduled' ? x.scheduled_date : x.status === 'agreed' ? x.agreed_date : x.status === 'declined' ? x.declined_date || '' : '');
 
 // DR-07: the plan in order: what is recommended, what the patient accepted (and is booked), what is done
@@ -36,6 +38,8 @@ function paintTx() {
   const billed = live.filter((x) => x.accepted), proposed = live.filter((x) => !x.accepted && counted(x));
   const hasOptions = live.some(isOption);
   const sumOf = (list, k) => list.reduce((s, x) => s + x[k], 0);
+  // WEB-26: the patient's discount, under a price: what this treatment (or the bill) is reduced by, so that price − discount − paid = remaining
+  const offHtml = (n) => (n > 0 ? `<br><small class="muted">${t('txDiscount', fmtMoney(n))}</small>` : '');
   // PAT-09: in a narrow window the plan leaves out the date, then the paid and case-total columns (they are on the Billing tab), so it never
   // scrolls sideways; decided when the plan is drawn, so every row (and the totals below) has the same columns
   const w = el.clientWidth || 1000, noDate = w < 820, noPaid = w < 820, noTotal = w < 700;
@@ -60,9 +64,9 @@ function paintTx() {
     const planCtl = x.status === 'planned' && can('treatment.add') ? `<br><span class="plan-ctl"><select data-chg="txPhase" data-id="${x.id}" aria-label="${esc(t('phaseLbl'))}"><option value="">${t('phaseLbl')}</option>${[1, 2, 3].map((n) => `<option value="${n}" ${x.phase === n ? 'selected' : ''}>${t('phase_' + n)}</option>`).join('')}</select>
       ${isOption(x) ? `<button class="link" data-act="txUnoption" data-id="${x.id}">${t('txUnoption')}</button>` : `<label class="check small"><input type="checkbox" data-chg="txPick" data-id="${x.id}" ${TXPICK.has(x.id) ? 'checked' : ''}> ${t('txPickOption')}</label>`}</span>` : '';
     return `<tr class="${x.status === 'declined' ? 'dim' : ''} ${x.status === 'planned' ? 'estimate' : ''}"><td>${x.tooth ? `<span class="tooth-badge">${esc(TN(x.tooth))}</span>${x.surfaces ? `<small class="surf-txt">${esc(surfLabel(x.tooth, x.surfaces))}</small>` : ''}${x.bridge_id ? `<small class="surf-txt bridge" title="${esc(t('bridgeLbl'))}">${t(x.pontic ? 'ponticShort' : 'bridgeShort')}</small>` : ''}` : `<span class="muted">${t('general')}</span>`}</td>
-      <td><i class="dot" style="background:${x.color || '#98989d'}"></i>${esc(trName(x))}${arch}${tags}${x.diagnosis_text ? `<br><small class="muted">${t('colDiagnosis')}: ${esc(x.diagnosis_text)}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<br><small class="muted">${t('dcWhy', esc(x.declined_reason === 'Another option was chosen' ? t('otherOptionChosen') : x.declined_reason))}</small>` : ''}${x.agreed_date && ['agreed', 'scheduled', 'done'].includes(x.status) && x.status !== 'agreed' ? `<br><small class="muted">${t('acceptedOn', esc(fmtDate(x.agreed_date)))}</small>` : ''}${txDentistHtml(x)}${planCtl}</td>
+      <td><i class="dot" style="background:${x.color || '#98989d'}"></i>${esc(trName(x))}${arch}${tags}${x.diagnosis_text ? `<br><small class="muted">${t('colDiagnosis')}: ${esc(txDiagnosis(x))}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<br><small class="muted">${t('dcWhy', esc(x.declined_reason === 'Another option was chosen' ? t('otherOptionChosen') : x.declined_reason))}</small>` : ''}${x.agreed_date && ['agreed', 'scheduled', 'done'].includes(x.status) && x.status !== 'agreed' ? `<br><small class="muted">${t('acceptedOn', esc(fmtDate(x.agreed_date)))}</small>` : ''}${txDentistHtml(x)}${planCtl}</td>
       <td><span class="pill ${pill}">${t(txStatusKey(x.status))}</span></td>${noDate ? '' : `<td class="muted">${esc(txDate(x))}</td>`}
-      <td class="num c-clinic">${can('treatment.price') ? `<input class="cost-in" type="number" min="0" step="any" value="${x.cost}" data-chg="tcost" data-id="${x.id}" aria-label="${esc(t('colClinic'))}">` : fmtMoney(x.cost)}</td>
+      <td class="num c-clinic">${can('treatment.price') ? `<input class="cost-in" type="number" min="0" step="any" value="${x.cost}" data-chg="tcost" data-id="${x.id}" aria-label="${esc(t('colClinic'))}">` : fmtMoney(x.cost)}${offHtml(x.discount_share)}</td>
       <td class="num c-lab">${x.lab_cost ? fmtMoney(x.lab_cost) : '<span class="muted">—</span>'}</td>
       ${noTotal ? '' : `<td class="num">${fmtMoney(x.total)}</td>`}
       ${noPaid ? '' : `<td class="num">${paidOn(x) ? fmtMoney(paidOn(x)) : '<span class="muted">—</span>'}</td>`}
@@ -76,7 +80,7 @@ function paintTx() {
       ${list.map(row).join('')}</tbody>` : ''; }).join('')}
     <tfoot>
       ${proposed.length ? `<tr class="foot-estimate"><td colspan="${labelSpan}">${t('estimateRow')}<br><small class="muted">${t('estimateHint')}</small></td><td class="num c-clinic">${fmtMoney(sumOf(proposed, 'clinic_charge'))}</td><td class="num c-lab">${fmtMoney(sumOf(proposed, 'lab_cost'))}</td>${noTotal ? '' : `<td class="num">${fmtMoney(sumOf(proposed, 'total'))}</td>`}${noPaid ? '' : '<td></td>'}<td></td><td></td></tr>` : ''}
-      <tr><td colspan="${labelSpan}">${t('billedRow')}</td><td class="num c-clinic">${fmtMoney(sumOf(billed, 'clinic_charge'))}</td><td class="num c-lab">${fmtMoney(sumOf(billed, 'lab_cost'))}</td>${noTotal ? '' : `<td class="num">${fmtMoney(sumOf(billed, 'total'))}</td>`}
+      <tr><td colspan="${labelSpan}">${t('billedRow')}</td><td class="num c-clinic">${fmtMoney(sumOf(billed, 'clinic_charge'))}${offHtml(sumOf(billed, 'discount_share'))}</td><td class="num c-lab">${fmtMoney(sumOf(billed, 'lab_cost'))}</td>${noTotal ? '' : `<td class="num">${fmtMoney(sumOf(billed, 'total'))}</td>`}
       ${noPaid ? '' : `<td class="num">${fmtMoney(billed.reduce((n, x) => n + paidOn(x), 0))}</td>`}<td class="num">${fmtMoney(sumOf(billed, 'remaining'))}</td><td></td></tr></tfoot></table>`
     : `<p class="empty">${t('noTreatments')}</p>`;
 }

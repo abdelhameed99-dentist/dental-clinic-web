@@ -96,6 +96,13 @@ ACT.deskMore = (el) => {
   });
 };
 
+// WEB-24: the website's phone app does a request at once and knows the answer, so "saved" is said only when it was (its refusal is already
+// on the screen); everywhere else the request is on its way to the computer and is said at once, as before
+function sayDone(sent, message) {
+  if (A.pairing && A.pairing.sheet) sent.then((r) => { if (r && r.ok) toast(message); });
+  else toast(message);
+}
+
 // ---- money collected: the amount on a number pad (no keyboard), how it was paid
 ACT.deskPay = (el) => {
   const pid = Number(el.dataset.pid), e = indexById().get(pid) || {};
@@ -120,7 +127,7 @@ ACT.deskPay = (el) => {
       const f = ev.target.closest('[data-fill]'); if (f) { amount = String(f.dataset.fill); return show(); }
       const m = ev.target.closest('[data-act="payMethod"]');
       if (m) { method = m.dataset.m; $$('[data-act="payMethod"]').forEach((b) => b.classList.toggle('on', b === m)); const sg = m.closest('[data-seg]'); if (sg) { sg.dataset.i = String([...sg.children].indexOf(m)); segSettle(); } return; }
-      if (ev.target.closest('[data-send]') && Number(amount) > 0) { closeSheet(); sendAction('payment', { patient_id: pid, amount: Number(amount), method }); toast(t('m_deskPaySent', money(Number(amount)))); }
+      if (ev.target.closest('[data-send]') && Number(amount) > 0) { closeSheet(); sayDone(sendAction('payment', { patient_id: pid, amount: Number(amount), method }), t('m_deskPaySent', money(Number(amount)))); }
     },
   });
 };
@@ -134,29 +141,66 @@ function workDay(date) {
 }
 const mins = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const hhmm = (n) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
-function freeTimes(date, dur, skipId) {
-  const w = workDay(date); if (!w.on) return [];
-  const busy = A.agenda.visits.filter((v) => v.date === date && v.time && v.id !== skipId && DESK_BUSY.includes(deskStatus(v))).map((v) => [mins(v.time), mins(v.time) + (v.duration || 30)]);
-  for (const x of A.desk) if (x.type === 'book' && x.args.date === date) busy.push([mins(x.args.time), mins(x.args.time) + (x.args.duration || 30)]);
+// WEB-31 (SCH-05): the clinic's booking rules as they came in the copy, read as db/booking-rules.js reads them (a copy made before has none
+// of them, so nothing is left out). Whatever books the visit checks them again.
+function bookingRules() {
+  const c = A.clinic || {}, time = /^([01]?\d|2[0-3]):[0-5]\d$/;
+  const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : d; };
+  const len = int(c.book_emergency_len, 10, 120, 30), until = String(c.book_emergency_until || '').trim();
+  return { buffer: int(c.book_buffer, 0, 120, 0), maxNew: int(c.book_max_new, 0, 100, 0), until: time.test(until) ? mins(until) : null,
+    emergency: String(c.book_emergency || '').split(/[\s,;]+/).filter((x) => time.test(x)).map((x) => [mins(x), mins(x) + len]) };
+}
+const stillOn = (status) => status !== 'cancelled' && status !== 'no_show';
+// the daily limit of new patients needs the visits of this patient and of everyone booked on those days: {patient id -> their visits}
+async function visitHistory(pid, days, skipId) {
+  const out = new Map();
+  if (!bookingRules().maxNew || !pid) return out;
+  const ids = new Set([pid]);
+  for (const v of A.agenda.visits) if (days.includes(v.date) && v.id !== skipId) ids.add(v.patient_id);
+  for (const x of A.desk) if (x.type === 'book' && days.includes(x.args.date)) ids.add(x.args.patient_id);
+  for (const id of ids) { const b = A.copy && (await A.copy.patient(id).catch(() => null)); out.set(id, (b && b.appts) || []); }
+  return out;
+}
+// true: `pid` would be one new patient too many on `date` (a new patient: no visit on an earlier day)
+function newPatientsFull(date, pid, history, skipId) {
+  const { maxNew } = bookingRules();
+  if (!maxNew || !history || !history.has(pid)) return false;
+  const booked = A.desk.filter((x) => x.type === 'book');
+  const isNew = (p) => !(history.get(p) || []).some((a) => a.date < date && a.id !== skipId && stillOn(deskStatus(a))) && !booked.some((x) => x.args.patient_id === p && x.args.date < date);
+  if (!isNew(pid)) return false;
+  const others = new Set([...A.agenda.visits.filter((v) => v.date === date && v.id !== skipId && stillOn(deskStatus(v))).map((v) => v.patient_id),
+    ...booked.filter((x) => x.args.date === date).map((x) => x.args.patient_id)]);
+  others.delete(pid);
+  return [...others].filter(isNew).length >= maxNew;
+}
+function freeTimes(date, dur, skipId, pid, history) {
+  const w = workDay(date); if (!w.on || newPatientsFull(date, pid, history, skipId)) return [];
+  const rules = bookingRules();
+  const visits = A.agenda.visits.filter((v) => v.date === date && v.time && v.id !== skipId && DESK_BUSY.includes(deskStatus(v))).map((v) => [mins(v.time), mins(v.time) + (v.duration || 30)]);
+  for (const x of A.desk) if (x.type === 'book' && x.args.date === date) visits.push([mins(x.args.time), mins(x.args.time) + (x.args.duration || 30)]);
+  const busy = visits.map(([a, b]) => [a - rules.buffer, b + rules.buffer]);   // the gap between visits (not around the break)
   if (w.bFrom && w.bTo) busy.push([mins(w.bFrom), mins(w.bTo)]);
-  const now = new Date(), nowMin = date === isoToday() ? now.getHours() * 60 + now.getMinutes() : -1;
+  const now = new Date(), today = isoToday(), clock = now.getHours() * 60 + now.getMinutes(), nowMin = date === today ? clock : -1;
+  // the emergency slots are kept until the time set, on that day (all day with none set)
+  if (rules.until === null || date > today || (date === today && clock < rules.until)) busy.push(...rules.emergency);
   const out = [];
   for (let s = mins(w.from); s + dur <= mins(w.to); s += 15) if (s >= nowMin && !busy.some(([a, b]) => s < b && s + dur > a)) out.push(hhmm(s));
   return out;
 }
 function openBooking({ pid, name, moveId = null, duration = 30 }) {
   const days = []; for (let i = 0, d = isoToday(); days.length < 7 && i < 30; i++, d = addDays(d, 1)) if (workDay(d).on) days.push(d);
-  let day = days[0], dur = duration, time = '';
+  let day = days[0], dur = duration, time = '', history = null;
   const paint = () => {
-    const times = day ? freeTimes(day, dur, moveId) : [];
+    if (!history) return;   // (the times come once the visits the rules look at are read)
+    const times = day ? freeTimes(day, dur, moveId, pid, history) : [];
     if (!times.includes(time)) time = '';
     $('#bk-days').innerHTML = days.map((d) => `<button class="chip-day ${d === day ? 'on' : ''}" data-day="${d}">${esc(dayLabel(d))}</button>`).join('');
-    $('#bk-times').innerHTML = times.length ? times.map((x) => `<button class="tg ${x === time ? 'on' : ''}" data-time="${x}">${x}</button>`).join('') : `<p class="empty">${t('m_deskNoTimes')}</p>`;
+    $('#bk-times').innerHTML = times.length ? times.map((x) => `<button class="tg ${x === time ? 'on' : ''}" data-time="${x}">${x}</button>`).join('') : `<p class="empty" style="grid-column:1/-1">${day && newPatientsFull(day, pid, history, moveId) ? t('No more new patients that day') : t('m_deskNoTimes')}</p>`;
     $('#bk-send').disabled = !time;
   };
   openSheet(`<h3>${t(moveId ? 'm_deskMoveFor' : 'm_deskBookFor', esc(name))}</h3>
     <div class="field"><span>${t('m_deskDay')}</span><div class="chip-days" id="bk-days"></div></div>
-    <div class="field"><span>${t('m_deskLength')}</span>${segHtml('bkdur', DURS.map((n) => [n, 'm_min' + n]), dur, 'bkDur', 'n')}</div>
+    ${moveId ? '' : `<div class="field"><span>${t('m_deskLength')}</span>${segHtml('bkdur', DURS.map((n) => [n, 'm_min' + n]), dur, 'bkDur', 'n')}</div>`}
     <div class="field"><span>${t('m_deskTime')}</span><div class="bk-times" id="bk-times"></div></div>
     ${moveId ? '' : `<label class="field"><span>${t('m_deskReason')}</span><input id="bk-reason" maxlength="120" autocomplete="off"></label>`}
     <div class="sheet-actions"><button class="btn ghost" data-sheet="close">${t('m_cancel')}</button><button class="btn" id="bk-send" data-send="1" disabled>${icon('calendar')}${t(moveId ? 'm_deskMove' : 'm_deskBook')}</button></div>`, {
@@ -168,12 +212,12 @@ function openBooking({ pid, name, moveId = null, duration = 30 }) {
       if (e.target.closest('[data-send]') && day && time) {
         const reason = ($('#bk-reason') || {}).value || '';
         closeSheet();
-        if (moveId) sendAction('move', { id: moveId, date: day, time }); else sendAction('book', { patient_id: pid, date: day, time, duration: dur, reason });
-        toast(t('m_deskBookSent', dayLabel(day), time));
+        const sent = moveId ? sendAction('move', { id: moveId, date: day, time }) : sendAction('book', { patient_id: pid, date: day, time, duration: dur, reason });
+        sayDone(sent, t('m_deskBookSent', dayLabel(day), time));
       }
     },
   });
-  paint();
+  visitHistory(pid, days, moveId).catch(() => new Map()).then((h) => { history = h; if ($('#bk-times')) paint(); });
 }
 ACT.deskBook = (el) => {
   const pid = Number(el.dataset.pid || 0);
@@ -202,7 +246,7 @@ ACT.newPatient = () => {
     <p class="error-line" id="np-err" hidden>${t('m_npNeedName')}</p>
     <label class="field"><span>${t('m_npPhone')}</span><input id="np-phone" type="tel" inputmode="tel" maxlength="40" autocomplete="off" dir="ltr"></label>
     <div class="np-row"><label class="field"><span>${t('m_npBirthday')}</span><input id="np-birthday" type="date" max="${isoToday()}"></label>
-      <label class="field"><span>${t('m_npAge')}</span><input id="np-age" type="number" inputmode="numeric" min="0" max="130" step="1"></label></div>
+      <label class="field"><span>${t('m_npAge')}</span><input id="np-age" type="number" inputmode="numeric" min="0" max="120" step="1"></label></div>
     <label class="field"><span>${t('m_npAddress')}</span><input id="np-address" maxlength="200" autocomplete="off" dir="auto"></label>
     <p class="warn-line" id="np-same" hidden></p>
     <div class="sheet-actions"><button class="btn ghost" data-sheet="close">${t('m_cancel')}</button><button class="btn" id="np-send" data-send="1">${icon('check')}${t('m_npSave')}</button></div>`, {
@@ -211,7 +255,7 @@ ACT.newPatient = () => {
       if (!ev.target.closest('[data-send]')) return;
       const val = (id) => ($(id) || {}).value || '';
       const name = val('#np-name').trim();
-      if (!name) { $('#np-err').hidden = false; $('#np-name').focus(); return; }
+      if (!name) { $('#np-err').textContent = t('m_npNeedName'); $('#np-err').hidden = false; $('#np-name').focus(); return; }
       const phone = val('#np-phone').trim(), same = confirmed ? [] : sameAs(phone);
       if (same.length) {
         confirmed = true;
@@ -220,13 +264,15 @@ ACT.newPatient = () => {
         return;
       }
       const birthday = val('#np-birthday');
-      const args = { name, phone, birthday, age: birthday ? '' : val('#np-age'), address: val('#np-address').trim(), confirmDuplicate: confirmed };
+      const age = birthday ? '' : val('#np-age');
+      if (Number(age) < 0 || Number(age) > 120) { const e = $('#np-err'); e.textContent = t('Age must be from 0 to 120'); e.hidden = false; $('#np-age').focus(); return; }   // WEB-31: said before the form closes, so nothing typed is lost
+      const args = { name, phone, birthday, age, address: val('#np-address').trim(), confirmDuplicate: confirmed };
       closeSheet();
       const before = new Set(A.index.map((e) => e.id));
-      await sendAction('patient_add', args);
+      const r = await sendAction('patient_add', args);
       // done at once (the website's phone app): open the new patient; otherwise it comes with the next copy from the computer
       const added = A.index.filter((e) => !before.has(e.id) && e.name === name).sort((a, b) => b.id - a.id)[0];
-      if (added) { toast(t('m_npAdded', name)); openPatient(added.id); } else toast(t('m_npSent', name));
+      if (added) { toast(t('m_npAdded', name)); openPatient(added.id); } else if (!(A.pairing && A.pairing.sheet) || (r && r.ok)) toast(t('m_npSent', name));
     },
   });
   setTimeout(() => { const n = $('#np-name'); if (n) n.focus(); }, 50);

@@ -7,12 +7,16 @@
 // The phone app's screens stay as they are. This file only replaces how the copy is read (loadCopy, pullAndLoad), how a front-desk request is
 // carried out (sendAction), the sign-in (a name from the clinic's list; the assistant the doctor marked needs no password) and signing out
 // (which never erases the phone's database: what it has not sent yet must not be lost).
+// WEB-24: what the screens say is true here: the time of the last real exchange with the Sheet, a sync problem in plain words (and who fixes
+// it), the changes not sent yet, and nothing about photos, a PIN or an expiry, which this version does not have.
 (function () {
   'use strict';
   window.removeEventListener('DOMContentLoaded', boot);   // the phone app's own start (pairing, PIN, the clinic server) is not used here
   if (STR.m_chatHintSheet) STR.m_chatHintTelegram = STR.m_chatHintSheet;
   // WEB-23: here what the phone does is saved at once, with no clinic computer: the texts say so
   [['m_deskPaySent', 'm_deskPaySaved'], ['m_deskBookSent', 'm_deskBookSaved'], ['m_deskRefused', 'm_deskRefusedSheet'], ['m_npSent', 'm_npAdded']].forEach(function (x) { if (STR[x[1]]) STR[x[0]] = STR[x[1]]; });   // TG-01: answers go out from the clinic's Google script, no computer needed
+  // WEB-24: "could not reach the clinic", and the program's refusals that name the computer's screens or its "Emergency" tick: not so here
+  [['m_err_offline', 'm_sheet_offline'], ['Kept free for emergencies', 'm_whyEmergency'], ['Too close to another visit', 'm_whyTooClose'], ['Outside working hours', 'm_whyHours']].forEach(function (x) { if (STR[x[1]]) STR[x[0]] = STR[x[1]]; });
 
   // ---- the worker
   var worker = null, next = 1, waiting = {}, ready = null;
@@ -28,7 +32,7 @@
   }
   function startWorker() {
     ready = new Promise(function (ok, fail) {
-      worker = new Worker('../web/worker.js?v=0.8.0-my0gmig7', { type: 'module' });
+      worker = new Worker('../web/worker.js?v=0.8.0-my0ug2c1', { type: 'module' });
       worker.onmessage = function (e) {
         var m = e.data || {};
         if (m.event === 'ready') { S.hub = !!m.hub; return ok(); }
@@ -39,7 +43,7 @@
         if (m.ok) return w.resolve(m.value);
         w.reject(Object.assign(new Error(m.error), { code: m.error }));
         // signed out meanwhile (the idle time, without "keep me signed in"): back to the names
-        if (m.error === 'notSignedIn' && A.pairing) { A.pairing = null; A.copy = null; loadState().then(function () { A.screen = 'login'; render(); }); }
+        if (m.error === 'notSignedIn' && A.pairing) { A.pairing = null; A.copy = null; try { clearSheet(); dxrForget(); backReset(); } catch (x) { /* none open */ } loadState().then(function () { A.screen = 'login'; render(); }); }
       };
     });
     return ready;
@@ -57,22 +61,75 @@
       patient: function (id) { var sh = shards[Math.floor(id / 100)]; return Promise.resolve((sh && sh[id]) || null); },
     };
   }
+  // ---- WEB-24: the state of the exchange with the Google Sheet (replica:status, which everybody signed in may read)
+  var LAST = 'dcrm-sheet-last', PENDING_AFTER = 5000, loads = 0, pendingSince = 0, shown = '';
+  try { S.last = localStorage.getItem(LAST) || null; } catch (e) { /* none */ }   // the last good exchange, kept over a reload
+  var lastAt = function () { return S.st && S.st.on ? S.st.last || S.last || null : null; };
+  function note(st) {
+    if (!st) return;
+    S.st = st;
+    if (!(st.pending > 0)) pendingSince = 0; else if (!pendingSince) pendingSince = Date.now();
+    if (st.on && st.last) { S.last = st.last; try { localStorage.setItem(LAST, st.last); } catch (e) { /* none */ } }
+    if (A.meta) A.meta.generated_at = A.meta.synced_at = lastAt();   // "Data as of" and "Last update" are that exchange, never "now"
+  }
+  function problemText(code) {
+    var text = t(STR['m_sheet_' + code] ? 'm_sheet_' + code : 'm_sheet_script');
+    if (['offline', 'busy', 'quota'].indexOf(code) >= 0) return text;   // these pass by themselves
+    return text + ' ' + t(A.clinic && A.clinic.me && A.clinic.me.role === 'doctor' ? 'm_sheetFixDoctor' : 'm_sheetTellDoctor');
+  }
+  bannersHtml = function () {
+    var st = S.st;
+    if (!A.pairing || !st || !st.on) return '';
+    var code = st.error && st.error.code, waiting = st.pending > 0 ? t('m_sheetPending', fmtNum(st.pending)) : '';
+    if (code) return banner(problemText(code) + (waiting ? ' ' + waiting : ''), 'warn');
+    // a save that goes out at once does not push the screen down and up again: only what stays unsent is said
+    return waiting && Date.now() - pendingSince >= PENDING_AFTER ? banner(waiting, 'info') : '';
+  };
+  // Settings > "Data on this phone" (screens-main.js)
+  window.sheetDataHtml = function () {
+    var st = S.st || {}, at = lastAt();
+    var when = !st.on ? t('m_sheetOff') : at ? t('m_lastUpdate', esc(fmtDateTime(at))) : t('m_sheetNever');
+    return '<p>' + when + '</p><p class="muted">' + t('m_patientsCount', fmtNum(A.index.length)) + '</p>' +
+      (st.pending > 0 ? '<p class="muted">' + t('m_sheetPending', fmtNum(st.pending)) + '</p>' : '');
+  };
+  function repaintStatus() {
+    var now = bannersHtml() + '|' + window.sheetDataHtml() + '|' + lastAt();
+    if (now === shown) return;
+    shown = now;
+    renderHeader();
+    var box = $('#sheet-data'); if (box) box.innerHTML = window.sheetDataHtml();
+  }
+  function takeStatus(st) { if (!A.pairing) return; note(st); repaintStatus(); }
+  function exchange() { return call('phone:sync').then(takeStatus).catch(function () {}); }
+  // the database sends and receives by itself too (every minute, and a few seconds after a save): the screen asks how that went
+  setInterval(function () { if (A.pairing && !document.hidden) call('replica:status').then(takeStatus).catch(function () {}); }, 5000);
+  // photos and documents are files, which are not shared through the Sheet: one note instead of a tab that would always be empty (as WEB-20)
+  photosTab = function () { return '<section class="card"><p class="empty">' + t('webNoFiles') + '</p></section>'; };
+
   loadCopy = async function () {
-    var o = await call('phone:copy');
+    var o = await call('phone:copy'), st = await call('replica:status');
     A.copy = fromObjects(o);
     A.clinic = o.clinic; A.index = o.index; A.agenda = o.agenda;
     var brand = brandOf(A.clinic); if (brand !== A.brand) { A.brand = brand; Platform.kv.set('brand', brand).catch(function () {}); }
     Prefs.setComputer(A.clinic.me && A.clinic.me.appearance);
     setCurrency(A.clinic.currency);
     TOOTH_SYSTEM = ['universal', 'palmer'].indexOf(A.clinic.tooth_numbering) >= 0 ? A.clinic.tooth_numbering : 'fdi';
-    A.meta = { generated_at: new Date().toISOString(), synced_at: new Date().toISOString() };
+    A.meta = { snapshot_id: 'load-' + (++loads) };   // (the smart search reads the patients again after each load)
+    note(st);
     A.byId = null;
   };
-  // "refresh": an exchange with the Google Sheet, then the copy again. No internet is not an error for the work: it waits on the phone.
+  // "refresh": an exchange with the Google Sheet, then the copy again. No problem stops the work (it waits on the phone), but each is said:
+  // an exchange that failed is never answered "Up to date".
   pullAndLoad = async function () {
     var st = await call('phone:sync');
     await loadCopy();
-    if (st && st.error && st.error.code === 'offline') { var e = new Error('offline'); e.code = 'offline'; throw e; }
+    repaintStatus();
+    var code = st && (st.on ? st.error && st.error.code : 'off');
+    if (code) {
+      var e = new Error(code); e.code = code === 'offline' ? 'offline' : 'sheetProblem';
+      e.detail = code === 'off' ? t('m_sheetOff') : problemText(code);
+      throw e;
+    }
     return { stats: { downloaded: 0, road: 'cloud' }, status: st };
   };
   // a front-desk request is done at once on the phone, with the person's rights; its answer is in the copy (agenda.answers)
@@ -84,11 +141,12 @@
     try { r = await call('phone:act', { uuid: uuid, type: type, args: args, at: new Date().toISOString() }); }
     catch (e) { r = { ok: false, error: e.message }; }
     await loadCopy();
+    A.desk = A.desk.filter(function (x) { return x.uuid !== uuid; });   // (first: settleDesk would say a refusal a second time)
     settleDesk(false);
-    A.desk = A.desk.filter(function (x) { return x.uuid !== uuid; });
     if (!r.ok) toast(deskWhy(r.error), true);
     render();
-    call('phone:sync').then(function () { renderHeader(); }).catch(function () {});
+    exchange();
+    return r;   // front-desk.js says "saved" only when it was
   };
   // photos go to the clinic computer in the other mode; in this one they are not shared yet (they will go to Google Drive)
   Outbox.refresh = async function () { A.outbox = { waiting: 0, onTheWay: 0, acts: [], actsSent: [] }; return A.outbox; };
@@ -99,6 +157,7 @@
   eraseEverything = async function () {
     try { await call('auth:signOut'); } catch (e) { /* signed out already */ }
     A.pairing = A.keys = A.copy = A.pdata = A.pending = A.pid = A.from = A.chatKey = A.smart = null; A.tab = 'chart'; A.q = ''; A.index = [];   // WEB-23: nothing of the last person stays
+    S.st = null; shown = '';
     try { clearSheet(); backReset(); } catch (e) { /* none */ } A.agenda = { visits: [], calls: [] }; A.clinic = {}; A.meta = null; A.desk = []; A.answers = {};
     await loadState();
   };
@@ -204,7 +263,7 @@
     A.pairing = { sheet: true, deviceId: 'sheet', lans: [] }; A.keys = null; A.mode = 'cloud'; A.lockOff = true;
     await loadCopy(); await Outbox.refresh();
     A.screen = 'today'; A.enter = true; touchActivity(); render();
-    call('phone:sync').then(function () { renderHeader(); }).catch(function () {});
+    exchange();
   }
 
   async function sheetBoot() {
@@ -220,5 +279,11 @@
     A.screen = 'login'; render();
   }
   window.addEventListener('DOMContentLoaded', sheetBoot);
-  window.addEventListener('online', function () { if (A.pairing) call('phone:sync').then(function () { renderHeader(); }).catch(function () {}); });
+  window.addEventListener('online', function () { if (A.pairing) exchange(); });
+  // somebody using the phone is not idle: without "Stay signed in" the database signs out after the idle time, as on the computer
+  var pinged = 0;
+  document.addEventListener('pointerdown', function () {
+    if (!A.pairing || Date.now() - pinged < 30000) return;
+    pinged = Date.now(); call('auth:ping').catch(function () {});
+  }, { capture: true, passive: true });
 })();

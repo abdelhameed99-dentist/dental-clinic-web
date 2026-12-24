@@ -66,14 +66,15 @@ async function statOutstanding() {
     title: t('statOutstanding'),
     sub: owing.length === 1 ? t('statOwingOne') : t('statOwing', owing.length),
     html: `${statSummary('s-orange', t('statOutstanding'), fmtMoney(total))}
-      <div class="card list-card">${owing.length ? owing.map((p) => statRow(p.id, p.name, `${t('mTotal')} ${fmtMoney(p.net)} · ${t('mPaid')} ${fmtMoney(p.paid)}`,
+      <div class="card list-card">${owing.length ? owing.map((p) => statRow(p.id, p.name, `${t('mNet')} ${fmtMoney(p.net)} · ${t('mPaid')} ${fmtMoney(p.paid)}`,
     `<span class="pill owe">${t('owes', fmtMoney(p.remaining))}</span>`, 'billing', '', p.phone, p.alerts)).join('') : `<p class="empty">${t('statNoOwing')}</p>`}</div>`,
   };
 }
 
 // ----- what the clinic still owes the labs
 async function statLab() {
-  const orders = await api.listAllLabOrders();
+  // WEB-30: to the piastre, so a lab paid in parts is not listed as owed 0
+  const orders = (await api.listAllLabOrders()).map((o) => ({ ...o, lab_remaining: Math.round(o.lab_remaining * 100) / 100 + 0 }));
   const owed = orders.filter((o) => o.lab_remaining > 0).sort((a, b) => b.lab_remaining - a.lab_remaining || a.id - b.id);
   const total = orders.reduce((s, o) => s + o.lab_remaining, 0); // the same sum as the dashboard card
   return {

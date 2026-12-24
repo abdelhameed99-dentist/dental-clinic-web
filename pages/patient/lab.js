@@ -13,6 +13,7 @@ function labCard(o) {
   const idx = LAB_STEPS.findIndex(([k]) => k === o.status);
   const field = (f, label, val, type = 'text') => `<label class="field"><span>${label}</span><input type="${type}" value="${esc(val ?? '')}" data-chg="labfield" data-id="${o.id}" data-f="${f}" ${can('lab.manage') ? '' : 'disabled'}></label>`;
   const money = can('lab.money'); // SEC-01: what the lab charges the clinic is the doctor's
+  const labLeft = Math.round(o.lab_remaining * 100) / 100 + 0;   // WEB-30: to the piastre (no "owes 0" or "-0")
   return `<section class="card lab-card" data-lab="${o.id}">
     <div class="lab-head"><div><b>${esc(o.description)}</b>${o.tooth ? ` <span class="tooth-badge">${esc(TN(o.tooth))}</span>` : ''}
         ${o.late ? `<span class="pill late">${t('labLatePill')}</span>` : ''}
@@ -25,8 +26,8 @@ function labCard(o) {
       ${money ? field('lab_cost', t('labCostLbl') + ` (${cur()})`, o.lab_cost, 'number') : ''}${field('notes', t('secNotes'), o.notes)}
     </div>
     <div class="case-money">
-      ${money ? `<div class="cm lab"><h4>${t('labLegend')}</h4><div><span>${t('labCostLbl')}</span><b>${fmtMoney(o.lab_cost)}</b></div><div><span>${t('labPaidLbl')}</span><b>${fmtMoney(o.lab_paid)}</b></div><div><span>${t('labRemainingLbl')}</span><b class="${o.lab_remaining > 0 ? 'owed' : ''}">${fmtMoney(o.lab_remaining)}</b></div></div>` : ''}
-      ${tx ? `<div class="cm clinic"><h4>${t('clinicLegend')}</h4><div><span>${t('colClinic')}</span><b>${fmtMoney(tx.clinic_charge)}</b></div><div><span>${t('paidByPatient')}</span><b>${fmtMoney(paidOn(tx))}</b></div><div><span>${t('patientRemaining')}</span><b class="${tx.remaining > 0 ? 'owed' : ''}">${fmtMoney(tx.remaining)}</b></div>
+      ${money ? `<div class="cm lab"><h4>${t('labLegend')}</h4><div><span>${t('labCostLbl')}</span><b>${fmtMoney(o.lab_cost)}</b></div><div><span>${t('labPaidLbl')}</span><b>${fmtMoney(o.lab_paid)}</b></div><div><span>${t('labRemainingLbl')}</span><b class="${labLeft > 0 ? 'owed' : ''}">${fmtMoney(labLeft)}</b></div></div>` : ''}
+      ${tx ? `<div class="cm clinic"><h4>${t('clinicLegend')}</h4><div><span>${t('colClinic')}</span><b>${fmtMoney(tx.clinic_charge)}</b></div>${tx.discount_share > 0 ? `<div><span>${t('mDiscount')}</span><b>−${fmtMoney(tx.discount_share)}</b></div>` : ''}<div><span>${t('paidByPatient')}</span><b>${fmtMoney(paidOn(tx))}</b></div><div><span>${t('patientRemaining')}</span><b class="${tx.remaining > 0 ? 'owed' : ''}">${tx.accepted ? fmtMoney(tx.remaining) : '—'}</b></div>
         <div class="cm-total"><span>${t('totalCaseCost')}</span><b>${fmtMoney(tx.total)}</b></div></div>` : ''}
     </div>
     ${money ? `<div class="lab-pay"><div class="form-row"><label class="field narrow"><span>${t('amount')} (${cur()})</span><input id="lp-amount-${o.id}" type="number" min="0" step="any"></label>

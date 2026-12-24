@@ -38,6 +38,11 @@
   textarea, .field textarea { font-size: 16px; }
   input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
   .check, .check-row { min-height: 40px; align-items: center; }
+  /* the smaller boxes and pills: the patient tabs' own tabs, a visit's or lab order's status, the medical list, an alert's note, a price in the plan, the working hours */
+  .subtab, .sel-pill { min-height: 40px; }
+  .med-row input, .med-row select, .wh-row select, .alert-note, .cost-in { min-height: 40px; font-size: 16px; }
+  .tick, .phone-link { position: relative; }
+  .tick::after, .phone-link::after { content: ""; position: absolute; inset: -4px -2px; }   /* the look stays, the target is finger-sized */
 
   /* ---- the tooth chart: whole teeth are the targets (no gaps to miss), the surfaces and bridge teeth are picked with big buttons */
   .chart .arch { gap: 0; }

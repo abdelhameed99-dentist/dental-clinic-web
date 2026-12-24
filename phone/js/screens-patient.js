@@ -128,21 +128,28 @@ const txDate = (x) => fmtDate(x.status === 'done' ? x.done_date : x.status === '
 function planTab() {
   const P = A.pdata, rows = [...P.treatments].sort((a, b) => (a.tooth ? Number(a.tooth) : 999) - (b.tooth ? Number(b.tooth) : 999) || a.id - b.id);
   if (!rows.length) return `<section class="card"><p class="empty">${t('noTreatments')}</p></section>`;
-  const live = rows.filter((x) => x.status !== 'declined'), billed = live.filter((x) => x.accepted), proposed = live.filter((x) => !x.accepted);
+  // WEB-30, as on the computer: of a set of options only the first still proposed counts in the estimate
+  const counted = (x) => !(x.option_of && x.status === 'planned' && rows.some((o) => o.option_of === x.option_of && o.status === 'planned' && o.option_rank < x.option_rank));
+  const live = rows.filter((x) => x.status !== 'declined'), billed = live.filter((x) => x.accepted), proposed = live.filter((x) => !x.accepted && counted(x));
+  const discount = sumOf(billed, 'discount_share');
+  const discRow = (n) => `<div><dt>${t('mDiscount')}</dt><dd>−${money(n)}</dd></div>`;
+  // the diagnosis by its name in the screen's language, from the patient's list of diagnoses
+  const diagnosisOf = (x) => { const d = P.diagnoses.find((y) => y.id === x.diagnosis_id); return (d && dxName(d)) || x.diagnosis_text; };
   const card = (x) => `<div class="tx ${x.status === 'declined' ? 'dim' : ''}"><div class="tx-head">${x.tooth ? `<span class="tooth-badge">${esc(TN(x.tooth))}${x.surfaces ? ' ' + esc(surfLabel(x.tooth, x.surfaces)) : ''}${x.bridge_id ? ' · ' + esc(t(x.pontic ? 'ponticShort' : 'bridgeShort')) : ''}</span>` : `<span class="muted">${t('general')}</span>`}${x.phase ? ` <span class="pill">${esc(t('phase_' + x.phase))}</span>` : ''}${x.option_of ? ` <span class="pill">${esc(t('optionN', 'ABCD'[(x.option_rank || 1) - 1]))}</span>` : ''}
       <b><i class="dot" style="background:${x.color || '#98989d'}"></i>${esc(trName(x))}${x.group_key === 'denture' && x.notes && ARCH_KEYS[x.notes] ? ` · ${t(ARCH_KEYS[x.notes])}` : ''}</b>
       ${pill(({ planned: 'owe', agreed: 'info', scheduled: 'pink', done: 'ok', declined: 'gray' })[x.status], t(txStatusKey(x.status)))}</div>
-      ${x.diagnosis_text ? `<small class="muted">${t('colDiagnosis')}: ${esc(x.diagnosis_text)}</small>` : ''}${txDate(x) ? `<small class="muted">${esc(txDate(x))}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<small class="muted">${t('dcWhy', esc(x.declined_reason))}</small>` : ''}
-      <dl class="amounts"><div><dt>${t('colClinic')}</dt><dd>${money(x.clinic_charge)}</dd></div>${x.lab_cost ? `<div class="lab"><dt>${t('colLab')}</dt><dd>${money(x.lab_cost)}</dd></div>` : ''}
+      ${x.diagnosis_text ? `<small class="muted">${t('colDiagnosis')}: ${esc(diagnosisOf(x))}</small>` : ''}${txDate(x) ? `<small class="muted">${esc(txDate(x))}</small>` : ''}${x.status === 'declined' && x.declined_reason ? `<small class="muted">${t('dcWhy', esc(x.declined_reason))}</small>` : ''}
+      <dl class="amounts"><div><dt>${t('colClinic')}</dt><dd>${money(x.clinic_charge)}</dd></div>${x.discount_share > 0 ? discRow(x.discount_share) : ''}${x.lab_cost ? `<div class="lab"><dt>${t('colLab')}</dt><dd>${money(x.lab_cost)}</dd></div>` : ''}
         <div><dt>${t('colTotal')}</dt><dd>${money(x.total)}</dd></div>${paidOn(x) ? `<div><dt>${t('colPaid')}</dt><dd>${money(paidOn(x))}</dd></div>` : ''}
         ${x.status !== 'declined' && x.status !== 'planned' ? `<div class="${x.remaining > 0 ? 'owed' : ''}"><dt>${t('colRemaining')}</dt><dd>${money(x.remaining)}</dd></div>` : ''}</dl></div>`;
   return GROUPS.map((g) => { const list = rows.filter((x) => g.of.includes(x.status)); return list.length ? `<section class="card tx-group g-${g.key}"><h3><span class="gh-dot"></span>${t(g.title)}<span class="count">${list.length}</span></h3><p class="muted small">${t(g.hint)}</p>${list.map(card).join('')}</section>` : ''; }).join('')
     + `<section class="card totals">${proposed.length ? `<div class="row"><span class="grow">${t('estimateRow')}</span><b>${money(sumOf(proposed, 'clinic_charge'))}</b></div>` : ''}
-      <div class="row"><span class="grow">${t('billedRow')}</span><b>${money(sumOf(billed, 'total'))}</b></div><div class="row"><span class="grow">${t('colPaid')}</span><b>${money(billed.reduce((n, x) => n + paidOn(x), 0))}</b></div>
+      <div class="row"><span class="grow">${t('billedRow')}</span><b>${money(sumOf(billed, 'clinic_charge'))}</b></div>${discount > 0 ? `<div class="row"><span class="grow">${t('mDiscount')}</span><b>−${money(discount)}</b></div>` : ''}<div class="row"><span class="grow">${t('colPaid')}</span><b>${money(billed.reduce((n, x) => n + paidOn(x), 0))}</b></div>
       <div class="row"><span class="grow">${t('colRemaining')}</span><b>${money(sumOf(billed, 'remaining'))}</b></div></section>`;
 }
 
 // ---- lab work (the lab's money is the clinic's own cost: shown apart, in teal)
+const labLeft = (o) => Math.round(o.lab_remaining * 100) / 100 + 0;   // WEB-30: to the piastre (no "owes 0" or "-0")
 function labTab() {
   const orders = A.pdata.labOrders;
   if (!orders.length) return `<section class="card"><p class="empty">${t('m_noLab')}</p></section>`;
@@ -151,7 +158,7 @@ function labTab() {
   const summary = !mayDo('lab.money') ? `<p class="count-line">${t('labChip', waiting, ready)}</p>` : `<section class="money money-lab">${tile(t('labTotalTile'), money(p.lab_total))}${tile(t('labPaidTile'), money(p.lab_paid))}${tile(t('labOutstandingTile'), money(p.lab_remaining))}</section><p class="count-line">${t('labChip', waiting, ready)}</p>`;
   return summary + orders.map((o) => `<section class="card lab-card"><div class="tx-head"><b>${esc(o.description)}</b>${pill('lab', t(labStepKey[o.status] || 'labStepToSend'))}</div>
     <small class="muted">${o.lab_name ? esc(o.lab_name) + ' · ' : ''}${o.treatment_description ? t('m_labFor', esc(o.treatment_description)) : ''}${o.tooth ? ' · ' + esc(o.tooth) : ''}${o.expected_date ? ' · ' + t('m_expectedOn', esc(fmtDate(o.expected_date))) : ''}</small>
-    ${!mayDo('lab.money') ? '' : `<dl class="amounts"><div class="lab"><dt>${t('colLab')}</dt><dd>${money(o.lab_cost)}</dd></div><div><dt>${t('colPaid')}</dt><dd>${money(o.lab_paid)}</dd></div><div class="${o.lab_remaining > 0 ? 'owed' : ''}"><dt>${t('colRemaining')}</dt><dd>${money(o.lab_remaining)}</dd></div></dl>`}
+    ${!mayDo('lab.money') ? '' : `<dl class="amounts"><div class="lab"><dt>${t('colLab')}</dt><dd>${money(o.lab_cost)}</dd></div><div><dt>${t('colPaid')}</dt><dd>${money(o.lab_paid)}</dd></div><div class="${labLeft(o) > 0 ? 'owed' : ''}"><dt>${t('colRemaining')}</dt><dd>${money(labLeft(o))}</dd></div></dl>`}
     ${(o.payments || []).map((x) => `<div class="row small"><span class="grow">${esc(fmtDate(x.date))}</span><b>${money(x.amount)}</b></div>`).join('')}</section>`).join('');
 }
 

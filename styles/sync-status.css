@@ -1,0 +1,19 @@
+/* WEB-25: "did it reach the Google Sheet?", under the person's name in the side bar (website only). Loaded after the other sheets. */
+.sync-chip { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 5px 8px; border-radius: 9px; text-align: start; font-size: 11.5px; line-height: 1.35; color: var(--text2); cursor: default; }
+.sync-chip[hidden] { display: none; }
+.sync-chip[data-state="offline"], .sync-chip[data-state="problem"], .sync-chip[data-state="aside"] { cursor: pointer; }
+.sync-chip:hover { background: rgb(var(--ink) / .05); }
+.sync-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--surface-strong); }
+.sync-chip[data-state="checking"] .sync-dot { background: var(--text3); }
+.sync-chip[data-state="waiting"] .sync-dot, .sync-chip[data-state="offline"] .sync-dot, .sync-chip[data-state="aside"] .sync-dot { background: var(--orange); }
+.sync-chip[data-state="problem"] .sync-dot { background: var(--red); }
+.sync-chip[data-state="problem"], .sync-chip[data-state="offline"] { color: var(--text); font-weight: 600; background: rgb(var(--ink) / .06); }
+.sync-text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.sync-text small { font-size: 11px; font-weight: 500; color: var(--text2); }
+
+@media (pointer: coarse) { .sync-chip { min-height: 40px; } }
+/* the slim rail of an iPad standing up (touch.css): the dot above the words */
+@media (hover: none) and (pointer: coarse) and (max-width: 900px) {
+  .sync-chip { flex-direction: column; gap: 3px; padding: 6px 2px; text-align: center; font-size: 10.5px; line-height: 1.2; }
+  .sync-text small { font-size: 10px; }
+}

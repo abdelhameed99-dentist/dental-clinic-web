@@ -8,13 +8,13 @@ function msgEditCard(m, i, n) {
   return `<section class="card msg-edit" data-msg="${m.id}">
     <div class="msg-edit-head">
       <label class="field"><span>${t('msgShortcut')}</span><span class="msg-slash"><b>/</b><input data-chg="msgs" data-f="shortcut" value="${esc(m.shortcut || '')}" dir="ltr" maxlength="20" autocomplete="off"></span></label>
-      ${f('title_en', t('nameEn'), m.title_en)}${f('title_ar', t('nameAr'), m.title_ar, 'dir="rtl"')}
+      ${f('title_en', t('nameEn'), m.title_en, 'dir="ltr"')}${f('title_ar', t('nameAr'), m.title_ar, 'dir="rtl"')}
       <span class="lay-tools">
         <button type="button" class="act" data-act="msgMove" data-id="${m.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} title="${esc(t('layUp'))}" aria-label="${esc(t('layUp'))}">▲</button>
         <button type="button" class="act" data-act="msgMove" data-id="${m.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} title="${esc(t('layDown'))}" aria-label="${esc(t('layDown'))}">▼</button>
         <button class="icon-btn" aria-label="${esc(t('remove'))}" data-act="delMsg" data-id="${m.id}">${icon('trash')}</button></span></div>
     <div class="form-grid">
-      <label class="field">${t('msgBodyEn')}<textarea data-chg="msgs" data-f="body_en" rows="4">${esc(m.body_en)}</textarea></label>
+      <label class="field">${t('msgBodyEn')}<textarea data-chg="msgs" data-f="body_en" rows="4" dir="ltr">${esc(m.body_en)}</textarea></label>
       <label class="field">${t('msgBodyAr')}<textarea data-chg="msgs" data-f="body_ar" rows="4" dir="rtl">${esc(m.body_ar)}</textarea></label>
     </div></section>`;
 }

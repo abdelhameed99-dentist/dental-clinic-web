@@ -47,6 +47,7 @@ Auth.gate().then(() => Promise.all([loadSettings(), reloadMedical(), Appearance.
   render(true);
   APP_READY = true;
   paintNavChats();   // COM-01: how many messages wait for an answer
+  SyncStatus.start();   // WEB-25: on the website, whether the work reached the Google Sheet
   Splash.hide();
   if (pendingNav) { const [p, a] = pendingNav; pendingNav = null; handleNav(p, a); }
 });

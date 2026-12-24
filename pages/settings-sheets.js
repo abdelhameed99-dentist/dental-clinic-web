@@ -15,9 +15,11 @@ function sheetsPanel() {
 const SHEETS_WHY = { 'delete-kept-local-edit': 'sheetsWhyKept', 'delete-blocked-by-newer-records': 'sheetsWhyBlocked', 'too-big': 'sheetsWhyTooBig', too_big: 'sheetsWhyTooBig', 'bad-field': 'sheetsWhyBadField', bad_field: 'sheetsWhyBadField' };
 // the failures after which the doctor may need the script again (it is replaced in the Sheet and deployed as a new version)
 const SHEETS_SCRIPT_CODES = ['auth', 'old_script', 'not_set_up', 'script'];
-const sheetsReason = (why) => (SHEETS_WHY[why] ? t(SHEETS_WHY[why]) : t('sheetsWhyOther', esc(why)));
+const sheetsReason = (why) => (SHEETS_WHY[why] ? t(SHEETS_WHY[why]) : t('sheetsWhyOther', esc(errorText(why))));
+// WEB-31: a set-aside change names its kind of record in plain words; a table with no name of its own keeps its raw one
+const sheetsTableName = (table) => (STR['tbl_' + table] ? t('tbl_' + table) : esc(table));
 // what went wrong, in plain words (the code comes from the connection to the Sheet)
-const sheetsErrText = (e) => (e && STR['sheetsErr_' + e.code] ? t('sheetsErr_' + e.code) : esc((e && e.message) || ''));
+const sheetsErrText = (e) => (e && STR['sheetsErr_' + e.code] ? t('sheetsErr_' + e.code) : e && e.message ? esc(errorText(e)) : '');
 
 // what the doctor typed: the address of the main computer's Sheet, or (on a computer that joins) the connection code from the main computer
 const sheetsRole = () => (($('#sheets-role') || {}).value) || 'main';
@@ -65,7 +67,7 @@ async function loadSheets() {
       <span class="muted">${s.pending ? t('sheetsPending', fmtNum(s.pending)) : t('sheetsAllSent')}</span>${s.waiting ? `<br><span class="muted">${t('sheetsWaiting', fmtNum(s.waiting))}</span>` : ''}</p>
     ${s.error ? `<p class="error-line">${sheetsErrText(s.error)}${s.nextTry ? `<br>${t('sheetsRetry', esc(fmtDateTime(s.nextTry)))}` : ''}</p>${SHEETS_SCRIPT_CODES.includes(s.error.code) ? `<div class="form-actions wrap"><button class="btn ghost small" data-act="sheetsCopyScript">${t('sheetsCopyScript')}</button></div>` : ''}` : ''}
     ${conflicts.length ? `<div class="phone-road"><h4>${t('sheetsConflicts', conflicts.length)}</h4><p class="muted small-note">${t('sheetsConflictsHint')}</p>
-      <ul class="phone-devices">${conflicts.map((c) => `<li><span><b>${esc(c.table)}</b><small class="muted">${sheetsReason(c.why)}</small><small class="muted">${esc(fmtDateTime(c.at))}</small></span></li>`).join('')}</ul></div>` : ''}
+      <ul class="phone-devices">${conflicts.map((c) => `<li><span><b>${sheetsTableName(c.table)}</b><small class="muted">${sheetsReason(c.why)}</small><small class="muted">${esc(fmtDateTime(c.at))}</small></span></li>`).join('')}</ul></div>` : ''}
     ${s.sealed ? '' : `<p class="muted small-note">${t('sheetsNotSealed')}</p>`}
     ${s.role === 'join' ? '' : `<p class="muted small-note">${t('sheetsCodeHint')}</p><div class="form-actions wrap"><button class="btn ghost small" data-act="sheetsCopyCode">${t('sheetsCopyCode')}</button></div>`}
     ${can('admin.phone') && api.replicaDevices ? `<div class="phone-road" id="sheets-devices"><h4>${t('sheetsDevicesTitle')}</h4><p class="muted small-note">${t('sheetsDevicesHint')}</p><div id="sheets-devices-list"><p class="muted">…</p></div></div>` : ''}

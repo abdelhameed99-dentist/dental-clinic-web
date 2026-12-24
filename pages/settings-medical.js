@@ -10,7 +10,7 @@ async function reloadMedical() { MED = await api.listMedicalOptions(); }
 function medRow(o) {
   const alert = `<select data-chg="med" data-f="alert_kind" aria-label="${esc(t('medAlertLbl'))}"><option value="">${t('noAlert')}</option>${ALERT_KINDS.map((k) => `<option value="${k}" ${o.alert_kind === k ? 'selected' : ''}>${esc(t('alert_' + k))}</option>`).join('')}</select>`;
   return `<div class="med-row" data-med="${o.id}">
-    <input data-chg="med" data-f="name_en" value="${esc(o.name_en)}" aria-label="${esc(t('nameEn'))}">
+    <input data-chg="med" data-f="name_en" dir="ltr" value="${esc(o.name_en)}" aria-label="${esc(t('nameEn'))}">
     <input data-chg="med" data-f="name_ar" dir="rtl" value="${esc(o.name_ar)}" aria-label="${esc(t('nameAr'))}">
     ${alert}<button class="icon-btn" aria-label="${esc(t('remove'))}" data-act="delMed" data-id="${o.id}">${icon('trash')}</button></div>`;
 }
