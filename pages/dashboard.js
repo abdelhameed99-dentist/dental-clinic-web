@@ -74,7 +74,7 @@ async function renderDashboard(animate) {
     const next = APPT_NEXT[a.status];
     return `${next && next !== 'completed' ? `<button class="act" data-act="apptNext" data-id="${a.id}" data-status="${a.status}" title="${esc(t('stBtn_' + next))}" aria-label="${esc(t('stBtn_' + next))}">${icon('right', 'flip')}</button>` : ''}${act('ok', 'tick', 'apptDone', a.id, t('markApptDone'))}`;
   };
-  const apptRow = (a, withDone) => row(a.patient_id, a.name, `${a.time || ''} ${a.reason ? '· ' + a.reason : ''}`.trim() || a.phone,
+  const apptRow = (a, withDone) => row(a.patient_id, a.name, `${a.time || ''} ${a.reason ? '· ' + visitReason(a) : ''}`.trim() || a.phone,
     withDone ? `<span class="pill st-${a.status}">${t('st_' + a.status)}</span>` : esc(dayLabel(a.date)),
     withDone ? stateActions(a) : '', a.phone, '', a.alerts);
   // every call row, in whatever state: Done (or Reopen) and Reschedule
@@ -82,19 +82,19 @@ async function renderDashboard(animate) {
     const done = c.status === 'done';
     const right = done ? `<span class="pill ok">✓ ${t('callDonePill')}</span>`
       : c.date < isoToday() ? `<span class="pill late">${t('overdue')} · ${esc(fmtDayMonth(c.date))}</span>` : esc(`${dayLabel(c.date)}${c.time ? ' ' + c.time : ''}`);
-    const sub = `${callReason(c)}${c.reschedule_count ? ` · ${t('rescheduledNote', c.reschedule_count)}${c.last_reason ? ' · ' + c.last_reason : ''}` : ''}`;
+    const sub = `${callReason(c)}${c.reschedule_count ? ` · ${t('rescheduledNote', c.reschedule_count)}${c.last_reason ? ' · ' + callWhy(c.last_reason) : ''}` : ''}`;
     return row(c.patient_id, c.name, sub, right,
       (done ? act('', 'undo', 'reopenCall', c.id, t('reopen')) : act('ok', 'tick', 'callDone', c.id, t('markCallDone'))) + act('', 'clock', 'callReschedule', c.id, t('reschedule'))
         + (c.phone ? `<button class="act wa" data-act="callMessage" data-id="${c.id}" data-pid="${c.patient_id}" data-src="${c.source || ''}" title="${esc(t('msgButtonTip'))}" aria-label="${esc(t('msgButtonTip'))}">${icon('send')}</button>` : ''), c.phone);
   };
-  const reminderRow = (a) => row(a.patient_id, a.name, `${a.time || ''} ${a.reason ? '· ' + a.reason : ''}`.trim() || a.phone, (waPill(a.id) + (a.reminded_at ? `<span class="pill ok">${t('reminded')}</span>` : '')),
+  const reminderRow = (a) => row(a.patient_id, a.name, `${a.time || ''} ${a.reason ? '· ' + visitReason(a) : ''}`.trim() || a.phone, (waPill(a.id) + (a.reminded_at ? `<span class="pill ok">${t('reminded')}</span>` : '')),
     (a.phone ? `<button class="act wa" data-act="remWhatsApp" data-id="${a.id}" title="${esc(t('sendWhatsApp'))}" aria-label="${esc(t('sendWhatsApp'))}">${icon('send')}</button>` : '')
       + (a.reminded_at ? '' : act('ok', 'tick', 'remMark', a.id, t('markReminded'))), a.phone, '', a.alerts);
   const labRows = [
     ...d.labWork.late.map((o) => [o, 'late', t('labLateGroup')]),
     ...d.labWork.toSend.filter((o) => !o.late).map((o) => [o, 'owe', t('labToSendGroup')]),
     ...d.labWork.ready.map((o) => [o, 'ok', t('labReadyGroup')]),
-  ].map(([o, cls, label]) => row(o.patient_id, o.patient_name, `${o.description}${o.expected_date ? ' · ' + fmtDate(o.expected_date) : ''}`, `<span class="pill ${cls}">${label}</span>`, '', o.patient_phone, 'lab'));
+  ].map(([o, cls, label]) => row(o.patient_id, o.patient_name, `${labTitle(o)}${o.expected_date ? ' · ' + fmtDate(o.expected_date) : ''}`, `<span class="pill ${cls}">${label}</span>`, '', o.patient_phone, 'lab'));
 
   // DR-10: which cards and panels are shown, and in what order, is the doctor's choice (Settings > Customize)
   const statCards = {

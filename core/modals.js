@@ -23,10 +23,13 @@ function askVisit(title, { date, time, duration, okLabel, save } = {}) {
   );
 }
 
+// WEB-40: the reasons the buttons below save, always as these English words; `callWhy` shows a saved one in the screen's language (typed words stay)
+const CALL_REASONS = [['rsNoAnswer', 'No answer'], ['rsRemind', 'Remind again'], ['rsBusy', 'Busy / call later']];
+const callWhy = (saved) => { const hit = CALL_REASONS.find((r) => r[1] === saved); return hit ? t(hit[0]) : saved || ''; };
 // Reschedule a call: new date, optional time, and a reason (a chip, or "Other" with free text).
 function askReschedule(call) {
-  const reasons = [['rsNoAnswer', 'No answer'], ['rsRemind', 'Remind again'], ['rsBusy', 'Busy / call later'], ['rsOther', '']];
-  const note = call && call.reschedule_count ? `<p class="muted small-note">${t('rescheduledNote', call.reschedule_count)}${call.last_reason ? ' · ' + esc(call.last_reason) : ''}</p>` : '';
+  const reasons = [...CALL_REASONS, ['rsOther', '']];
+  const note = call && call.reschedule_count ? `<p class="muted small-note">${t('rescheduledNote', call.reschedule_count)}${call.last_reason ? ' · ' + esc(callWhy(call.last_reason)) : ''}</p>` : '';
   return modal(
     `<p>${t('rescheduleTitle')}</p>${note}
      <div class="form-row"><label class="field"><span>${t('date')}</span><input id="m-date" type="date" value="${dateAfter('7d')}"></label>
@@ -135,10 +138,11 @@ function askDuplicate(phone, matches) {
 // Appointment form (new or edit). `appt` is an existing appointment, or { date, time } for a new one.
 function askAppointment(appt, { withPatient, save } = {}) {
   const editing = !!(appt && appt.id);
+  const shown = visitReason(appt);   // WEB-40: maybe the Arabic name of a saved English one
   const fields = `<div class="form-row"><label class="field"><span>${t('date')}</span><input id="m-date" type="date" value="${esc(appt.date || dateAfter('0d'))}"></label>
       <label class="field"><span>${t('apptTime')}</span><input id="m-time" type="time" value="${esc(appt.time || '')}"></label>
       <label class="field narrow"><span>${t('apptDuration')}</span><input id="m-dur" type="number" min="5" step="5" value="${appt.duration || 30}"></label></div>
-     ${staffFields('m', appt)}${slotsBox('m-slots')}<label class="field"><span>${t('apptReason')}</span><input id="m-reason" value="${esc(appt.reason || '')}"></label>
+     ${staffFields('m', appt)}${slotsBox('m-slots')}<label class="field"><span>${t('apptReason')}</span><input id="m-reason" value="${esc(shown)}"></label>
      ${editing ? '' : `<div class="form-row repeat-row"><div class="field"><span>${t('repeatLbl')}</span>${choiceHtml('m-every', [['none', t('rep_none')], ['week', t('rep_week')], ['2weeks', t('rep_2weeks')], ['4weeks', t('rep_4weeks')], ['month', t('rep_month')]], 'none')}</div>
        <label class="field narrow" id="m-count-wrap" hidden><span>${t('repeatTimes')}</span><input id="m-count" type="number" min="2" max="12" step="1" value="4"></label></div>`}`;
   const wire = (o) => {
@@ -155,6 +159,7 @@ function askAppointment(appt, { withPatient, save } = {}) {
     const b = e.target.closest('[data-v]');
     if (!b) return;
     if (b.dataset.v !== '1') return close(null);
-    submitModal(o, close, { extra: { date: $('#m-date', o).value, time: $('#m-time', o).value, duration: Number($('#m-dur', o).value) || 30, reason: $('#m-reason', o).value, ...staffValues(o, 'm') } }, save);
+    const typed = $('#m-reason', o).value;   // WEB-40: left as it was shown: the saved reason is not rewritten
+    submitModal(o, close, { extra: { date: $('#m-date', o).value, time: $('#m-time', o).value, duration: Number($('#m-dur', o).value) || 30, reason: typed === shown ? appt.reason || '' : typed, ...staffValues(o, 'm') } }, save);
   }, wire);
 }

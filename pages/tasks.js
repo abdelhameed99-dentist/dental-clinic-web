@@ -39,7 +39,7 @@ function taskCallRow(c) {
   const late = c.date < isoToday(), done = c.status === 'done';
   return `<div class="trow ${done ? 'done' : ''}">
     <button class="tick ${done ? 'on' : ''}" data-act="${done ? 'reopenCall' : 'callDone'}" data-id="${c.id}" aria-label="${esc(t(done ? 'reopen' : 'markCallDone'))}" title="${esc(t(done ? 'reopen' : 'markCallDone'))}">${icon('tick')}</button>
-    <div class="t-main"><b>${esc(c.name)}${idTag(c.patient_id)}</b><small>${esc(callReason(c))}</small>${c.reschedule_count ? `<small class="muted">${t('rescheduledNote', c.reschedule_count)}${c.last_reason ? ' · ' + esc(c.last_reason) : ''}</small>` : ''}</div>
+    <div class="t-main"><b>${esc(c.name)}${idTag(c.patient_id)}</b><small>${esc(callReason(c))}</small>${c.reschedule_count ? `<small class="muted">${t('rescheduledNote', c.reschedule_count)}${c.last_reason ? ' · ' + esc(callWhy(c.last_reason)) : ''}</small>` : ''}</div>
     <div class="t-meta"><span class="t-tag call">${t('taskTagCall')}</span>${late ? `<span class="pill late">${t('overdue')} · ${esc(fmtDayMonth(c.date))}</span>` : ''}${c.time ? `<span class="muted">${esc(c.time)}</span>` : ''}${c.phone ? phoneLink(c.phone, 'compact') : ''}</div>
     <div class="t-acts"><button class="act" data-act="openPatient" data-id="${c.patient_id}" aria-label="${esc(c.name)}" title="${esc(c.name)}">${icon('user')}</button>${done ? '' : `<button class="act" data-act="callReschedule" data-id="${c.id}" title="${esc(t('reschedule'))}" aria-label="${esc(t('reschedule'))}">${icon('clock')}</button>`}
       ${c.phone ? `<button class="act wa" data-act="callMessage" data-id="${c.id}" data-pid="${c.patient_id}" data-src="${c.source || ''}" title="${esc(t('msgButtonTip'))}" aria-label="${esc(t('msgButtonTip'))}">${icon('send')}</button>` : ''}</div></div>`;
@@ -51,7 +51,7 @@ function taskLabRow(o, why) {
   const next = LAB_NEXT[o.status], key = { to_send: 'labStepSent', sent: 'labStepReceived', received: 'labStepFitted' }[o.status];
   return `<div class="trow">
     <button class="tick" data-act="taskLabNext" data-id="${o.id}" data-s="${next}" aria-label="${esc(t(key))}" title="${esc(t(key))}" ${can('lab.manage') ? '' : 'disabled'}>${icon('tick')}</button>
-    <div class="t-main"><b>${esc(o.patient_name)}${idTag(o.patient_id)}</b><small>${esc(o.description)}${o.expected_date ? ' · ' + esc(fmtDate(o.expected_date)) : ''}</small></div>
+    <div class="t-main"><b>${esc(o.patient_name)}${idTag(o.patient_id)}</b><small>${esc(labTitle(o))}${o.expected_date ? ' · ' + esc(fmtDate(o.expected_date)) : ''}</small></div>
     <div class="t-meta"><span class="t-tag lab">${t('taskTagLab')}</span><span class="pill ${why === 'late' ? 'late' : why === 'ready' ? 'ok' : 'owe'}">${t(why === 'late' ? 'labLateGroup' : why === 'ready' ? 'labReadyGroup' : 'labToSendGroup')}</span></div>
     <div class="t-acts"><button class="act" data-act="openPatientTab" data-id="${o.patient_id}" data-tab="lab" aria-label="${esc(o.patient_name)}" title="${esc(o.patient_name)}">${icon('user')}</button></div></div>`;
 }

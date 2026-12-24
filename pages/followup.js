@@ -24,8 +24,9 @@ function fuAcceptedRow(p, compact = false) {
 }
 function fuLapsedRow(p, compact = false) {
   const last = t('fuLastVisit', fmtDate(p.last_visit));
+  const why = (LANG === 'ar' && p.last_reason_ar) || p.last_reason;   // WEB-40
   const right = `${compact ? '' : `<span class="pill late">${esc(last)}</span>`}${p.remaining > 0 ? `<span class="pill owe">${t('owes', fmtMoney(p.remaining))}</span>` : ''}`;
-  return statRow(p.id, p.name, compact ? [last, p.last_reason].filter(Boolean).join(' · ') : p.last_reason || p.phone || '', right, 'followup', fuTools('lapsed', p), p.phone, p.alerts);
+  return statRow(p.id, p.name, compact ? [last, why].filter(Boolean).join(' · ') : why || p.phone || '', right, 'followup', fuTools('lapsed', p), p.phone, p.alerts);
 }
 
 // the dashboard panels: the first few, and a button to the page

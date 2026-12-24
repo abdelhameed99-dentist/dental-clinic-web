@@ -46,7 +46,7 @@ async function statCollected() {
   const dayBlock = (day) => {
     const list = rows.filter((r) => r.date === day);
     return `<div class="stat-day"><div class="stat-day-head"><span>${esc(statDayLabel(day))}</span><b>${fmtMoney(list.reduce((s, r) => s + r.amount, 0))}</b></div>
-      ${list.map((r) => statRow(r.patient_id, r.patient_name, [r.treatment_description, r.note].filter(Boolean).join(' · '),
+      ${list.map((r) => statRow(r.patient_id, r.patient_name, [trName({ name_en: r.treatment_name_en, name_ar: r.treatment_name_ar, description: r.treatment_description }), r.note].filter(Boolean).join(' · '),
     `<span class="pill info">${t(r.method || 'cash')}</span><b class="stat-amount">${fmtMoney(r.amount)}</b>`, 'billing', '', r.patient_phone)).join('')}</div>`;
   };
   return {
@@ -82,7 +82,7 @@ async function statLab() {
     sub: owed.length === 1 ? t('statLabOwedOne') : t('statLabOwed', owed.length),
     html: `${statSummary('s-teal', t('statLabOutstanding'), fmtMoney(total))}
       <div class="card list-card">${owed.length ? owed.map((o) => statRow(o.patient_id, o.patient_name,
-    [o.description, o.lab_name, o.expected_date ? fmtDate(o.expected_date) : ''].filter(Boolean).join(' · '),
+    [labTitle(o), o.lab_name, o.expected_date ? fmtDate(o.expected_date) : ''].filter(Boolean).join(' · '),
     `<span class="pill ${o.late ? 'late' : 'gray'}">${t((LAB_STEPS.find(([k]) => k === o.status) || ['', 'labStepToSend'])[1])}</span><span class="pill owe">${t('owes', fmtMoney(o.lab_remaining))}</span>`, 'lab', '', o.patient_phone)).join('') : `<p class="empty">${t('statLabNone')}</p>`}</div>`,
   };
 }
@@ -127,7 +127,7 @@ async function statToday() {
   const visitRow = (a) => {
     const pills = `<span class="pill st-${a.status}">${t('st_' + a.status)}</span>${a.remaining > 0 ? `<span class="pill owe">${t('owes', fmtMoney(a.remaining))}</span>` : ''}${a.recall_date ? `<span class="pill info" title="${esc(t('nextRecall', fmtDate(a.recall_date)))}">${t('nextRecall', fmtDate(a.recall_date))}</span>` : ''}`;
     // a visit that is finished and still owes opens the Billing tab (to collect); the others open the Follow-up tab
-    return statRow(a.patient_id, a.name, `${a.time || ''} ${a.reason ? '· ' + a.reason : ''}`.trim() || a.phone || '', pills, a.status === 'completed' && a.remaining > 0 ? 'billing' : 'followup', tools(a), a.phone, a.alerts);
+    return statRow(a.patient_id, a.name, `${a.time || ''} ${a.reason ? '· ' + visitReason(a) : ''}`.trim() || a.phone || '', pills, a.status === 'completed' && a.remaining > 0 ? 'billing' : 'followup', tools(a), a.phone, a.alerts);
   };
   const section = (g) => {
     const rows = list.filter((a) => g.of.includes(a.status));

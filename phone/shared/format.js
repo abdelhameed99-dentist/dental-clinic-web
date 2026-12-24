@@ -64,6 +64,11 @@ function dateAfter(code) {
 const cname = (c) => (LANG === 'ar' ? c.name_ar : c.name_en);
 
 const trName = (x) => (x.name_en ? (LANG === 'ar' ? x.name_ar : x.name_en) : x.description);
+// WEB-40: a lab work in the screen's language: the program sends `description_ar` for a name it wrote itself (db/names.js), typed text stays
+// as typed. (Not `labName`: the phone app, which loads this file too, declares that name itself.)
+const labTitle = (o) => (LANG === 'ar' && o.description_ar ? o.description_ar : o.description);
+// WEB-40: a visit's reason in the screen's language (`reason_ar` comes with it when the program wrote the reason from a treatment)
+const visitReason = (a) => (LANG === 'ar' && a.reason_ar ? a.reason_ar : a.reason || '');
 
 function fileUrl(p) {
   let s = p.replace(/\\/g, '/');

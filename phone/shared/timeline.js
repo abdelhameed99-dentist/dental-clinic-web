@@ -66,11 +66,11 @@ function timelineHtml(items, filter = 'all') {
       case 'patient': return t('tlRegistered');
       case 'diagnosis': return `${t('tlDx', r.name_en ? (LANG === 'ar' ? r.name_ar : r.name_en) : (r.description || ''))}${tooth(r.tooth)}`;
       case 'treatment': return `${t(e.sub === 'done' ? 'tlTxDone' : e.sub === 'declined' ? 'tlTxDeclined' : 'tlTxAccepted', trName(r))}${tooth(r.tooth)}${e.sub === 'declined' && r.declined_reason ? ' · ' + (r.declined_reason === 'Another option was chosen' ? t('otherOptionChosen') : r.declined_reason) : ''}`;
-      case 'visit': return `${t('tlVisit')}${r.reason ? ' · ' + r.reason : ''}`;
+      case 'visit': return `${t('tlVisit')}${r.reason ? ' · ' + visitReason(r) : ''}`;
       case 'call': return `${t(e.sub === 'done' ? 'tlCallDone' : 'tlCallDue')}${callReason(r) ? ' · ' + callReason(r) : ''}`;
       case 'payment': return r.amount < 0 ? `${t('tlRefund', fmtMoney(-r.amount))}${r.note ? ' · ' + r.note : ''}` : t('tlPayment', fmtMoney(r.amount));
       case 'photo': return `${t(e.sub === 'xray' ? 'tlXray' : 'tlPhoto')}${tooth(r.tooth)}${r.caption ? ' · ' + r.caption : ''}`;
-      case 'lab': return t({ ordered: 'tlLabOrdered', sent: 'tlLabSent', received: 'tlLabReceived' }[e.sub], r.description || '');
+      case 'lab': return t({ ordered: 'tlLabOrdered', sent: 'tlLabSent', received: 'tlLabReceived' }[e.sub], labTitle(r) || '');
       case 'task': return t(e.sub === 'done' ? 'tlTaskDone' : 'tlTaskMade', r.title || '');
       case 'consult': return `${t(e.sub === 'approved' ? 'tlConsult' : 'tlConsultDraft')}${r.note && (r.note.complaint || r.note.diagnosis) ? ' · ' + (r.note.complaint || r.note.diagnosis) : ''}`;
       default: return '';

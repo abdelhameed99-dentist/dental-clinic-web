@@ -47,7 +47,7 @@ function ssWhy(w) {
     case 'neverCame': return t('ssNeverCame', fmtDate(w.since)) + (w.next ? ' · ' + t('ssNextVisit', fmtDate(w.next)) : '');
     case 'birthday': return t('ssTurns', fmtDate(w.date), w.age);
     case 'newPatient': return t('ssRegistered', fmtDate(w.date));
-    case 'lab': return [ssItem(w), w.lab_name || '', w.sent_date ? t('labSentOn', fmtDate(w.sent_date)) : '', w.expected_date ? t('ssExpected', fmtDate(w.expected_date)) : ''].filter(Boolean).join(' · ');
+    case 'lab': return [(LANG === 'ar' && w.description_ar) || ssItem(w), w.lab_name || '', w.sent_date ? t('labSentOn', fmtDate(w.sent_date)) : '', w.expected_date ? t('ssExpected', fmtDate(w.expected_date)) : ''].filter(Boolean).join(' · ');
     case 'labOwed': return t('ssLabDue', fmtMoney(w.amount));
     case 'call': return [t('ssCallOn', fmtDate(w.date)), callReason(w)].filter(Boolean).join(' · ');
     case 'noShow': return t('ssMissedOn', fmtDate(w.date)) + (w.count > 1 ? ` (${w.count})` : '');

@@ -17,7 +17,7 @@ function followUpTab() {
   const callRow = (c) => {
     const late = c.status === 'pending' && c.date < isoToday();
     return `<tr><td>${esc(fmtDate(c.date))}${c.time ? ` <span class="muted">${esc(c.time)}</span>` : ''} ${late ? `<span class="pill late">${t('overdue')}</span>` : ''}</td>
-      <td>${c.source === 'recall' ? `<span class="pill info">${t('recallPill')}</span> ` : ''}${esc(c.source === 'recall' ? callReason(c).replace(`${t('recallPill')}: `, '') : (c.reason || ''))}${c.reschedule_count ? `<br><small class="muted">${t('rescheduledNote', c.reschedule_count)}${c.last_reason ? ' · ' + esc(c.last_reason) : ''}</small>` : ''}</td>
+      <td>${c.source === 'recall' ? `<span class="pill info">${t('recallPill')}</span> ` : ''}${esc(c.source === 'recall' ? callReason(c).replace(`${t('recallPill')}: `, '') : (c.reason || ''))}${c.reschedule_count ? `<br><small class="muted">${t('rescheduledNote', c.reschedule_count)}${c.last_reason ? ' · ' + esc(callWhy(c.last_reason)) : ''}</small>` : ''}</td>
       <td>${c.status === 'done' ? `<span class="pill ok">✓ ${t('callDoneLabel')}</span> ` : ''}</td>
       <td class="acts">${callButtons(c)}<button class="icon-btn" aria-label="${esc(t('remove'))}" data-act="delCall" data-id="${c.id}">${icon('trash')}</button></td></tr>`;
   };
@@ -51,7 +51,7 @@ function followUpTab() {
       </div>
       ${staffFields('ap')}${quickChips('ap-date')}${slotsBox('ap-slots')}
       ${P.appts.length ? `<table class="table"><thead><tr><th>${t('date')}</th><th>${t('apptTime')}</th><th>${t('apptReason')}</th><th>${t('status')}</th><th></th></tr></thead><tbody>
-        ${P.appts.map((a) => `<tr><td>${esc(fmtDate(a.date))}</td><td class="num">${esc(a.time || '—')}${a.time && a.duration ? ` <small class="muted">${t('minutesShort', a.duration)}</small>` : ''}</td><td>${esc(a.reason || '')}</td>
+        ${P.appts.map((a) => `<tr><td>${esc(fmtDate(a.date))}</td><td class="num">${esc(a.time || '—')}${a.time && a.duration ? ` <small class="muted">${t('minutesShort', a.duration)}</small>` : ''}</td><td>${esc(visitReason(a))}</td>
           <td><select class="sel-pill ${a.status}" data-chg="astatus" data-id="${a.id}">${opts.map((o) => `<option value="${o}" ${o === a.status ? 'selected' : ''}>${t('st_' + o)}</option>`).join('')}</select></td>
           <td class="acts"><button class="btn ghost small" data-act="apptEdit" data-id="${a.id}">${t('editLbl')}</button><button class="icon-btn" aria-label="${esc(t('remove'))}" data-act="delAppt" data-id="${a.id}">${icon('trash')}</button></td></tr>`).join('')}</tbody></table>`
       : `<p class="empty">${t('apptNone')}</p>`}

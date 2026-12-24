@@ -26,7 +26,7 @@ function documentsCard() {
       <button class="btn" data-act="docAdd">${icon('plus')}${t('docChoose')}</button></div>` : ''}
     ${docs.length ? `<div class="doc-list">${docs.map((d) => `<div class="doc-row">
       <span class="doc-ico">${icon('folder')}</span><span class="doc-main"><b>${esc(d.name)}</b>
-        <small><span class="pill info">${t('dk_' + d.kind)}</span> ${esc(fmtDate(d.date))} · ${esc(docSize(d.size))}${d.treatment_description ? ' · ' + esc(d.treatment_description) : d.appointment_date ? ' · ' + esc(t('tlVisit')) + ' ' + esc(fmtDate(d.appointment_date)) : ''}${d.note ? ' · ' + esc(d.note) : ''}</small></span>
+        <small><span class="pill info">${t('dk_' + d.kind)}</span> ${esc(fmtDate(d.date))} · ${esc(docSize(d.size))}${d.treatment_description ? ' · ' + esc((LANG === 'ar' && d.treatment_description_ar) || d.treatment_description) : d.appointment_date ? ' · ' + esc(t('tlVisit')) + ' ' + esc(fmtDate(d.appointment_date)) : ''}${d.note ? ' · ' + esc(d.note) : ''}</small></span>
       <span class="doc-acts"><button class="btn ghost small" data-act="docOpen" data-id="${d.id}">${t('docOpen')}</button>
         ${can('photo.add') ? `<select class="doc-link" data-chg="docLink" data-id="${d.id}" aria-label="${esc(t('docFor'))}">${docLinkOptions(docLinkOf(d))}</select>` : ''}
         ${can('photo.delete') ? `<button class="icon-btn" data-act="docDel" data-id="${d.id}" aria-label="${esc(t('remove'))}">${icon('trash')}</button>` : ''}</span></div>`).join('')}</div>`

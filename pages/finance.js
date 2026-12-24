@@ -25,6 +25,8 @@ function finChart(trend) {
     <div class="fin-legend"><span><i style="background:var(--green)"></i>${t('finIn')}</span><span><i style="background:var(--orange)"></i>${t('finOut')}</span><span class="muted">${t('finProfitUnder')}</span></div>`;
 }
 
+// WEB-40: the treatment of a payment or of used material, in the screen's language
+const finTxName = (r) => trName({ ...r, description: r.treatment });
 // FIN-02: where a figure comes from (the card that was clicked)
 const who = (pid, name) => (pid ? `<button type="button" class="link" data-act="openPatient" data-id="${pid}">${esc(name)}</button>` : '<span class="muted">—</span>');
 function finDetailHtml(x) {
@@ -35,14 +37,14 @@ function finDetailHtml(x) {
   let body = '';
   if (x.kind === 'in') {
     body = `<section class="card fin-detail">${head(t('finInFrom'), 'check', 'var(--green),var(--teal)')}${x.payments.length ? `<table class="table"><thead><tr><th>${t('date')}</th><th>${t('rcPatient')}</th><th>${t('forTreatment')}</th><th>${t('method')}</th><th>${t('amount')}</th></tr></thead><tbody>
-      ${x.payments.map((r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td>${who(r.patient_id, r.patient)}</td><td>${r.treatment ? `${esc(r.treatment)}${r.tooth ? ` · ${esc(r.tooth)}` : ''}` : '<span class="muted">—</span>'}</td><td><span class="pill info">${t(r.method || 'cash')}</span></td>${num(r.amount)}</tr>`).join('')}
+      ${x.payments.map((r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td>${who(r.patient_id, r.patient)}</td><td>${r.treatment ? `${esc(finTxName(r))}${r.tooth ? ` · ${esc(r.tooth)}` : ''}` : '<span class="muted">—</span>'}</td><td><span class="pill info">${t(r.method || 'cash')}</span></td>${num(r.amount)}</tr>`).join('')}
       ${total(t('finIn'), x.totals.money_in, 4)}</tbody></table>` : none}</section>`;
   } else if (x.kind === 'out') {
     const sec = (title, ic, grad, rows, cols, rowHtml, sum) => `<section class="card fin-detail">${head(title, ic, grad)}${rows.length ? `<table class="table"><thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(rowHtml).join('')}${total(title, sum, cols.length - 1)}</tbody></table>` : none}</section>`;
     body = sec(t('finLab'), 'tag', 'var(--teal),var(--blue)', x.lab, [t('date'), t('finLabName'), t('rcPatient'), t('amount')],
-      (r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td>${esc(r.lab_name || '—')}<br><small class="muted">${esc(r.description || '')}</small></td><td>${who(r.patient_id, r.patient)}</td>${num(r.amount)}</tr>`, x.totals.lab)
+      (r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td>${esc(r.lab_name || '—')}<br><small class="muted">${esc(labTitle(r) || '')}</small></td><td>${who(r.patient_id, r.patient)}</td>${num(r.amount)}</tr>`, x.totals.lab)
       + sec(t('finMaterials'), 'box', 'var(--orange),var(--pink)', x.materials, [t('date'), t('matName'), t('rcPatient'), t('amount')],
-        (r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td>${esc(r.material)}<br><small class="muted">${esc(fmtNum(r.qty))} ${esc(r.unit)} × ${fmtMoney(r.unit_cost)}</small></td><td>${who(r.patient_id, r.patient)}${r.treatment ? `<br><small class="muted">${esc(r.treatment)}${r.tooth ? ` · ${esc(r.tooth)}` : ''}</small>` : ''}</td>${num(r.amount)}</tr>`, x.totals.materials)
+        (r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td>${esc(r.material)}<br><small class="muted">${esc(fmtNum(r.qty))} ${esc(r.unit)} × ${fmtMoney(r.unit_cost)}</small></td><td>${who(r.patient_id, r.patient)}${r.treatment ? `<br><small class="muted">${esc(finTxName(r))}${r.tooth ? ` · ${esc(r.tooth)}` : ''}</small>` : ''}</td>${num(r.amount)}</tr>`, x.totals.materials)
       + sec(t('finExpenses'), 'tag', 'var(--purple),var(--pink)', x.expenses, [t('date'), t('expCategory'), t('expNote'), t('amount')],
         (r) => `<tr><td class="nowrap">${esc(fmtDate(r.date))}</td><td><span class="pill info">${t('cat_' + r.category)}</span></td><td class="muted">${esc(r.note || '')}</td>${num(r.amount)}</tr>`, x.totals.expenses);
   } else {
@@ -110,7 +112,7 @@ function dentistStatementHtml(st) {
   const rows = list.map((d) => `<tr class="dent-row" data-act="dentOpen" data-id="${d.id}" role="button" tabindex="0"><td><i class="staff-dot" style="background:${esc(d.color || '#0a84ff')}"></i> <b>${esc(d.name)}</b>${d.active ? '' : ` <small class="muted">${t('staffInactive')}</small>`}</td>
       <td class="num">${d.items.length}</td><td class="num">${fmtMoney(d.charged)}</td><td class="num">${fmtMoney(d.lab)}</td><td class="num">${fmtMoney(d.base)}</td>
       <td class="num">${d.pct === null || d.pct === undefined ? '<span class="muted">—</span>' : `${fmtNum(d.pct)}%`}</td><td class="num"><b>${fmtMoney(d.commission)}</b></td><td class="num muted">${fmtMoney(d.collected)}</td></tr>
-    ${open === d.id && d.items.length ? `<tr class="dent-items"><td colspan="8"><table class="table"><tbody>${d.items.map((x) => `<tr><td class="nowrap">${esc(fmtDate(x.done_date))}</td><td>${esc(x.patient)}</td><td>${esc(x.description)}${x.tooth ? ' · ' + esc(TN(x.tooth)) : ''}</td>
+    ${open === d.id && d.items.length ? `<tr class="dent-items"><td colspan="8"><table class="table"><tbody>${d.items.map((x) => `<tr><td class="nowrap">${esc(fmtDate(x.done_date))}</td><td>${esc(x.patient)}</td><td>${esc(trName(x))}${x.tooth ? ' · ' + esc(TN(x.tooth)) : ''}</td>
       <td class="num">${fmtMoney(x.cost)}</td><td class="num">${x.lab_cost ? '− ' + fmtMoney(x.lab_cost) : ''}</td><td class="num">${fmtMoney(x.base)}</td><td class="num"><b>${fmtMoney(x.commission)}</b></td></tr>`).join('')}</tbody></table></td></tr>` : ''}`).join('');
   return `<section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--teal),var(--green))">${icon('users')}</span>${t('dentStTitle')}</h3>
     <p class="muted">${t('dentStIntro')}</p>
@@ -181,7 +183,7 @@ function profitTab() {
       <p class="muted small-note">${t('profExpectedHint', fmtMoney(Math.max(r.remaining, 0)))}</p></section></div>
     <section class="card"><h3><span class="ico" style="background:linear-gradient(135deg,var(--orange),var(--pink))">${icon('check')}</span>${t('profByTreatment')}</h3>
       ${r.treatments.length ? `<table class="table"><thead><tr><th>${t('tooth')}</th><th>${t('colProcedure')}</th><th>${t('colClinic')}</th><th>${t('colLab')}</th><th>${t('profMaterials')}</th><th>${t('profMargin')}</th></tr></thead><tbody>
-        ${r.treatments.map((x) => `<tr><td>${x.tooth ? `<span class="tooth-badge">${esc(x.tooth)}</span>` : `<span class="muted">${t('general')}</span>`}</td><td>${esc(x.description)}</td><td class="num">${fmtMoney(x.cost)}${x.discount_share ? `<br><small class="muted">${t('mDiscount')} ${signed(-x.discount_share)}</small>` : ''}</td><td class="num">${x.lab_cost ? fmtMoney(x.lab_cost) : '<span class="muted">—</span>'}</td>
+        ${r.treatments.map((x) => `<tr><td>${x.tooth ? `<span class="tooth-badge">${esc(x.tooth)}</span>` : `<span class="muted">${t('general')}</span>`}</td><td>${esc(trName(x))}</td><td class="num">${fmtMoney(x.cost)}${x.discount_share ? `<br><small class="muted">${t('mDiscount')} ${signed(-x.discount_share)}</small>` : ''}</td><td class="num">${x.lab_cost ? fmtMoney(x.lab_cost) : '<span class="muted">—</span>'}</td>
           <td class="num">${x.materials ? fmtMoney(x.materials) : '<span class="muted">—</span>'}</td><td class="num ${x.margin < 0 ? 'owed' : ''}"><b>${signed(x.margin)}</b></td></tr>`).join('')}</tbody></table>
         <p class="muted small-note">${t('profDiscountNote')}</p>`
         : `<p class="empty">${t('profNone')}</p>`}</section>`;

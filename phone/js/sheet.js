@@ -32,7 +32,7 @@
   }
   function startWorker() {
     ready = new Promise(function (ok, fail) {
-      worker = new Worker('../web/worker.js?v=0.8.0-my1f94b3', { type: 'module' });
+      worker = new Worker('../web/worker.js?v=0.8.0-my1g84dn', { type: 'module' });
       worker.onmessage = function (e) {
         var m = e.data || {};
         if (m.event === 'ready') { S.hub = !!m.hub; return ok(); }

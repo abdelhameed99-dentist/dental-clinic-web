@@ -15,7 +15,7 @@ function labCard(o) {
   const money = can('lab.money'); // SEC-01: what the lab charges the clinic is the doctor's
   const labLeft = Math.round(o.lab_remaining * 100) / 100 + 0;   // WEB-30: to the piastre (no "owes 0" or "-0")
   return `<section class="card lab-card" data-lab="${o.id}">
-    <div class="lab-head"><div><b>${esc(o.description)}</b>${o.tooth ? ` <span class="tooth-badge">${esc(TN(o.tooth))}</span>` : ''}
+    <div class="lab-head"><div><b>${esc(labTitle(o))}</b>${o.tooth ? ` <span class="tooth-badge">${esc(TN(o.tooth))}</span>` : ''}
         ${o.late ? `<span class="pill late">${t('labLatePill')}</span>` : ''}
         ${o.not_ready_for_visit ? `<span class="pill late">${t('labNotReady', esc(fmtDate(o.next_visit_date)))}</span>` : ''}</div>
       ${can('treatment.remove') ? `<button class="icon-btn" aria-label="${esc(t('remove'))}" data-act="labDelete" data-id="${o.id}">${icon('trash')}</button>` : ''}</div>
